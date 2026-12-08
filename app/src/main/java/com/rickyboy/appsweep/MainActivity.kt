@@ -1114,11 +1114,15 @@ class MainActivity : AppCompatActivity() {
         val px = (sizeDp * resources.displayMetrics.density).toInt()
         for ((token, res) in listOf("[x]" to R.drawable.ic_close_round, "[pin]" to R.drawable.ic_pin,
                 "[cache]" to R.drawable.ic_cache_round,
-                "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark)) {
+                "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark,
+                "[closeall]" to R.drawable.close_all_mini)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
                 val icon = androidx.core.content.ContextCompat.getDrawable(this, res)!!
-                icon.setBounds(0, 0, px, px)
+                // keep each picture's shape (the mini CLOSE ALL button is wide), a little taller if wide
+                val h = if (icon.intrinsicWidth > icon.intrinsicHeight * 2) (px * 1.3f).toInt() else px
+                val w = if (icon.intrinsicHeight > 0) h * icon.intrinsicWidth / icon.intrinsicHeight else h
+                icon.setBounds(0, 0, w, h)
                 sb.replace(at, at + token.length, "\u00A0")
                 sb.setSpan(android.text.style.ImageSpan(icon, android.text.style.DynamicDrawableSpan.ALIGN_BOTTOM),
                     at, at + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -1132,39 +1136,24 @@ class MainActivity : AppCompatActivity() {
         // headings start with ## : shown bold, in the blue of the ? button (Ricky)
         val text = iconText(
             "##LAUNCHED APPS\n" +
-                "These are apps you've opened that are still allowed to run in the background. " +
-                "The box at the bottom shows the first one, with \"+ 4\" and stacked folders behind it when there are more. " +
-                "An app leaves the list once it's been force stopped, and comes back when you open it again. " +
-                "Tap the box to see them all and close them one by one.\n\n" +
-                "##CLOSE ALL\n" +
-                "Clears the cache of every app in the list and force stops it, except the ones on your Never close list. " +
-                "Cache is temporary files the apps can download again. " +
-                "You'll see App Closer's ram while it works: it's opening each app's Settings page " +
-                "and pressing the buttons for you. Please don't touch the screen until it's finished. " +
-                "Afterwards you'll see how much memory was available before and now, and how much space was freed.\n\n" +
-                "##[cache] THEN [x] ON AN APP\n" +
-                "Free: tap [cache] to clear that app's cache first. You'll see how much space was freed, " +
-                "then [x] lights up: tap it to close the app. " +
-                "With Pro, [cache] isn't needed: [x] clears the cache and closes in one tap.\n\n" +
-                "##[pin] ON AN APP\n" +
-                "Pin it to Never close: Close All will always skip it (good for music, maps or messages). " +
-                "A pinned app gets a blue ring. Tap the pin again to unpin. " +
-                "Your Never close list is at the bottom of the launched apps pop-up.\n\n" +
-                "##TAP AN APP\n" +
-                "Never close it, clear its cache, or App info (opens Android's page for that app).\n\n" +
-                "##YOUR APPS AND BUILT-IN APPS\n" +
-                "The two switches on top of the launched apps box. Your apps are the ones you installed. " +
-                "Built-in apps came with your device, like Chrome and YouTube.\n\n" +
-                "##[help] USER GUIDE\n" +
-                "Opens this guide.\n\n" +
-                "##[exit] TOP RIGHT\n" +
-                "Closes App Closer itself. It asks you first, so a stray tap won't close it.\n\n" +
-                "##WHY CLOSE APPS?\n" +
-                "To stop apps running and tracking in the background, fix apps that are stuck, " +
-                "and free up memory. Apps start fresh the next time you open them.\n\n" +
+                "Apps you've opened that can still run in the background. Scroll the list to see them all, " +
+                "and tap an app for more options.\n\n" +
+                "##[closeall]\n" +
+                "Clears the cache of every app in the list and closes it, except pinned apps. " +
+                "Please don't touch the screen while the ram works. " +
+                "Afterwards you'll see the memory and space freed.\n\n" +
+                "##[cache] THEN [x]\n" +
+                "Clears one app's cache, then closes it.\n\n" +
+                "##[pin] NEVER CLOSE\n" +
+                "Pin an app so it's never closed. Tap the pin again to unpin. " +
+                "NEVER CLOSE at the top of the list shows your pinned apps.\n\n" +
+                "##SWITCHES\n" +
+                "Your apps: ones you installed. Built-in apps: ones that came with your phone, like Chrome.\n\n" +
+                "##[help] AND [exit]\n" +
+                "[help] opens this guide. [exit] closes App Closer (it asks first).\n\n" +
                 "##FREE AND PRO\n" +
-                "You get ${Unlock.FREE_CLEANS} free Close All cleans. After that, clear and close apps one at a time " +
-                "([cache] then [x]), or get Pro once for unlimited Close All and one-tap [x].", 18f
+                "Free: ${Unlock.FREE_CLEANS} uses of [closeall], then [cache] then [x] one app at a time.\n" +
+                "Pro (pay once): unlimited [closeall], which clears the cache and closes every app in one tap.", 18f
         ) as android.text.SpannableStringBuilder
         var at = text.indexOf("##")
         while (at >= 0) {
