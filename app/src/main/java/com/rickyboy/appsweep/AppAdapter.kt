@@ -45,7 +45,7 @@ class AppAdapter(
         val name: TextView = view.findViewById(R.id.appName)
         val detail: TextView = view.findViewById(R.id.appDetail)
         val never: ImageView = view.findViewById(R.id.appNever)
-        val close: TextView = view.findViewById(R.id.appAction)
+        val close: ImageView = view.findViewById(R.id.appAction)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
@@ -74,14 +74,13 @@ class AppAdapter(
                 app.isSystem -> "Built-in app"
                 else -> "Launched"
             }
-            // the same dark yellow pin and ❌ as the hint line at the top of the pop-up
+            // the same gold pin and round ✕ as the hint line at the top of the pop-up
             val never = row.findViewById<ImageView>(R.id.appNever)
             never.alpha = if (app.isProtected) 1f else 0.55f
             never.setBackgroundResource(if (app.isProtected) R.drawable.bg_pinned else 0)
             never.contentDescription = if (app.isProtected) "${app.label} is pinned to Never close. Tap to unpin."
                 else "Pin ${app.label} to Never close"
-            val close = row.findViewById<TextView>(R.id.appAction)
-            close.text = "❌"
+            val close = row.findViewById<ImageView>(R.id.appAction)
             close.alpha = if (app.isProtected) 0.25f else 1f
             close.contentDescription = if (app.isProtected) "${app.label} is on Never close"
                 else "Close ${app.label}"

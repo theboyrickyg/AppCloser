@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One launched app: icon, name, a pin (Never close on / off) and a ✕ that closes just this app.
+<!-- One launched app: icon, name, a pin (Never close on / off) and a round ✕ that closes just this app.
      Tap the row for more options. On the main screen the rows are only a preview (not tappable). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -54,19 +54,20 @@
         android:layout_height="48dp"
         android:clickable="true"
         android:focusable="true"
-        android:padding="8dp"
+        android:padding="13dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_pin" />
 
-    <TextView
+    <!-- Close just this app: red round button with a white ring and ✕ -->
+    <ImageView
         android:id="@+id/appAction"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginStart="2dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:clickable="true"
         android:focusable="true"
-        android:gravity="center"
-        android:text="❌"
-        android:textSize="20sp" />
+        android:padding="13dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_close_round" />
 </LinearLayout>
