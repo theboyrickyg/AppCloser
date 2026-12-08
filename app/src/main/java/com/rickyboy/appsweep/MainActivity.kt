@@ -1290,9 +1290,8 @@ class MainActivity : AppCompatActivity() {
         val d = resources.displayMetrics.density
         findViewById<View>(R.id.mainScroll)?.setBackgroundResource(look.background)
         appsCountText.setTextColor(0xFFE6F7FF.toInt())
-        for (id in intArrayOf(R.id.listPanel)) {
-            findViewById<View>(id)?.background = Hud.panel(this)
-        }
+        // no border around launched apps: just the folder rows on the app background (Ricky)
+        findViewById<View>(R.id.listPanel)?.background = null
         findViewById<View>(R.id.switchPanel)?.background = null   // floats on the app background (Ricky)
         // the ram, User guide and the switches float on the background with no boxes (Ricky's ask)
         findViewById<View>(R.id.ramPanel)?.background = null
