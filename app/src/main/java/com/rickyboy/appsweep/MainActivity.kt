@@ -547,7 +547,7 @@ class MainActivity : AppCompatActivity() {
         }
         box.addView(title)
         box.addView(TextView(this).apply {
-            text = "✕ closes one app · 🔒 keeps it open (Never close) · Tap an app for more"
+            text = "✕ closes one app · 📌 pins it (Never close) · Tap an app for more"
             textSize = 13f
             setTextColor(getColor(R.color.text_dim))
             setPadding(0, (2 * d).toInt(), 0, (6 * d).toInt())
@@ -641,7 +641,7 @@ class MainActivity : AppCompatActivity() {
         })
         box.addView(TextView(this).apply {
             text = if (apps.isEmpty()) {
-                "Apps on this list are never closed by Close All. To add one, tap the padlock next to it in the launched apps list."
+                "Apps on this list are never closed by Close All. To add one, tap the pin next to it in the launched apps list."
             } else {
                 "Close All skips these apps."
             }
@@ -661,6 +661,11 @@ class MainActivity : AppCompatActivity() {
                 setImageDrawable(app.icon)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams((36 * d).toInt(), (36 * d).toInt()))
+            row.addView(ImageView(this).apply {
+                setImageResource(R.drawable.ic_never_on)
+                setColorFilter(Hud.CYAN)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams((20 * d).toInt(), (20 * d).toInt()).apply { marginStart = (8 * d).toInt() })
             row.addView(TextView(this).apply {
                 text = app.label
                 textSize = 16f
@@ -1124,8 +1129,8 @@ class MainActivity : AppCompatActivity() {
                     "You get ${Unlock.FREE_CACHE_CLEANS} free, then it's part of Pro.\n\n" +
                     "✕ ON AN APP\n" +
                     "Closes just that one app. This is always free.\n\n" +
-                    "🔒 ON AN APP\n" +
-                    "Never close: Close All will always skip it (good for music, maps or messages). Tap again to undo.\n\n" +
+                    "📌 ON AN APP\n" +
+                    "Pin it to Never close: Close All will always skip it (good for music, maps or messages). Tap the pin again to unpin.\n\n" +
                     "TAP AN APP\n" +
                     "Clear its cache: removes temporary files the app can download again.\n" +
                     "App info: opens Android's page for that app.\n\n" +

@@ -18,7 +18,7 @@ data class RunningApp(
 )
 
 /**
- * The launched apps list in the pop-up: tap a row for options, the padlock to switch Never close
+ * The launched apps list in the pop-up: tap a row for options, the pin to switch Never close
  * on or off, and the ✕ to close just that app. [bind] also draws the non-tappable preview rows
  * on the main screen.
  */
@@ -64,7 +64,7 @@ class AppAdapter(
     }
 
     companion object {
-        /** Fills one row's icon, name, padlock and ✕ (no click handling). */
+        /** Fills one row's icon, name, pin and ✕ (no click handling). */
         fun bind(row: View, app: RunningApp) {
             val ctx = row.context
             row.findViewById<ImageView>(R.id.appIcon).setImageDrawable(app.icon)
@@ -79,8 +79,8 @@ class AppAdapter(
             never.setColorFilter(
                 if (app.isProtected) ContextCompat.getColor(ctx, R.color.neon_cyan) else 0xFF5F7A8C.toInt()
             )
-            never.contentDescription = if (app.isProtected) "${app.label} is on Never close. Tap to take it off."
-                else "Never close ${app.label}"
+            never.contentDescription = if (app.isProtected) "${app.label} is pinned to Never close. Tap to unpin."
+                else "Pin ${app.label} to Never close"
             val close = row.findViewById<TextView>(R.id.appAction)
             close.text = "✕"
             close.setTextColor(
