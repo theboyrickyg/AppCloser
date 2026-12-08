@@ -1,7 +1,6 @@
 package com.rickyboy.appsweep
 
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -14,8 +13,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * One press, no menus: closes everything, clears caches, shows the result, then disappears.
- * Launched from the "Quick Sweep" tile on the TV home screen, the phone icon shortcut,
+ * One press, no menus: Close All on every launched app (Never close ones skipped), then home.
+ * Launched from the "Quick Close" tile on the TV home screen, the phone icon shortcut,
  * or the Quick Settings tile.
  */
 class QuickSweepActivity : AppCompatActivity() {
@@ -31,60 +30,38 @@ class QuickSweepActivity : AppCompatActivity() {
             finish()
         }
 
-        val sweeper = Sweeper(applicationContext)
-        // Free cleans used up (Basic 5 / Rapid 3): open App Closer on its Pro screen instead
-        if (if (Shell.isReady()) !Unlock.canRapid(this) else !Unlock.canClean(this)) {
+        // Free cleans used up: open App Closer on its Pro screen instead
+        if (!Unlock.canClean(this)) {
             startActivity(Intent(this, MainActivity::class.java).putExtra("show_unlock", true))
             finishAndRemoveTask()
             return
         }
+        val svc = SweepAccessibilityService.instance
+        if (svc == null) {
+            // Not set up yet (or a TV using guided closing): the main screen takes over
+            startActivity(Intent(this, MainActivity::class.java).putExtra("auto_sweep", true))
+            finishAndRemoveTask()
+            return
+        }
         lifecycleScope.launch {
-            status.text = "Connecting…"
-            val state = Shell.ensureConnected(applicationContext, userAsked = false)
-            // Easy mode: hand the sweep to the accessibility service and get out of the way
-            if (state != Shell.Status.READY && SweepAccessibilityService.isOn()) {
-                val svc = SweepAccessibilityService.instance
-                val targets = withContext(Dispatchers.IO) { sweeper.scanEasy() }
-                    .filter { !it.isProtected }
-                    .map { it.packageName to it.label }
-                if (svc != null && targets.isNotEmpty()) {
-                    Unlock.useClean(applicationContext)
-                    svc.sweep(targets, finish = SweepAccessibilityService.Finish.GO_HOME, clearRecents = Prefs.clearRecents(applicationContext))
-                    finishAndRemoveTask()
-                    return@launch
-                }
+            val sweeper = Sweeper(applicationContext)
+            val targets = withContext(Dispatchers.IO) { sweeper.launchedApps() }
+                .filter { !it.isProtected }
+                .map { it.packageName to it.label }
+            if (targets.isEmpty()) {
                 status.text = "All clean ✓"
-                result.text = "Nothing to close yet."
+                result.text = "No launched apps to close."
                 result.visibility = View.VISIBLE
+                openButton.visibility = View.GONE
                 delay(2500)
                 finishAndRemoveTask()
                 return@launch
             }
-            // TV with nothing set up: the main screen does the guided closing
-            if (state != Shell.Status.READY && packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
-                startActivity(Intent(this@QuickSweepActivity, MainActivity::class.java).putExtra("auto_sweep", true))
-                finishAndRemoveTask()
-                return@launch
+            if (svc.sweep(targets, finish = SweepAccessibilityService.Finish.GO_HOME)) {
+                Unlock.useClean(applicationContext)
             }
-            if (state != Shell.Status.READY) {
-                status.text = "Not set up yet"
-                result.text = "Open App Closer to finish setting up."
-                result.visibility = View.VISIBLE
-                openButton.visibility = View.VISIBLE
-                openButton.requestFocus()
-                return@launch
-            }
-            status.text = "Cleaning…"
-            Unlock.useRapid(applicationContext)
-            val r = withContext(Dispatchers.IO) {
-                sweeper.sweepAll(sweeper.scan(includeSystem = false), clearRecents = Prefs.clearRecents(applicationContext))
-            }
-            Unlock.addTotals(applicationContext, r.closed, r.cacheFreed)
-            status.text = "All clean ✓"
-            result.text = resultLine(r)
-            result.visibility = View.VISIBLE
-            delay(3000)
             finishAndRemoveTask()
         }
     }
 }
+

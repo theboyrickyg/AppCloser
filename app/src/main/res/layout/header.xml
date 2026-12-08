@@ -28,19 +28,21 @@
             android:textColor="@color/neon_cyan"
             android:textSize="21sp" />
 
-        <!-- Screen themes (Pro): small square in the other corner -->
+        <!-- Help: what App Closer does and how to use it -->
         <Button
-            android:id="@+id/themeButton"
+            android:id="@+id/helpButton"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_gravity="start|center_vertical"
-            android:contentDescription="Screen themes"
+            android:contentDescription="Help"
+            android:fontFamily="@font/rajdhani_bold"
             android:minWidth="0dp"
             android:minHeight="0dp"
             android:padding="0dp"
             android:stateListAnimator="@null"
-            android:text="🎨"
-            android:textSize="17sp" />
+            android:text="\?"
+            android:textColor="@color/neon_cyan"
+            android:textSize="20sp" />
 
         <!-- Close App Closer: small red square in the corner -->
         <Button

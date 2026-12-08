@@ -23,14 +23,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Live state of an Easy-mode sweep, watched by the main screen. */
+/** Live state of a Close All sweep, watched by the main screen. */
 object EasySweep {
     data class State(
         val running: Boolean = false,
         val percent: Int = 0,
         val current: String = "",
         val result: SweepResult? = null,
-        /** What Easy mode saw when it couldn't press a button (to send to the developer). */
+        /** What App Closer saw when it couldn't press a button (to send to the developer). */
         val report: String = ""
     )
 
@@ -41,66 +41,13 @@ object EasySweep {
 
     /** Every app closed (or found already closed) in the last sweep, for the final list. */
     val closedPkgs: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
+
+    /** Apps whose Force stop couldn't be pressed in the last sweep. */
+    val failedPkgs: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
 }
 
 /**
- * Remembers which apps you've opened (Easy mode can't ask Android what's running, so the
- * accessibility service notes each app as it comes on screen).
- */
-object OpenedApps {
-    private const val KEY = "opened_apps"
-    private var last: String? = null
-    private var launchable: Set<String>? = null
-
-    @Suppress("DEPRECATION")
-    private fun launchable(ctx: Context): Set<String> {
-        launchable?.let { return it }
-        val pm = ctx.packageManager
-        val set = HashSet<String>()
-        for (cat in listOf(Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER)) {
-            pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(cat), 0)
-                .forEach { set.add(it.activityInfo.packageName) }
-        }
-        launchable = set
-        return set
-    }
-
-    fun record(ctx: Context, pkg: String) {
-        if (pkg == last) return
-        last = pkg
-        if (pkg !in launchable(ctx)) return
-        if (pkg in Sweeper(ctx).neverClose() || pkg in SweepAccessibilityService.SETTINGS_PACKAGES) return
-        val map = list(ctx).toMutableMap()
-        map[pkg] = System.currentTimeMillis()
-        save(ctx, map)
-    }
-
-    fun list(ctx: Context): Map<String, Long> {
-        val raw = ctx.getSharedPreferences("appsweep", Context.MODE_PRIVATE).getStringSet(KEY, emptySet()) ?: emptySet()
-        val map = HashMap<String, Long>()
-        for (entry in raw) {
-            val pkg = entry.substringBefore('|')
-            val time = entry.substringAfter('|').toLongOrNull() ?: 0L
-            map[pkg] = time
-        }
-        return map
-    }
-
-    fun remove(ctx: Context, pkgs: Collection<String>) {
-        val map = list(ctx).toMutableMap()
-        pkgs.forEach { map.remove(it) }
-        save(ctx, map)
-        last = null
-    }
-
-    private fun save(ctx: Context, map: Map<String, Long>) {
-        ctx.getSharedPreferences("appsweep", Context.MODE_PRIVATE).edit()
-            .putStringSet(KEY, map.map { "${it.key}|${it.value}" }.toSet()).apply()
-    }
-}
-
-/**
- * Easy mode: no Developer options. Switched on once in Settings → Accessibility.
+ * App Closer's one setup step, switched on once in Settings → Accessibility.
  * Closes apps by opening each one's App info page and pressing Force stop (and Clear cache),
  * behind a full-screen progress card so the person doesn't see the screens flicking.
  */
@@ -112,6 +59,9 @@ class SweepAccessibilityService : AccessibilityService() {
             private set
 
         fun isOn() = instance != null
+
+        /** Called (on the main thread) when the service switches on, so the screen can update. */
+        val readyListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
         val SETTINGS_PACKAGES = setOf(
             "com.android.settings", "com.android.tv.settings", "com.google.android.tv.settings",
@@ -163,7 +113,7 @@ class SweepAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
-        Shell.readyListeners.forEach { it() }
+        readyListeners.forEach { try { it() } catch (_: Exception) { } }
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
@@ -180,14 +130,7 @@ class SweepAccessibilityService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (busy || event == null) return
-        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            val pkg = event.packageName?.toString() ?: return
-            try {
-                OpenedApps.record(applicationContext, pkg)
-            } catch (_: Exception) {
-            }
-        }
+        // Nothing to do between sweeps: App Closer only looks at the screen while it's closing apps
     }
 
     // ---------- The sweep ----------
@@ -200,8 +143,7 @@ class SweepAccessibilityService : AccessibilityService() {
         apps: List<Pair<String, String>>,
         forceStop: Boolean = true,
         clearCache: Boolean = true,
-        finish: Finish = Finish.OPEN_APP,
-        clearRecents: Boolean = false
+        finish: Finish = Finish.OPEN_APP
     ): Boolean {
         if (busy) return false
         busy = true
@@ -213,6 +155,7 @@ class SweepAccessibilityService : AccessibilityService() {
             report.setLength(0)
             notes = 0
             EasySweep.closedPkgs.clear()
+            EasySweep.failedPkgs.clear()
             report.append("Phone: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}\n\n")
             publish(true, 2, "")
             withContext(Dispatchers.Main) { showOverlay(apps) }
@@ -221,7 +164,6 @@ class SweepAccessibilityService : AccessibilityService() {
                     if (forceStop && !isTv && sweeper.isStopped(pkg)) {
                         // already fully closed: skip its Settings page (saves a few seconds each)
                         EasySweep.closedPkgs.add(pkg)
-                        OpenedApps.remove(applicationContext, listOf(pkg))
                         EasySweep.closedNow.tryEmit(pkg)
                         withContext(Dispatchers.Main) { removeTvRow(pkg) }
                         return@forEachIndexed
@@ -234,18 +176,16 @@ class SweepAccessibilityService : AccessibilityService() {
                         closed++
                         if (forceStop) {
                             EasySweep.closedPkgs.add(pkg)
-                            OpenedApps.remove(applicationContext, listOf(pkg))
                             EasySweep.closedNow.tryEmit(pkg)
                         }
+                    } else if (forceStop) {
+                        EasySweep.failedPkgs.add(pkg)
                     }
                 }
-                if (forceStop) OpenedApps.remove(applicationContext, apps.map { it.first })
             } catch (_: Exception) {
             }
             publish(true, 98, "")
             withContext(Dispatchers.Main) { closeSettingsPage() }
-            // Wipe the Recents screen too, hidden behind the ram like everything else
-            if (clearRecents) try { clearRecentsScreen() } catch (_: Exception) { }
             delay(1500)   // let Android reclaim memory before the "after" reading
             val result = SweepResult(
                 closed = closed,
@@ -270,69 +210,6 @@ class SweepAccessibilityService : AccessibilityService() {
             busy = false
         }
         return true
-    }
-
-    /** "Clear all" on the Recents screen, as phone makers word it. */
-    private val clearAllTexts = listOf(
-        "Clear all", "Close all", "Clear", "Close all apps", "Clear all apps",
-        "Remove all", "Dismiss all", "Clear recent apps", "Clear recents", "Clear memory"
-    )
-
-    private fun findClearAll(): AccessibilityNodeInfo? =
-        walkFind(1) { n ->
-            val l = label(n)
-            clearAllTexts.any { l.equals(it, ignoreCase = true) } ||
-                (n.viewIdResourceName?.let { id -> id.contains("clear_all") || id.contains("clearAll") || id.contains("clear_recent") } == true)
-        }.firstOrNull()
-
-    /**
-     * Opens the Recents screen and presses its own "Clear all". On Pixel-style phones
-     * (Motorola too) the button sits past the oldest card, so it moves along to it.
-     * If no button turns up it leaves Recents alone.
-     */
-    private suspend fun clearRecentsScreen() {
-        withContext(Dispatchers.Main) { performGlobalAction(GLOBAL_ACTION_RECENTS) }
-        var btn: AccessibilityNodeInfo? = waitFor(1500) { findClearAll() }
-        if (btn == null) {
-            // the list of cards, scrolled by accessibility actions
-            loop@ for (action in listOf(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD, AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) {
-                for (i in 0 until 12) {
-                    val scroller = walkFind(1) { it.isScrollable }.firstOrNull() ?: break@loop
-                    if (!scroller.performAction(action)) break
-                    delay(220)
-                    btn = findClearAll()
-                    if (btn != null) break@loop
-                }
-            }
-        }
-        if (btn == null) {
-            // no scrollable list reported: swipe along the cards towards the oldest
-            val dm = resources.displayMetrics
-            for (i in 0 until 14) {
-                swipe(dm.widthPixels * 0.12f, dm.widthPixels * 0.88f, dm.heightPixels * 0.5f)
-                delay(260)
-                btn = findClearAll()
-                if (btn != null) break
-            }
-        }
-        val b = btn ?: return
-        click(b)
-        delay(450)
-    }
-
-    private suspend fun swipe(fromX: Float, toX: Float, y: Float) {
-        val path = android.graphics.Path().apply { moveTo(fromX, y); lineTo(toX, y) }
-        val stroke = android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 160)
-        val gesture = android.accessibilityservice.GestureDescription.Builder().addStroke(stroke).build()
-        val done = kotlinx.coroutines.CompletableDeferred<Unit>()
-        withContext(Dispatchers.Main) {
-            val ok = dispatchGesture(gesture, object : GestureResultCallback() {
-                override fun onCompleted(d: android.accessibilityservice.GestureDescription?) { done.complete(Unit) }
-                override fun onCancelled(d: android.accessibilityservice.GestureDescription?) { done.complete(Unit) }
-            }, null)
-            if (!ok) done.complete(Unit)
-        }
-        kotlinx.coroutines.withTimeoutOrNull(1000) { done.await() }
     }
 
     private fun publish(running: Boolean, pct: Int, current: String) {
@@ -409,256 +286,6 @@ class SweepAccessibilityService : AccessibilityService() {
             waitFor(1000) { findConfirm() }?.let { click(it) }
             delay(150)
         }
-    }
-
-    // ---------- Automatic Pro pairing (phones) ----------
-
-    /** Opens Wireless debugging, reads the 6-digit pairing code off the screen and pairs. */
-    fun autoPair(onResult: (String?) -> Unit): Boolean {
-        if (busy) return false
-        busy = true
-        scope.launch {
-            withContext(Dispatchers.Main) { showPairOverlay() }
-            val error = try { runAutoPair() } catch (e: Exception) { "Something went wrong. Try again." }
-            withContext(Dispatchers.Main) {
-                setPairStatus(if (error == null) "Paired ✓" else "Finishing…")
-                repeat(3) { performGlobalAction(GLOBAL_ACTION_BACK); delay(300) }
-                startActivity(
-                    Intent(this@SweepAccessibilityService, MainActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                )
-                delay(300)
-                hidePairOverlay()
-                onResult(error)
-            }
-            busy = false
-        }
-        return true
-    }
-
-    /**
-     * Switches on Developer options for the user: opens About phone, finds "Build number"
-     * (on Samsung it's inside Software information) and taps it until Android says
-     * "You are now a developer". If it asks for the PIN, the user types it in.
-     */
-    fun autoDeveloperOptions(onResult: (String?) -> Unit): Boolean {
-        if (busy) return false
-        busy = true
-        scope.launch {
-            val error = try { runAutoDeveloperOptions() } catch (e: Exception) { "Something went wrong. Try again." }
-            withContext(Dispatchers.Main) {
-                repeat(3) { performGlobalAction(GLOBAL_ACTION_BACK); delay(300) }
-                startActivity(
-                    Intent(this@SweepAccessibilityService, MainActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                )
-                onResult(error)
-            }
-            busy = false
-        }
-        return true
-    }
-
-    private val buildNumberTexts = listOf(
-        "Build number", "Build Number", "MIUI version", "HyperOS version", "OS version",
-        "ColorOS version", "Software version", "EMUI version"
-    )
-    private val softwareInfoTexts = listOf("Software information", "Software info", "Version", "Android version")
-
-    private suspend fun runAutoDeveloperOptions(): String? {
-        if (Adb.developerOptionsOn(applicationContext)) return null
-        withContext(Dispatchers.Main) {
-            startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-        delay(900)
-        var build = waitFor(2000) { find(buildNumberTexts) } ?: findWithScroll(buildNumberTexts, 20)
-        if (build == null) {
-            // Samsung and some others keep it one page deeper
-            val sw = find(softwareInfoTexts) ?: findWithScroll(softwareInfoTexts, 10)
-            if (sw != null) {
-                click(sw)
-                delay(900)
-                build = waitFor(2000) { find(buildNumberTexts) } ?: findWithScroll(buildNumberTexts, 10)
-            }
-        }
-        val target = build ?: return "Couldn't find \"Build number\". Open About phone and tap it 7 times yourself."
-        // tap it until Developer options come on (Android needs 7 taps)
-        for (i in 0 until 9) {
-            if (Adb.developerOptionsOn(applicationContext)) break
-            click(target)
-            delay(220)
-        }
-        // a PIN / pattern check may pop up: give the user time to enter it
-        for (i in 0 until 60) {
-            if (Adb.developerOptionsOn(applicationContext)) return null
-            delay(500)
-        }
-        return "Developer options didn't switch on. If your phone asked for your PIN, enter it, then try again."
-    }
-
-    private suspend fun runAutoPair(): String? {
-        if (!onWifi()) return "Connect to Wi-Fi first: pairing works over Wi-Fi."
-        status("Opening Developer options…")
-        withContext(Dispatchers.Main) {
-            startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-        delay(900)
-        status("Finding Wireless debugging…")
-        var wd = waitFor(2500) { find(pairTexts.wireless) } ?: findWithScroll(pairTexts.wireless, 25)
-        if (wd == null) {
-            // some phones hide Settings from App Closer while the cover is up: look again without it
-            withContext(Dispatchers.Main) { hidePairOverlay() }
-            delay(400)
-            wd = waitFor(1500) { find(pairTexts.wireless) } ?: findWithScroll(pairTexts.wireless, 25)
-            withContext(Dispatchers.Main) { showPairOverlay() }
-        }
-        if (wd == null) {
-            return if (Adb.developerOptionsOn(applicationContext))
-                "Couldn't find Wireless debugging in Developer options. Tap \"Enter the code myself instead\"."
-            else "Developer options aren't on yet. Do Part 1 first."
-        }
-        click(wd!!)
-        // wait for the Wireless debugging page (its switch or the pairing row)
-        waitFor(3000) { walkFind(1) { it.isCheckable }.firstOrNull() ?: find(pairTexts.pairCode) }
-        delay(300)
-
-        // Switch it on if it's off, and allow this Wi-Fi network
-        val main = walkFind(4) { it.isCheckable }.firstOrNull()
-        if (main != null && !main.isChecked) {
-            status("Switching on Wireless debugging…")
-            click(main)
-            waitFor(3000) { find(pairTexts.allow) ?: findConfirm() }?.let { click(it) }
-            // wait until the pairing options appear
-            waitFor(4000) { find(pairTexts.pairCode)?.takeIf { isEnabled(it) } }
-        }
-
-        // Read the code and pair; one more go with a fresh code if the first doesn't take
-        var lastError: String? = null
-        for (attempt in 0 until 2) {
-            status("Getting the pairing code…")
-            val pair = waitFor(1500) { find(pairTexts.pairCode) } ?: findWithScroll(pairTexts.pairCode, 8)
-                ?: return "Couldn't find \"Pair device with pairing code\". Is Wi-Fi on?"
-            click(pair)
-            val code: String = waitFor<String>(6000) { _ ->
-                val node: AccessibilityNodeInfo? = walkFind(1) { n ->
-                    val t = label(n)
-                    t.length <= 9 && t.count { c -> c.isDigit() } == 6 && t.all { c -> c.isDigit() || c == ' ' }
-                }.firstOrNull()
-                if (node == null) null else label(node).filter { c -> c.isDigit() }
-            } ?: return "Couldn't read the pairing code from the screen."
-            status("Pairing…")
-            // The pairing box must stay open while pairing
-            lastError = withContext(Dispatchers.IO) { Adb.pair(applicationContext, code) }
-            if (lastError == null) return null
-            // close the code box and try once more with a new code
-            withContext(Dispatchers.Main) { performGlobalAction(GLOBAL_ACTION_BACK) }
-            delay(900)
-        }
-        return lastError
-    }
-
-    private fun onWifi(): Boolean = try {
-        val cm = getSystemService(android.net.ConnectivityManager::class.java)
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
-        caps == null || caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
-            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)
-    } catch (_: Exception) {
-        true
-    }
-
-    // ---------- "Don't touch the screen" cover while pairing ----------
-
-    private var pairOverlay: View? = null
-
-    private fun showPairOverlay() {
-        if (pairOverlay != null) return
-        try {
-            val v = LayoutInflater.from(this).inflate(R.layout.overlay_pairing, null)
-            val params = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                // NOT touchable: a cover that takes touches hides the Settings screen underneath
-                // from App Closer too, so it couldn't find Wireless debugging. Same as the sweep cover.
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.TRANSLUCENT
-            )
-            (getSystemService(WINDOW_SERVICE) as WindowManager).addView(v, params)
-            pairOverlay = v
-        } catch (_: Exception) {
-            pairOverlay = null
-        }
-    }
-
-    private fun setPairStatus(text: String) {
-        pairOverlay?.findViewById<TextView>(R.id.pairStatus)?.text = text
-    }
-
-    private suspend fun status(text: String) = withContext(Dispatchers.Main) { setPairStatus(text) }
-
-    private fun hidePairOverlay() {
-        val v = pairOverlay ?: return
-        try {
-            (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(v)
-        } catch (_: Exception) {
-        }
-        pairOverlay = null
-    }
-
-    private inner class PairTexts {
-        val wireless = settingsStrings(listOf("enable_adb_wireless", "adb_wireless_settings"), listOf("Wireless debugging"))
-        val pairCode = settingsStrings(listOf("adb_pair_method_code_title"), listOf("Pair device with pairing code"))
-        val allow = settingsStrings(listOf("adb_wireless_debugging_allow", "allow"), listOf("Allow", "ALLOW"))
-    }
-
-    private val pairTexts by lazy { PairTexts() }
-
-    /** find(), scrolling down the page if it isn't on screen yet. */
-    private suspend fun findWithScroll(options: List<String>, maxScrolls: Int = 10): AccessibilityNodeInfo? {
-        for (i in 0 until maxScrolls) {
-            val hit: AccessibilityNodeInfo? = find(options)
-            if (hit != null) return hit
-            val before = screenSignature()
-            // Scroll the biggest scrolling list on screen. Newer Settings pages have more than one
-            // scrollable part (the top bar collapses), so the first one found may not move the list.
-            val scrollers = walkFind(10) { n -> n.isScrollable }
-                .sortedByDescending { n -> android.graphics.Rect().also { r -> n.getBoundsInScreen(r) }.let { it.width() * it.height() } }
-            var moved = false
-            for (sc in scrollers) {
-                if (sc.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) {
-                    delay(450)
-                    if (screenSignature() != before) { moved = true; break }
-                }
-            }
-            if (!moved) {
-                // last resort: swipe up the screen like a finger would
-                val dm = resources.displayMetrics
-                swipeVertical(dm.widthPixels * 0.5f, dm.heightPixels * 0.78f, dm.heightPixels * 0.30f)
-                delay(500)
-                if (screenSignature() == before) return find(options)   // reached the bottom
-            }
-        }
-        return find(options)
-    }
-
-    /** A rough fingerprint of the words on screen, to tell whether a scroll did anything. */
-    private fun screenSignature(): String =
-        walkFind(40) { n -> !n.text.isNullOrEmpty() }.joinToString("|") { label(it) }
-
-    private suspend fun swipeVertical(x: Float, fromY: Float, toY: Float) {
-        val path = android.graphics.Path().apply { moveTo(x, fromY); lineTo(x, toY) }
-        val stroke = android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 300)
-        val gesture = android.accessibilityservice.GestureDescription.Builder().addStroke(stroke).build()
-        val done = kotlinx.coroutines.CompletableDeferred<Unit>()
-        withContext(Dispatchers.Main) {
-            val ok = dispatchGesture(gesture, object : GestureResultCallback() {
-                override fun onCompleted(d: android.accessibilityservice.GestureDescription?) { done.complete(Unit) }
-                override fun onCancelled(d: android.accessibilityservice.GestureDescription?) { done.complete(Unit) }
-            }, null)
-            if (!ok) done.complete(Unit)
-        }
-        kotlinx.coroutines.withTimeoutOrNull(1200) { done.await() }
     }
 
     // ---------- Finding and pressing buttons ----------
@@ -905,7 +532,7 @@ class SweepAccessibilityService : AccessibilityService() {
         val v = overlay ?: return
         v.post {
             v.findViewById<TextView>(R.id.overlayStatus)?.text =
-                if (isTv) "Cleaning $label ($index of $total)" else "Closing $index of $total"
+                if (isTv) "Closing $label ($index of $total)" else "Closing $index of $total"
             v.findViewById<TextView>(R.id.overlayApp)?.text = label
         }
     }

@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:lineSpacingExtra="6dp"
-            android:text="🔥  Rapid Total Clean: everything closed and every cache cleared in seconds\n✓  Block apps from auto-starting\n✓  Unlimited Basic cleans\n🎨  4 extra screen themes\n✓  Quick Sweep tile and shortcut\n✓  Works on your phone and TV\n✓  One payment. No subscription, no ads"
+            android:text="✓  Unlimited Close All\n🐏  Characters and themes (coming soon)\n✓  Home-screen widget (coming soon)\n✓  Battery extras (coming soon)\n✓  No ads\n✓  Works on your phone and Google TV\n✓  One payment. No subscription"
             android:textColor="@color/text_main"
             android:textSize="15sp" />
 
@@ -68,7 +68,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="Free: the RAM gauge and closing apps one at a time with the ✕ keep working."
+            android:text="Free forever: the RAM panel and closing apps one at a time with ✕."
             android:textColor="@color/text_dim"
             android:textSize="13sp" />
 
