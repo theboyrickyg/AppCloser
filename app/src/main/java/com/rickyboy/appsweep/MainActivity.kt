@@ -54,10 +54,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var switchBuiltIn: SwitchCompat
     private lateinit var listHeader: TextView
     private lateinit var listHint: TextView
-    private lateinit var appStack: FrameLayout
+    private lateinit var appList: RecyclerView
+    private lateinit var mainAdapter: AppAdapter
     private lateinit var cacheDoneView: View
     private var cacheDoneJob: Job? = null
-    private var stackHeight = 0
     private var allAppsDialog: AlertDialog? = null
     private var allAppsAdapter: AppAdapter? = null
     private var allAppsTitle: TextView? = null
@@ -125,18 +125,24 @@ class MainActivity : AppCompatActivity() {
         switchBuiltIn = findViewById(R.id.switchBuiltIn)
         listHeader = findViewById(R.id.listHeader)
         listHint = findViewById(R.id.listHint)
-        appStack = findViewById(R.id.appStack)
+        appList = findViewById(R.id.appList)
         cacheDoneView = findViewById(R.id.cacheDoneView)
         // Close All now clears cache too, so the separate CLEAR CACHE button is hidden (Ricky)
         (cacheButton.parent as View).visibility = View.GONE
-        // The launched apps box is a preview: tap anywhere in it to open the pop-up list
-        findViewById<View>(R.id.listPanel).setOnClickListener { showAllApps() }
-        appStack.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
-            if (bottom - top != stackHeight) {
-                stackHeight = bottom - top
-                appStack.post { renderStack() }
-            }
-        }
+        // The launched apps box: every app as a folder row; only this list scrolls (Ricky)
+        mainAdapter = AppAdapter(
+            onTap = { showOptions(it) },
+            onClose = { closeOne(it) },
+            onNever = { setNeverClose(it, !it.isProtected) },
+            onCache = { clearCache(it) },
+            isPro = { Unlock.isUnlocked(this) },
+            cacheCleared = { it.packageName in cacheCleared },
+            folders = true
+        )
+        appList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        appList.adapter = mainAdapter
+        appList.itemAnimator = null
+        findViewById<View>(R.id.neverLink).setOnClickListener { showNeverCloseDialog() }
 
         // Header: ? help, title (7 taps = test unlock), red ✕
         findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }   // TV header
@@ -483,7 +489,9 @@ class MainActivity : AppCompatActivity() {
         val closable = apps.count { !it.isProtected }
         appsCountText.text = colored("LAUNCHED APPS: ", 0, "${apps.size}", Hud.CYAN)
         listHeader.text = if (apps.isEmpty()) colored("LAUNCHED APPS ", 0, "[ 0 ]", Hud.CYAN)
-            else colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN, "  ·  TAP TO VIEW", Hud.CYAN)
+            else colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN)
+        findViewById<TextView>(R.id.neverLink).text =
+            colored("NEVER CLOSE ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
         val hint = when {
             !sweeper.showYourApps && !sweeper.showBuiltIn ->
                 "Both switches are off. Switch on Your apps or Built-in apps to see launched apps."
@@ -493,69 +501,11 @@ class MainActivity : AppCompatActivity() {
         }
         listHint.text = hint ?: ""
         listHint.visibility = if (hint == null) View.GONE else View.VISIBLE
-        renderStack()
+        mainAdapter.items = apps
         // keep the pop-up live while it's open
         allAppsAdapter?.items = apps
         allAppsTitle?.text = colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN)
         if (apps.isEmpty()) allAppsDialog?.dismiss()
-    }
-
-    /**
-     * The launched apps box on the main screen: one app at the front as a folder, labelled
-     * "Claude + 4", with exactly that many folders stacked behind it in 3D (up to [MAX_STACK]).
-     * Nothing here can be tapped; the whole box opens the pop-up with the full list.
-     */
-    private fun renderStack() {
-        appStack.removeAllViews()
-        val apps = currentApps
-        val avail = appStack.height
-        if (apps.isEmpty() || avail <= 0) return
-        val d = resources.displayMetrics.density
-        val front = AppAdapter.preview(appStack, apps[0], Unlock.isUnlocked(this),
-            apps[0].packageName in cacheCleared)
-        val extra = apps.size - 1
-        if (extra > 0) {
-            val name = front.findViewById<TextView>(R.id.appName)
-            name.text = colored(apps[0].label, 0, "  + $extra", Hud.CYAN)
-        }
-        val tab = 9f                                   // folder tab height, dp
-        front.background = FolderDrawable(d, Hud.CYAN, 0xF20C1A27.toInt(), tab)
-        front.setPadding(front.paddingLeft, front.paddingTop + (tab * d).toInt(), front.paddingRight, front.paddingBottom)
-        front.measure(
-            View.MeasureSpec.makeMeasureSpec(appStack.width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
-        val rowH = front.measuredHeight
-        val behind = extra.coerceAtMost(MAX_STACK)
-        // each folder behind sticks out a bit higher; spread them over the free space (6–16 dp each)
-        val peek = if (behind == 0) 0 else
-            ((avail - rowH) / behind).coerceIn((6 * d).toInt(), (16 * d).toInt())
-        val groupH = rowH + behind * peek
-        val top0 = ((avail - groupH) / 2).coerceAtLeast(0) + behind * peek   // the group sits in the middle
-        val margin = (4 * d).toInt()
-        for (k in behind downTo 1) {
-            // further back = narrower and dimmer, like a 3D pile
-            val inset = (k * 7 * d).toInt().coerceAtMost(appStack.width / 5)
-            // solid colours (not see-through), so the folders in front hide the ones behind
-            val shade = 1f - k.toFloat() / (behind + 2)
-            val edge = android.graphics.Color.rgb(
-                (14 + 28 * shade).toInt(), (34 + 60 * shade).toInt(), (48 + 80 * shade).toInt())
-            val card = View(this).apply {
-                background = FolderDrawable(d, edge, 0xFF0B1824.toInt(), tab)
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }
-            appStack.addView(card, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, rowH).apply {
-                leftMargin = margin + inset
-                rightMargin = margin + inset
-                topMargin = top0 - peek * k
-            })
-        }
-        appStack.addView(front, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, rowH).apply {
-            leftMargin = margin
-            rightMargin = margin
-            topMargin = top0
-        })
-        appStack.contentDescription = "${apps.size} launched apps. Tap to view and close them."
     }
 
     /** The pop-up in the middle of the screen with every launched app. */
@@ -827,6 +777,7 @@ class MainActivity : AppCompatActivity() {
             val freed = if (result.cacheFreed > 0) "${AppAdapter.formatBytes(result.cacheFreed)} freed" else "nothing much was stored"
             toast("${app.label}: cache cleared, $freed. Now tap ✕ to close it.")
             allAppsAdapter?.notifyDataSetChanged()
+            mainAdapter.notifyDataSetChanged()
             refresh()
             return
         }
@@ -1353,8 +1304,7 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.listPanel)) {
             findViewById<View>(id)?.background = Hud.panel(this)
         }
-        // the switches sit in a tab joined to the top of the launched apps box
-        findViewById<View>(R.id.switchPanel)?.background = Hud.panel(this)
+        findViewById<View>(R.id.switchPanel)?.background = null   // floats on the app background (Ricky)
         // the ram, User guide and the switches float on the background with no boxes (Ricky's ask)
         findViewById<View>(R.id.ramPanel)?.background = null
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)

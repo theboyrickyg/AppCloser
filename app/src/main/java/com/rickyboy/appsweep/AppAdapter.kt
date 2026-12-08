@@ -30,7 +30,9 @@ class AppAdapter(
     /** Pro: the ✕ clears cache and closes in one tap, so the broom is hidden. */
     private val isPro: () -> Boolean = { false },
     /** Free: apps whose cache was cleared here, so their ✕ is ready. */
-    private val cacheCleared: (RunningApp) -> Boolean = { false }
+    private val cacheCleared: (RunningApp) -> Boolean = { false },
+    /** Main screen: each row drawn as a folder, like the old front folder. */
+    private val folders: Boolean = false
 ) : RecyclerView.Adapter<AppAdapter.Holder>() {
 
     init {
@@ -68,6 +70,7 @@ class AppAdapter(
         holder.never.setOnClickListener { onNever(app) }
         holder.close.setOnClickListener { onClose(app) }
         holder.itemView.setOnClickListener { onTap(app) }
+        if (folders) folderize(holder.itemView)
     }
 
     companion object {
@@ -97,6 +100,19 @@ class AppAdapter(
             close.alpha = if (app.isProtected) 0.25f else if (!pro && !cleared) 0.45f else 1f
             close.contentDescription = if (app.isProtected) "${app.label} is on Never close"
                 else "Close ${app.label}"
+        }
+
+        /** Draws a row as a cyan-edged folder with a tab (same look as the old front folder). */
+        fun folderize(row: View) {
+            val d = row.resources.displayMetrics.density
+            val tab = 9f
+            if (row.background !is FolderDrawable) {
+                row.background = FolderDrawable(d, Hud.CYAN, 0xF20C1A27.toInt(), tab)
+                val a = row.context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+                row.foreground = a.getDrawable(0)   // tap ripple on top of the folder
+                a.recycle()
+            }
+            row.setPadding((12 * d).toInt(), ((10 + tab) * d).toInt(), (6 * d).toInt(), (10 * d).toInt())
         }
 
         /** A preview row for the main screen: looks the same, but nothing in it can be tapped. */
