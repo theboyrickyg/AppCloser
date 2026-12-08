@@ -34,10 +34,10 @@ class HeadbuttRamView @JvmOverloads constructor(
         const val REST_X = 70f
         const val REST_Y = 40f
         // points on the head picture (its own pixels)
-        const val NECK_X = 330f       // the head pivots from the neck
-        const val NECK_Y = 640f
-        const val HIT_X = 565f        // the crown of the horns, where it strikes
-        const val HIT_Y = 50f
+        const val NECK_X = 420f       // the head pivots from the neck
+        const val NECK_Y = 600f
+        const val HIT_X = 498f        // the crown of the horns, where it strikes
+        const val HIT_Y = 12f
         const val ICON = 104f         // app icon size
         const val IMPACT = 0.54f      // when in the cycle the horns connect
     }

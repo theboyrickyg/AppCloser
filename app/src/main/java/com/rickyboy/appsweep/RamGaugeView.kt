@@ -17,8 +17,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Left dial: the ram whose horn is the RAM gauge. Blue = used, green = free, with
- * markings along the horn and a needle from the centre of the curl.
+ * Left dial: iron ram 1, whose horn is the RAM gauge. Blue = used, green = free, with
+ * "USED" and "FREE" badges where Ricky drew them.
  */
 class RamGaugeView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -41,8 +41,8 @@ class RamGaugeView @JvmOverloads constructor(
     private var animator: ValueAnimator? = null
 
     private val bmpPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-    private val blueText = Color.rgb(30, 120, 240)
-    private val greenText = Color.rgb(20, 175, 75)
+    private val blueText = Color.rgb(70, 160, 255)
+    private val greenText = Color.rgb(60, 220, 110)
     private val hornNum = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER; textSize = 60f
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
@@ -63,7 +63,16 @@ class RamGaugeView @JvmOverloads constructor(
         color = Color.rgb(229, 57, 53); textSize = 34f; letterSpacing = 0.12f
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     }
-    private val path = Path()
+    private val badgeFill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val badgeEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f }
+    private val badgeNum = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE; textAlign = Paint.Align.CENTER
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    }
+    private val badgeWord = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER; textSize = 22f; letterSpacing = 0.1f
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    }
 
     init {
         val opts = BitmapFactory.Options().apply {
@@ -168,58 +177,26 @@ class RamGaugeView @JvmOverloads constructor(
         canvas.scale(RamArt.RAM_SCALE, RamArt.RAM_SCALE)
         canvas.drawBitmap(tinted, 0f, 0f, bmpPaint)
 
-        val cx = RamArt.RAM_CX
-        val cy = RamArt.RAM_CY
-        val span = RamArt.SCALE_END - RamArt.SCALE_START
-
-        // "68% USED" on the blue part and "32% FREE" on the green part, outlined in white
-        val boundary = RamArt.SCALE_START + shown / 100f * span
+        // "51% USED" and "49% FREE" badges, in the same places as on Ricky's picture
         val used = shown.roundToInt()
-        drawHornLabel(canvas, cx, cy, (RamArt.SCALE_START + boundary) / 2f, "$used%", "USED", blueText, used >= 6)
-        drawHornLabel(canvas, cx, cy, (boundary + RamArt.SCALE_END) / 2f, "${100 - used}%", "FREE", greenText, used <= 94)
-
-        // Needle from the centre of the curl to the used amount
-        val ni = RamArt.hornIndex(RamArt.SCALE_START + shown / 100f * span)
-        val na = Math.toRadians(RamArt.HORN_ANGLE[ni].toDouble())
-        val tipR = RamArt.HORN_R_IN[ni] + 10f
-        val baseR = 38f
-        val nx = -sin(na).toFloat()
-        val ny = cos(na).toFloat()
-        drawSpike(canvas, cx, cy, na, tipR, baseR, 10f, nx, ny, needleDark)
-        drawSpike(canvas, cx, cy, na, tipR - 5f, baseR, 6.5f, nx, ny, needleLight)
+        drawBadge(canvas, RamArt.USED_BADGE, "$used%", "USED", blueText)
+        drawBadge(canvas, RamArt.FREE_BADGE, "${100 - used}%", "FREE", greenText)
 
         canvas.restore()
     }
 
-    /** A two-line label ("68%" over "USED") in the middle of the horn at position [t]. */
-    private fun drawHornLabel(
-        canvas: Canvas, cx: Float, cy: Float, t: Float, num: String, word: String, color: Int, show: Boolean
-    ) {
-        if (!show) return   // too little of the horn to fit a label
-        val i = RamArt.hornIndex(t)
-        val a = Math.toRadians(RamArt.HORN_ANGLE[i].toDouble())
-        val rr = (RamArt.HORN_R_IN[i] + RamArt.HORN_R_OUT[i]) / 2f
-        val x = cx + (rr * cos(a)).toFloat()
-        val y = cy + (rr * sin(a)).toFloat()
-        hornNum.color = color
-        hornWord.color = color
-        canvas.drawText(num, x, y + 6f, hornNumOutline)
-        canvas.drawText(num, x, y + 6f, hornNum)
-        canvas.drawText(word, x, y + 40f, hornWordOutline)
-        canvas.drawText(word, x, y + 40f, hornWord)
-    }
-
-    private fun drawSpike(
-        canvas: Canvas, cx: Float, cy: Float, a: Double, tipR: Float, baseR: Float,
-        half: Float, nx: Float, ny: Float, paint: Paint
-    ) {
-        val bx = cx + (baseR * cos(a)).toFloat()
-        val by = cy + (baseR * sin(a)).toFloat()
-        path.reset()
-        path.moveTo(cx + (tipR * cos(a)).toFloat(), cy + (tipR * sin(a)).toFloat())
-        path.lineTo(bx + nx * half, by + ny * half)
-        path.lineTo(bx - nx * half, by - ny * half)
-        path.close()
-        canvas.drawPath(path, paint)
+    /** A dark rounded badge with a coloured edge: big white number over a small coloured word. */
+    private fun drawBadge(canvas: Canvas, r: FloatArray, num: String, word: String, color: Int) {
+        val rect = android.graphics.RectF(r[0], r[1], r[2], r[3])
+        val rad = 14f
+        badgeFill.color = Color.argb(235, 8, 18, 34)
+        canvas.drawRoundRect(rect, rad, rad, badgeFill)
+        badgeEdge.color = color
+        canvas.drawRoundRect(rect, rad, rad, badgeEdge)
+        val cx = rect.centerX()
+        badgeNum.textSize = if (num.length >= 4) 34f else 40f
+        canvas.drawText(num, cx, rect.top + rect.height() * 0.52f, badgeNum)
+        badgeWord.color = color
+        canvas.drawText(word, cx, rect.bottom - 12f, badgeWord)
     }
 }
