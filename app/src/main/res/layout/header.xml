@@ -18,8 +18,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginStart="26dp"
-            android:layout_marginEnd="26dp"
+            android:layout_marginStart="38dp"
+            android:layout_marginEnd="38dp"
             android:adjustViewBounds="true"
             android:contentDescription="App Closer"
             android:scaleType="fitCenter"
@@ -90,8 +90,8 @@
         <!-- Help: what App Closer does and how to use it (top-right of the RAM box) -->
         <Button
             android:id="@+id/helpButton"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:layout_gravity="top|end"
             android:contentDescription="Help"
             android:fontFamily="@font/rajdhani_bold"
@@ -101,7 +101,7 @@
             android:stateListAnimator="@null"
             android:text="\?"
             android:textColor="@color/neon_cyan"
-            android:textSize="17sp" />
+            android:textSize="13sp" />
     </FrameLayout>
 
     <LinearLayout
