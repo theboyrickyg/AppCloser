@@ -26,4 +26,10 @@ object RamArt {
     const val CLEAN_H = 720
     const val CLEAN_BURST_X = 240f   // where the apps burst out of its head
     const val CLEAN_BURST_Y = 253f
+
+    // Phones: one combined ram. The apps burst (clean_burst) comes out of the top of iron ram 1's
+    // head: its burst point lands here on the dial canvas, scaled down to fit.
+    const val BURST_ON_RAM_X = RAM_OX + 415f * RAM_SCALE
+    const val BURST_ON_RAM_Y = RAM_OY + 75f * RAM_SCALE
+    const val BURST_ON_RAM_SCALE = 0.72f
 }

@@ -17,7 +17,7 @@
         android:scaleType="fitCenter"
         android:src="@drawable/app_title" />
 
-    <!-- RAM box: the two dials, with used / total memory in its top-left corner -->
+    <!-- RAM area (no box outline): the combined ram, used / total memory in the top-left corner -->
     <FrameLayout
         android:id="@+id/ramPanel"
         android:layout_width="match_parent"
@@ -28,25 +28,14 @@
         android:paddingEnd="14dp"
         android:paddingBottom="12dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <!-- One combined ram: the RAM horn gauge with the apps bursting out of its head.
+             It sits below the figures in the top-left corner. -->
+        <com.rickyboy.appsweep.RamGaugeView
+            android:id="@+id/ramGauge"
+            android:layout_width="165dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <com.rickyboy.appsweep.RamGaugeView
-                android:id="@+id/ramGauge"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1" />
-
-            <com.rickyboy.appsweep.CleanGaugeView
-                android:id="@+id/cleanGauge"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1" />
-        </LinearLayout>
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp" />
 
         <!-- Top-left: memory used / total, with what's available underneath -->
         <LinearLayout

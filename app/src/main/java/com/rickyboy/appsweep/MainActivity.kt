@@ -41,7 +41,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var sweeper: Sweeper
     private lateinit var ramGauge: RamGaugeView
-    private lateinit var cleanGauge: CleanGaugeView
+    private var cleanGauge: CleanGaugeView? = null   // TV only; phones use the one combined ram
     private lateinit var ramUsedText: TextView
     private lateinit var ramFreeText: TextView
     private lateinit var appsCountText: TextView
@@ -108,6 +108,7 @@ class MainActivity : AppCompatActivity() {
 
         ramGauge = findViewById(R.id.ramGauge)
         cleanGauge = findViewById(R.id.cleanGauge)
+        if (cleanGauge == null) ramGauge.showBurst = true
         ramUsedText = findViewById(R.id.ramUsedText)
         ramFreeText = findViewById(R.id.ramFreeText)
         appsCountText = findViewById(R.id.appsCountText)
@@ -173,11 +174,11 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { EasySweep.closedNow.collect { pkg -> removeFromList(pkg) } }
                 EasySweep.state.collect { st ->
-                    if (st.running) cleanGauge.setProgress(st.percent.toFloat())
+                    if (st.running) gaugeProgress(st.percent.toFloat())
                     val r = st.result
                     if (r != null) {
                         EasySweep.state.value = st.copy(result = null, report = "")
-                        cleanGauge.finish()
+                        gaugeFinish()
                         showSweepDone(r, failed = EasySweep.failedPkgs.size)
                         if (r.closed == 0 && !cacheOnly && st.report.isNotBlank()) showReport(st.report)
                     }
@@ -757,6 +758,12 @@ class MainActivity : AppCompatActivity() {
         cacheButton.text = "CLEAR CACHE"
     }
 
+    // The closing animation: the TV's right-hand ram, or the one combined ram on phones
+    private fun gaugeStart() { cleanGauge?.startCleaning() ?: ramGauge.startCleaning() }
+    private fun gaugeProgress(p: Float) { cleanGauge?.setProgress(p) ?: ramGauge.setProgress(p) }
+    private fun gaugeFinish() { cleanGauge?.finish() ?: ramGauge.finish() }
+    private fun gaugeReset() { cleanGauge?.reset() ?: ramGauge.reset() }
+
     private fun startSweepUi() {
         busy = true
         ramBeforeSweep = sweeper.availableRam()
@@ -774,7 +781,7 @@ class MainActivity : AppCompatActivity() {
         sweepButton.text = if (cacheOnly) "[ CLEARING CACHE… ]" else "[ CLOSING… ]"
         cacheButton.isEnabled = false
         resultText.visibility = View.GONE
-        cleanGauge.startCleaning()
+        gaugeStart()
     }
 
     private fun endSweepUi() {
@@ -783,7 +790,7 @@ class MainActivity : AppCompatActivity() {
         sweepButton.background = Hud.button(this, Hud.BLUE)
         cacheButton.isEnabled = true
         updateSweepLabel()
-        cleanGauge.reset()
+        gaugeReset()
         tvAutoButton.visibility = if (tvGuided) View.VISIBLE else View.GONE
     }
 
@@ -866,7 +873,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showSweepButton() {
-        cleanGauge.reset()
+        gaugeReset()
         if (allCleanView.visibility == View.VISIBLE) {
             allCleanView.animate().alpha(0f).setDuration(250).withEndAction {
                 allCleanView.visibility = View.GONE
@@ -1017,7 +1024,7 @@ class MainActivity : AppCompatActivity() {
         }
         guidedCurrent = app
         val n = guidedTotal - guidedQueue.size
-        cleanGauge.setProgress(100f * (n - 1) / guidedTotal)
+        gaugeProgress(100f * (n - 1) / guidedTotal)
         resultText.text = "Closing $n of $guidedTotal: ${app.label}"
         resultText.visibility = View.VISIBLE
         Toast.makeText(this, "${app.label} ($n of $guidedTotal): press Force stop, OK, then Back", Toast.LENGTH_LONG).show()
@@ -1038,7 +1045,7 @@ class MainActivity : AppCompatActivity() {
         }
         guidedCurrent = null
         val n = guidedTotal - guidedQueue.size
-        cleanGauge.setProgress(100f * n / guidedTotal)
+        gaugeProgress(100f * n / guidedTotal)
         if (guidedQueue.isEmpty()) {
             finishGuided()
             return
@@ -1075,7 +1082,7 @@ class MainActivity : AppCompatActivity() {
                 ramFreed = (sweeper.availableRam() - guidedRamBefore).coerceAtLeast(0),
                 cacheFreed = 0
             )
-            cleanGauge.finish()
+            gaugeFinish()
             showSweepDone(result)
         }
     }
@@ -1274,18 +1281,18 @@ class MainActivity : AppCompatActivity() {
         val d = resources.displayMetrics.density
         findViewById<View>(R.id.mainScroll)?.setBackgroundResource(look.background)
         appsCountText.setTextColor(0xFFE6F7FF.toInt())
-        for (id in intArrayOf(R.id.switchPanel, R.id.listPanel)) {
+        for (id in intArrayOf(R.id.listPanel)) {
             findViewById<View>(id)?.background = Hud.panel(this)
         }
-        // the top RAM box has an orange fire outline (Ricky's ask)
-        findViewById<View>(R.id.ramPanel)?.background = Hud.panel(this, Hud.FIRE)
+        // the ram, User guide and the switches float on the background with no boxes (Ricky's ask)
+        findViewById<View>(R.id.ramPanel)?.background = null
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)
         findViewById<View>(R.id.helpButton)?.background =
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
         sweepButton.background = Hud.button(this, Hud.BLUE)
         cacheButton.background = Hud.button(this, Hud.PURPLE)
         findViewById<ImageView>(R.id.guideBook)?.setColorFilter(Hud.CYAN)
-        for (id in intArrayOf(R.id.tvAutoButton, R.id.guideButton)) {
+        for (id in intArrayOf(R.id.tvAutoButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }
         updateSweepLabel()
