@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clear this app's cache: purple round button with a white ring and a broom (matches ic_close_round) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,0.4a11.6,11.6 0,1 1,0 23.2a11.6,11.6 0,1 1,0 -23.2z" />
+    <path android:pathData="M12,2a10,10 0,1 1,0 20a10,10 0,1 1,0 -20z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="2" android:endX="0" android:endY="22"
+                android:startColor="#FFC58BFF" android:centerColor="#FF8A3FE0" android:endColor="#FF4E1A92" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#38FFFFFF" android:pathData="M5,10.2a7.4,7.4 0,0 1,14 0a10,4.2 0,0 0,-14 0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M16.1,5.1l1.3,1.0l-4.1,5.4l-1.3,-1.0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10.6,10.2l3.9,2.9l-0.6,1.0l-3.9,-2.9z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M9.8,11.7l3.7,2.8l-1.3,4.1l-6.2,-4.6z" />
+    <path android:fillColor="#FF8A3FE0" android:pathData="M8.9,13.0l0.5,0.4l-1.6,2.4l-0.5,-0.4z M10.6,14.3l0.5,0.4l-1.3,2.6l-0.5,-0.4z" />
+</vector>

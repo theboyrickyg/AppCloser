@@ -69,6 +69,10 @@ class MainActivity : AppCompatActivity() {
     private var beforeNowJob: Job? = null
     /** The last sweep only cleared cache (no Before / Now memory for that). */
     private var cacheOnly = false
+    /** Free users: apps whose cache was cleared with the broom, so their ✕ is ready (Ricky's plan). */
+    private val cacheCleared = mutableSetOf<String>()
+    /** The app a one-app cache clear is working on. */
+    private var pendingCacheApp: RunningApp? = null
     private var currentApps: List<RunningApp> = emptyList()
     private var scanJob: Job? = null
     private var autoSweepPending = false
@@ -123,6 +127,8 @@ class MainActivity : AppCompatActivity() {
         listHint = findViewById(R.id.listHint)
         appStack = findViewById(R.id.appStack)
         cacheDoneView = findViewById(R.id.cacheDoneView)
+        // Close All now clears cache too, so the separate CLEAR CACHE button is hidden (Ricky)
+        (cacheButton.parent as View).visibility = View.GONE
         // The launched apps box is a preview: tap anywhere in it to open the pop-up list
         findViewById<View>(R.id.listPanel).setOnClickListener { showAllApps() }
         appStack.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
@@ -503,7 +509,8 @@ class MainActivity : AppCompatActivity() {
         val avail = appStack.height
         if (apps.isEmpty() || avail <= 0) return
         val d = resources.displayMetrics.density
-        val front = AppAdapter.preview(appStack, apps[0])
+        val front = AppAdapter.preview(appStack, apps[0], Unlock.isUnlocked(this),
+            apps[0].packageName in cacheCleared)
         val extra = apps.size - 1
         if (extra > 0) {
             val name = front.findViewById<TextView>(R.id.appName)
@@ -567,7 +574,8 @@ class MainActivity : AppCompatActivity() {
         box.addView(title)
         box.addView(TextView(this).apply {
             // the same round ✕ and gold pin pictures as on each row
-            text = iconText("[x] closes one app · [pin] pins it (Never close) · Tap an app for more", 16f)
+            text = iconText(if (Unlock.isUnlocked(this)) "[x] clears cache and closes · [pin] pins it (Never close)"
+                else "[cache] clears cache, then [x] closes · [pin] pins it (Never close)", 16f)
             textSize = 13f
             setTextColor(getColor(R.color.text_dim))
             setPadding(0, (2 * d).toInt(), 0, (6 * d).toInt())
@@ -575,7 +583,10 @@ class MainActivity : AppCompatActivity() {
         val popAdapter = AppAdapter(
             onTap = { showOptions(it) },
             onClose = { closeOne(it) },
-            onNever = { setNeverClose(it, !it.isProtected) }
+            onNever = { setNeverClose(it, !it.isProtected) },
+            onCache = { clearCache(it) },
+            isPro = { Unlock.isUnlocked(this) },
+            cacheCleared = { it.packageName in cacheCleared }
         )
         val list = RecyclerView(this).apply {
             layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@MainActivity)
@@ -752,7 +763,8 @@ class MainActivity : AppCompatActivity() {
         val svc = SweepAccessibilityService.instance ?: return
         cacheOnly = false
         startSweepUi()
-        if (svc.sweep(targets.map { it.packageName to it.label }, forceStop = true, clearCache = false)) {
+        // Close All clears each app's cache and force stops it, in one visit to its App info page
+        if (svc.sweep(targets.map { it.packageName to it.label }, forceStop = true, clearCache = true)) {
             countFreeClean()
         } else {
             endSweepUi()
@@ -805,6 +817,17 @@ class MainActivity : AppCompatActivity() {
     /** After a sweep: the result line, and memory before and now in place of the button. */
     private fun showSweepDone(result: SweepResult, failed: Int = 0) {
         endSweepUi()
+        if (cacheOnly && pendingCacheApp != null) {
+            cacheOnly = false
+            val app = pendingCacheApp!!
+            pendingCacheApp = null
+            cacheCleared.add(app.packageName)
+            val freed = if (result.cacheFreed > 0) "${AppAdapter.formatBytes(result.cacheFreed)} freed" else "nothing much was stored"
+            toast("${app.label}: cache cleared, $freed. Now tap ✕ to close it.")
+            allAppsAdapter?.notifyDataSetChanged()
+            refresh()
+            return
+        }
         if (cacheOnly) {
             cacheOnly = false
             // the result pops in where the CLEAR CACHE button was, for 10 seconds
@@ -835,6 +858,7 @@ class MainActivity : AppCompatActivity() {
         if (result.closed == 0 && failed == 0) {
             findViewById<TextView>(R.id.beforeText).text = "All clean"
             findViewById<TextView>(R.id.nowText).text = "Nothing needed closing"
+            findViewById<TextView>(R.id.cacheFreedText)?.visibility = View.GONE
             popInPlace(sweepButton, allCleanView)
             beforeNowJob = lifecycleScope.launch {
                 delay(4_000)
@@ -853,6 +877,11 @@ class MainActivity : AppCompatActivity() {
             nowLine.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, nowLine.length, 0)
             nowLine.append(" available")
             findViewById<TextView>(R.id.nowText).text = nowLine
+            findViewById<TextView>(R.id.cacheFreedText)?.apply {
+                visibility = View.VISIBLE
+                text = if (result.cacheFreed > 0) "Cache cleared · ${AppAdapter.formatBytes(result.cacheFreed)} freed"
+                    else "Cache cleared"
+            }
             popInPlace(sweepButton, allCleanView)
             beforeNowJob = lifecycleScope.launch {
                 delay(10_000)
@@ -943,9 +972,17 @@ class MainActivity : AppCompatActivity() {
             openAppInfo(app)
             return
         }
+        val pro = Unlock.isUnlocked(this)
+        if (!pro && app.packageName !in cacheCleared) {
+            // free: two steps per app, cache first (Ricky's free / Pro plan)
+            toast("First clear ${app.label}'s cache with the purple broom, then tap ✕")
+            return
+        }
+        cacheCleared.remove(app.packageName)
         cacheOnly = false
         startSweepUi()
-        if (!svc.sweep(listOf(app.packageName to app.label), forceStop = true, clearCache = false)) endSweepUi()
+        // Pro: one tap clears the cache and closes it
+        if (!svc.sweep(listOf(app.packageName to app.label), forceStop = true, clearCache = pro)) endSweepUi()
     }
 
     private fun clearCache(app: RunningApp) {
@@ -958,9 +995,11 @@ class MainActivity : AppCompatActivity() {
             return
         }
         cacheOnly = true
+        pendingCacheApp = app
         startSweepUi()
         if (!svc.sweep(listOf(app.packageName to app.label), forceStop = false, clearCache = true)) {
             cacheOnly = false
+            pendingCacheApp = null
             endSweepUi()
         }
     }
@@ -1119,7 +1158,8 @@ class MainActivity : AppCompatActivity() {
     private fun iconText(text: String, sizeDp: Float): CharSequence {
         val sb = android.text.SpannableStringBuilder(text)
         val px = (sizeDp * resources.displayMetrics.density).toInt()
-        for ((token, res) in listOf("[x]" to R.drawable.ic_close_round, "[pin]" to R.drawable.ic_pin)) {
+        for ((token, res) in listOf("[x]" to R.drawable.ic_close_round, "[pin]" to R.drawable.ic_pin,
+                "[cache]" to R.drawable.ic_cache_round)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
                 val icon = androidx.core.content.ContextCompat.getDrawable(this, res)!!
@@ -1142,18 +1182,17 @@ class MainActivity : AppCompatActivity() {
                     "An app leaves the list once it's been force stopped, and comes back when you open it again. " +
                     "Tap the launched apps box to see them all and close them one by one.\n\n" +
                     "CLOSE ALL\n" +
-                    "Force stops every app in the list, except the ones on your Never close list. " +
+                    "Clears the cache of every app in the list and force stops it, except the ones on your Never close list. " +
+                    "Cache is temporary files the apps can download again. " +
                     "You'll see App Closer's ram while it works: it's opening each app's Settings page " +
-                    "and pressing Force stop for you. Please don't touch the screen until it's finished.\n\n" +
-                    "CLEAR CACHE\n" +
-                    "Clears the cache of every app in the list: temporary files the apps can download again. " +
-                    "You get ${Unlock.FREE_CACHE_CLEANS} free, then it's part of Pro.\n\n" +
-                    "[x] ON AN APP\n" +
-                    "Closes just that one app. This is always free.\n\n" +
+                    "and pressing the buttons for you. Please don't touch the screen until it's finished. " +
+                    "Afterwards you'll see how much memory is available and how much space was freed.\n\n" +
+                    "[cache] THEN [x] ON AN APP\n" +
+                    "Free: tap [cache] to clear that app's cache first, then [x] to close it. " +
+                    "With Pro, [x] does both in one tap.\n\n" +
                     "[pin] ON AN APP\n" +
                     "Pin it to Never close: Close All will always skip it (good for music, maps or messages). Tap the pin again to unpin.\n\n" +
                     "TAP AN APP\n" +
-                    "Clear its cache: removes temporary files the app can download again.\n" +
                     "App info: opens Android's page for that app.\n\n" +
                     "THE SWITCHES\n" +
                     "Your apps are the ones you installed. Built-in apps came with your device, " +
@@ -1162,8 +1201,8 @@ class MainActivity : AppCompatActivity() {
                     "To stop apps running and tracking in the background, fix apps that are stuck, " +
                     "and free up memory. Apps start fresh the next time you open them.\n\n" +
                     "FREE AND PRO\n" +
-                    "You get ${Unlock.FREE_CLEANS} free Close All cleans and ${Unlock.FREE_CACHE_CLEANS} free cache cleans. " +
-                    "After that, close apps one at a time with [x], or get Pro once for unlimited use.", 18f
+                    "You get ${Unlock.FREE_CLEANS} free Close All cleans. After that, clear and close apps one at a time " +
+                    "([cache] then [x]), or get Pro once for unlimited Close All and one-tap [x].", 18f
             ))
             .setPositiveButton("Got it", null)
             .show()

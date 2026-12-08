@@ -78,6 +78,19 @@
                 android:shadowRadius="12"
                 android:textColor="@color/text_main"
                 android:textSize="24sp" />
+
+            <!-- Close All also clears cache: how much space that freed -->
+            <TextView
+                android:id="@+id/cacheFreedText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/rajdhani_bold"
+                android:shadowColor="#AA9B59FF"
+                android:shadowRadius="10"
+                android:textColor="#FFC58BFF"
+                android:textSize="18sp"
+                android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
 

@@ -58,6 +58,20 @@
         android:scaleType="fitCenter"
         android:src="@drawable/ic_pin" />
 
+    <!-- Clear just this app's cache: purple round broom button. Free users tap it before the ✕;
+         it fades once the cache is cleared. Hidden for Pro (their ✕ does both). -->
+    <ImageView
+        android:id="@+id/appCache"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="2dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="13dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_cache_round" />
+
     <!-- Close just this app: red round button with a white ring and ✕ -->
     <ImageView
         android:id="@+id/appAction"

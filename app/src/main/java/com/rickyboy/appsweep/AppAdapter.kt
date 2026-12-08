@@ -25,7 +25,12 @@ data class RunningApp(
 class AppAdapter(
     private val onTap: (RunningApp) -> Unit,
     private val onClose: (RunningApp) -> Unit,
-    private val onNever: (RunningApp) -> Unit
+    private val onNever: (RunningApp) -> Unit,
+    private val onCache: (RunningApp) -> Unit = {},
+    /** Pro: the ✕ clears cache and closes in one tap, so the broom is hidden. */
+    private val isPro: () -> Boolean = { false },
+    /** Free: apps whose cache was cleared here, so their ✕ is ready. */
+    private val cacheCleared: (RunningApp) -> Boolean = { false }
 ) : RecyclerView.Adapter<AppAdapter.Holder>() {
 
     init {
@@ -46,6 +51,7 @@ class AppAdapter(
         val detail: TextView = view.findViewById(R.id.appDetail)
         val never: ImageView = view.findViewById(R.id.appNever)
         val close: ImageView = view.findViewById(R.id.appAction)
+        val cache: ImageView = view.findViewById(R.id.appCache)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
@@ -57,7 +63,8 @@ class AppAdapter(
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val app = items[position]
-        bind(holder.itemView, app)
+        bind(holder.itemView, app, isPro(), cacheCleared(app))
+        holder.cache.setOnClickListener { onCache(app) }
         holder.never.setOnClickListener { onNever(app) }
         holder.close.setOnClickListener { onClose(app) }
         holder.itemView.setOnClickListener { onTap(app) }
@@ -65,7 +72,7 @@ class AppAdapter(
 
     companion object {
         /** Fills one row's icon, name, pin and ✕ (no click handling). */
-        fun bind(row: View, app: RunningApp) {
+        fun bind(row: View, app: RunningApp, pro: Boolean = false, cleared: Boolean = false) {
             val ctx = row.context
             row.findViewById<ImageView>(R.id.appIcon).setImageDrawable(app.icon)
             row.findViewById<TextView>(R.id.appName).text = app.label
@@ -80,17 +87,23 @@ class AppAdapter(
             never.setBackgroundResource(if (app.isProtected) R.drawable.bg_pinned else 0)
             never.contentDescription = if (app.isProtected) "${app.label} is pinned to Never close. Tap to unpin."
                 else "Pin ${app.label} to Never close"
+            // free: broom first (it fades once done), then the ✕ lights up. Pro: just the ✕, which does both.
+            val cache = row.findViewById<ImageView>(R.id.appCache)
+            cache.visibility = if (pro) View.GONE else View.VISIBLE
+            cache.alpha = if (app.isProtected || cleared) 0.3f else 1f
+            cache.contentDescription = if (cleared) "${app.label}'s cache is cleared"
+                else "Clear ${app.label}'s cache"
             val close = row.findViewById<ImageView>(R.id.appAction)
-            close.alpha = if (app.isProtected) 0.25f else 1f
+            close.alpha = if (app.isProtected) 0.25f else if (!pro && !cleared) 0.45f else 1f
             close.contentDescription = if (app.isProtected) "${app.label} is on Never close"
                 else "Close ${app.label}"
         }
 
         /** A preview row for the main screen: looks the same, but nothing in it can be tapped. */
-        fun preview(parent: ViewGroup, app: RunningApp): View {
+        fun preview(parent: ViewGroup, app: RunningApp, pro: Boolean = false, cleared: Boolean = false): View {
             val row = LayoutInflater.from(parent.context).inflate(R.layout.item_app, parent, false)
-            bind(row, app)
-            for (v in listOf<View>(row, row.findViewById(R.id.appNever), row.findViewById(R.id.appAction))) {
+            bind(row, app, pro, cleared)
+            for (v in listOf<View>(row, row.findViewById(R.id.appNever), row.findViewById(R.id.appCache), row.findViewById(R.id.appAction))) {
                 v.isClickable = false
                 v.isFocusable = false
                 v.background = if (v === row || v.id == R.id.appNever) v.background else null
