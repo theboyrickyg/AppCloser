@@ -557,7 +557,14 @@ class MainActivity : AppCompatActivity() {
         }
         box.addView(title)
         box.addView(TextView(this).apply {
-            text = "❌ closes one app · 📌 pins it (Never close) · Tap an app for more"
+            // the pin here is the same dark yellow picture as on each row
+            val hint = android.text.SpannableString("❌ closes one app · \u00A0 pins it (Never close) · Tap an app for more")
+            val pin = androidx.core.content.ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_pin)!!
+            val px = (16 * d).toInt()
+            pin.setBounds(0, 0, px, px)
+            val at = hint.indexOf('\u00A0')
+            hint.setSpan(android.text.style.ImageSpan(pin, android.text.style.DynamicDrawableSpan.ALIGN_BOTTOM), at, at + 1, 0)
+            text = hint
             textSize = 13f
             setTextColor(getColor(R.color.text_dim))
             setPadding(0, (2 * d).toInt(), 0, (6 * d).toInt())
@@ -672,8 +679,7 @@ class MainActivity : AppCompatActivity() {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams((36 * d).toInt(), (36 * d).toInt()))
             row.addView(ImageView(this).apply {
-                setImageResource(R.drawable.ic_never_on)
-                setColorFilter(Hud.CYAN)
+                setImageResource(R.drawable.ic_pin)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams((20 * d).toInt(), (20 * d).toInt()).apply { marginStart = (8 * d).toInt() })
             row.addView(TextView(this).apply {
@@ -1117,7 +1123,7 @@ class MainActivity : AppCompatActivity() {
                     "You get ${Unlock.FREE_CACHE_CLEANS} free, then it's part of Pro.\n\n" +
                     "❌ ON AN APP\n" +
                     "Closes just that one app. This is always free.\n\n" +
-                    "📌 ON AN APP\n" +
+                    "THE PIN ON AN APP\n" +
                     "Pin it to Never close: Close All will always skip it (good for music, maps or messages). Tap the pin again to unpin.\n\n" +
                     "TAP AN APP\n" +
                     "Clear its cache: removes temporary files the app can download again.\n" +

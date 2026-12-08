@@ -47,16 +47,16 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- 📌 Never close: bright with a cyan ring when pinned, faded when not -->
-    <TextView
+    <!-- Never close pin (dark yellow): bright with a cyan ring when pinned, faded when not -->
+    <ImageView
         android:id="@+id/appNever"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:clickable="true"
         android:focusable="true"
-        android:gravity="center"
-        android:text="📌"
-        android:textSize="22sp" />
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_pin" />
 
     <TextView
         android:id="@+id/appAction"
