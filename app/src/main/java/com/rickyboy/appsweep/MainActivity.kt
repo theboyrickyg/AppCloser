@@ -18,7 +18,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
-import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -46,12 +45,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ramUsedText: TextView
     private lateinit var ramFreeText: TextView
     private lateinit var appsCountText: TextView
-    private lateinit var setupCard: LinearLayout
-    private lateinit var setupTitle: TextView
-    private lateinit var setupText: TextView
-    private lateinit var setupButton: Button
-    private lateinit var setupButton2: Button
     private lateinit var sweepButton: Button
+    private lateinit var cacheButton: Button
     private lateinit var allCleanView: View
     private lateinit var resultText: TextView
     private lateinit var tvAutoButton: Button
@@ -90,7 +85,7 @@ class MainActivity : AppCompatActivity() {
     private val onCloserReady: () -> Unit = {
         runOnUiThread {
             if (!isFinishing) {
-                updateSetup()
+                updateButtons()
                 refresh()
             }
         }
@@ -108,12 +103,8 @@ class MainActivity : AppCompatActivity() {
         ramUsedText = findViewById(R.id.ramUsedText)
         ramFreeText = findViewById(R.id.ramFreeText)
         appsCountText = findViewById(R.id.appsCountText)
-        setupCard = findViewById(R.id.setupCard)
-        setupTitle = findViewById(R.id.setupTitle)
-        setupText = findViewById(R.id.setupText)
-        setupButton = findViewById(R.id.setupButton)
-        setupButton2 = findViewById(R.id.setupButton2)
         sweepButton = findViewById(R.id.sweepButton)
+        cacheButton = findViewById(R.id.cacheButton)
         allCleanView = findViewById(R.id.allCleanView)
         resultText = findViewById(R.id.resultText)
         tvAutoButton = findViewById(R.id.tvAutoButton)
@@ -148,6 +139,7 @@ class MainActivity : AppCompatActivity() {
         list.itemAnimator = null // smooth live updates, keeps TV remote focus in place
 
         sweepButton.setOnClickListener { sweepAll() }
+        cacheButton.setOnClickListener { clearAllCaches() }
         tvAutoButton.setOnClickListener { showTvAutoSteps() }
 
         switchYourApps.isChecked = sweeper.showYourApps
@@ -216,7 +208,8 @@ class MainActivity : AppCompatActivity() {
             onGuidedReturn()
             return
         }
-        updateSetup()
+        updateButtons()
+        continueSetup()
         if (!busy) refresh()
     }
 
@@ -225,59 +218,126 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    // ---------- Setup: the one Accessibility step ----------
+    // ---------- Setup: the one Accessibility step, asked for when it's needed ----------
 
-    private fun updateSetup() {
+    private val prefs by lazy { getSharedPreferences("appsweep", Context.MODE_PRIVATE) }
+
+    /** Which setup step to show when the person comes back from Settings (0 = none). */
+    private var setupStep: Int
+        get() = prefs.getInt("setup_step", 0)
+        set(v) { prefs.edit().putInt("setup_step", v).apply() }
+
+    private var setupDialog: AlertDialog? = null
+
+    private fun updateButtons() {
         tvAutoButton.visibility = if (tvGuided && !busy) View.VISIBLE else View.GONE
         updateSweepLabel()
-        if (closerOn || isTv) {
-            if (setupCard.visibility == View.VISIBLE && closerOn) toast("Setup complete ✓")
-            setupCard.visibility = View.GONE
-            return
-        }
-        setupCard.visibility = View.VISIBLE
-        setupButton2.visibility = View.GONE
+    }
 
+    /** Phones: true if closing can go ahead; otherwise starts the short setup and returns false. */
+    private fun readyToClose(): Boolean {
+        if (closerOn) return true
+        if (isTv) return false
+        showSetupIntro()
+        return false
+    }
+
+    /** Like KillApps: one short box explaining why, then straight to the switch. */
+    private fun showSetupIntro() {
+        if (setupDialog?.isShowing == true) return
         if (SweepAccessibilityService.isEnabledInSettings(this)) {
-            // switched on, but Android hasn't started it yet
-            setupTitle.text = "NEARLY THERE…"
-            setupText.text = "App Closer is starting up. If this doesn't change in a few seconds, " +
-                "switch App Closer off and on again in Accessibility."
-            setupButton.text = "Open Accessibility"
-            setupButton.setOnClickListener { openAccessibilitySettings() }
-            setupCard.postDelayed({ if (!isFinishing) updateSetup() }, 1500)
+            toast("App Closer is starting up. Try again in a moment.")
             return
         }
-
-        setupTitle.text = "ONE-TIME SETUP"
-        val why = "To close apps, App Closer needs one switch turned on in Accessibility.\n\n" +
-            "Why? Android doesn't let apps close other apps directly. With this switch on, " +
-            "App Closer opens each app's Settings page and presses Force stop for you, " +
-            "exactly as you would yourself. It doesn't read, collect or send anything else.\n\n"
-        val blocked = needsRestrictedUnlock()
-        setupText.text = if (blocked) {
-            why + "Because App Closer was installed from a download, Android blocks the switch at first. " +
-                "It takes three steps:\n\n" +
-                "1. Tap Open Accessibility. Tap App Closer (on Samsung it's under Installed apps). " +
-                "A \"Restricted setting\" message appears: tap OK, then press Back.\n" +
-                "2. Tap Open App info. Tap the 3 dots ⋮ in the top right corner, then " +
-                "\"Allow restricted settings\". Enter your PIN if asked, then press Back.\n" +
-                "3. Tap Open Accessibility again. Tap App Closer, switch it on and tap Allow. " +
-                "Press Back to come back here."
-        } else {
-            why + "1. Tap Open Accessibility below.\n" +
-                "2. Tap App Closer (on Samsung it's under Installed apps).\n" +
-                "3. Switch it on and tap Allow.\n" +
-                "4. Press Back to come back here."
-        }
-        setupButton.text = "Open Accessibility"
-        setupButton.setOnClickListener { openAccessibilitySettings() }
-        if (blocked) {
-            setupButton2.visibility = View.VISIBLE
-            setupButton2.text = "Open App info (step 2)"
-            setupButton2.setOnClickListener {
-                openSettingsUri(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName")
+        setupDialog = AlertDialog.Builder(this)
+            .setIcon(R.mipmap.ic_launcher)
+            .setTitle("Allow App Closer to close apps")
+            .setMessage(
+                "Android doesn't let apps close other apps directly, so App Closer uses the Accessibility permission.\n\n" +
+                    "It opens each app's settings page and presses Force stop for you, just as you would.\n\n" +
+                    "No data is collected."
+            )
+            .setPositiveButton("Agree and continue") { _, _ ->
+                if (needsRestrictedUnlock()) showSetupStep(1) else openSwitch()
             }
+            .setNegativeButton("Cancel") { _, _ -> setupStep = 0 }
+            .show()
+    }
+
+    /** Opens Accessibility for the last step: switch App Closer on. It comes back by itself. */
+    private fun openSwitch() {
+        setupStep = 9
+        prefs.edit().putBoolean("setup_pending", true).apply()
+        openAccessibilitySettings()
+        toast("Tap App Closer, then switch it on")
+    }
+
+    /**
+     * Copies installed from a download (not the Play Store) on Android 13+: Android blocks the
+     * switch until "Allow restricted settings" is on. Three short steps, one at a time.
+     */
+    private fun showSetupStep(step: Int) {
+        setupDialog?.dismiss()
+        val (title, message, button) = when (step) {
+            1 -> Triple(
+                "Step 1 of 3",
+                "On the next screen, tap App Closer.\n\nAndroid will say it's a restricted setting. Tap OK, then press Back to come back here.",
+                "Open Accessibility"
+            )
+            2 -> Triple(
+                "Step 2 of 3",
+                "On the next screen, tap the 3 dots ⋮ at the top right, then tap Allow restricted settings.\n\nEnter your PIN if asked, then press Back to come back here.",
+                "Open App info"
+            )
+            else -> Triple(
+                "Step 3 of 3",
+                "Last step! Tap App Closer, switch it on and tap Allow.\n\nApp Closer will come straight back when it's done.",
+                "Open Accessibility"
+            )
+        }
+        setupDialog = AlertDialog.Builder(this)
+            .setIcon(R.mipmap.ic_launcher)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(button) { _, _ ->
+                when (step) {
+                    1 -> {
+                        setupStep = 2
+                        openAccessibilitySettings()
+                    }
+                    2 -> {
+                        setupStep = 3
+                        openSettingsUri(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName")
+                    }
+                    else -> openSwitch()
+                }
+            }
+            .setNegativeButton("Cancel") { _, _ -> setupStep = 0 }
+            .setCancelable(false)
+            .show()
+    }
+
+    /** Back from Settings in the middle of setup: show the next step, or say it's done. */
+    private fun continueSetup() {
+        val step = setupStep
+        if (step == 0) return
+        if (closerOn || SweepAccessibilityService.isEnabledInSettings(this)) {
+            setupStep = 0
+            prefs.edit().putBoolean("setup_pending", false).apply()
+            setupDialog?.dismiss()
+            AlertDialog.Builder(this)
+                .setIcon(R.mipmap.ic_launcher)
+                .setTitle("All set ✓")
+                .setMessage("App Closer can now close apps for you. Press CLOSE ALL whenever you like.")
+                .setPositiveButton("OK", null)
+                .show()
+            return
+        }
+        when (step) {
+            2 -> showSetupStep(2)
+            // restricted settings now allowed: straight to the switch
+            3 -> showSetupStep(if (needsRestrictedUnlock()) 2 else 3)
+            else -> setupStep = 0   // came back without switching it on: ask again next time
         }
     }
 
@@ -294,10 +354,6 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
             true   // can't tell: show the extra steps, they do no harm
         }
-    }
-
-    private fun scrollToSetup() {
-        findViewById<NestedScrollView>(R.id.mainScroll)?.smoothScrollTo(0, setupCard.top)
     }
 
     // ---------- The list ----------
@@ -385,14 +441,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun sweepAll() {
         if (busy) return
-        if (!isTv && !closerOn) {
-            toast("Do the one-time setup first")
-            updateSetup()
-            scrollToSetup()
-            return
-        }
+        if (!isTv && !readyToClose()) return
         if (!Unlock.canClean(this)) {
-            showUnlock()
+            showUnlock(cache = false)
             return
         }
         val targets = currentApps.filter { !it.isProtected }
@@ -429,6 +480,19 @@ class MainActivity : AppCompatActivity() {
         sb.setSpan(android.text.style.RelativeSizeSpan(0.58f), st, sb.length, 0)
         sb.setSpan(android.text.style.ForegroundColorSpan(Hud.CYAN), st, sb.length, 0)
         sweepButton.text = sb
+
+        val csub = when {
+            Unlock.isUnlocked(this) -> "Clear the cache of every launched app"
+            Unlock.freeCacheCleansLeft(this) == 1 -> "1 free cache clean left"
+            Unlock.freeCacheCleansLeft(this) > 0 -> "${Unlock.freeCacheCleansLeft(this)} free cache cleans left"
+            else -> "No free cache cleans left · Get Pro"
+        }
+        val cb = android.text.SpannableStringBuilder("CLEAR CACHE")
+        val cst = cb.length
+        cb.append("\n").append(csub)
+        cb.setSpan(android.text.style.RelativeSizeSpan(0.68f), cst, cb.length, 0)
+        cb.setSpan(android.text.style.ForegroundColorSpan(Hud.PURPLE), cst, cb.length, 0)
+        cacheButton.text = cb
     }
 
     private fun startSweepUi() {
@@ -439,7 +503,8 @@ class MainActivity : AppCompatActivity() {
         sweepButton.visibility = View.VISIBLE
         sweepButton.isEnabled = false
         sweepButton.background = Hud.button(this, Hud.GREEN)   // green while it closes
-        sweepButton.text = "[ CLOSING… ]"
+        sweepButton.text = if (cacheOnly) "[ CLEARING CACHE… ]" else "[ CLOSING… ]"
+        cacheButton.isEnabled = false
         resultText.visibility = View.GONE
         cleanGauge.startCleaning()
     }
@@ -448,6 +513,7 @@ class MainActivity : AppCompatActivity() {
         busy = false
         sweepButton.isEnabled = true
         sweepButton.background = Hud.button(this, Hud.BLUE)
+        cacheButton.isEnabled = true
         updateSweepLabel()
         cleanGauge.reset()
         tvAutoButton.visibility = if (tvGuided) View.VISIBLE else View.GONE
@@ -459,7 +525,7 @@ class MainActivity : AppCompatActivity() {
         if (cacheOnly) {
             cacheOnly = false
             resultText.text = if (result.cacheFreed > 0) "Cleared ${AppAdapter.formatBytes(result.cacheFreed)} of cache"
-                else "Cache cleared"
+                else "Cache cleared. Nothing much was stored."
             resultText.visibility = View.VISIBLE
             refresh()
             return
@@ -548,7 +614,8 @@ class MainActivity : AppCompatActivity() {
         }
         val svc = SweepAccessibilityService.instance
         if (svc == null) {
-            // No Accessibility switch: open its page so the person can press Force stop
+            if (!isTv) { showSetupIntro(); return }
+            // TV without the switch: open its page so the person can press Force stop
             toast("Press Force stop, then OK, then come back")
             openAppInfo(app)
             return
@@ -562,13 +629,46 @@ class MainActivity : AppCompatActivity() {
         if (busy) return
         val svc = SweepAccessibilityService.instance
         if (svc == null) {
-            toast(if (isTv) "Select Clear cache, then OK, then come back" else "Tap Storage, then Clear cache, then come back")
+            if (!isTv) { showSetupIntro(); return }
+            toast("Select Clear cache, then OK, then come back")
             openAppInfo(app)
             return
         }
         cacheOnly = true
         startSweepUi()
         if (!svc.sweep(listOf(app.packageName to app.label), forceStop = false, clearCache = true)) {
+            cacheOnly = false
+            endSweepUi()
+        }
+    }
+
+    /** CLEAR CACHE: clears the cache of every launched app (Never close ones skipped). */
+    private fun clearAllCaches() {
+        if (busy) return
+        val svc = SweepAccessibilityService.instance
+        if (svc == null) {
+            if (isTv) showTvAutoSteps() else showSetupIntro()
+            return
+        }
+        if (!Unlock.canClearCache(this)) {
+            showUnlock(cache = true)
+            return
+        }
+        val targets = currentApps.filter { !it.isProtected }
+        if (targets.isEmpty()) {
+            toast("No launched apps to clear")
+            return
+        }
+        cacheOnly = true
+        startSweepUi()
+        if (svc.sweep(targets.map { it.packageName to it.label }, forceStop = false, clearCache = true)) {
+            if (!Unlock.isUnlocked(this)) {
+                Unlock.useCacheClean(this)
+                val left = Unlock.freeCacheCleansLeft(this)
+                toast(if (left == 0) "That was your last free cache clean"
+                    else "Free cache clean ${Unlock.cacheCleansUsed(this)} of ${Unlock.FREE_CACHE_CLEANS}")
+            }
+        } else {
             cacheOnly = false
             endSweepUi()
         }
@@ -703,6 +803,9 @@ class MainActivity : AppCompatActivity() {
                     "Force stops every app in the list, except the ones on your Never close list. " +
                     "You'll see App Closer's ram while it works: it's opening each app's Settings page " +
                     "and pressing Force stop for you. Please don't touch the screen until it's finished.\n\n" +
+                    "CLEAR CACHE\n" +
+                    "Clears the cache of every app in the list: temporary files the apps can download again. " +
+                    "You get ${Unlock.FREE_CACHE_CLEANS} free, then it's part of Pro.\n\n" +
                     "✕ ON AN APP\n" +
                     "Closes just that one app. This is always free.\n\n" +
                     "TAP AN APP\n" +
@@ -716,8 +819,8 @@ class MainActivity : AppCompatActivity() {
                     "To stop apps running and tracking in the background, fix apps that are stuck, " +
                     "and free up memory. Apps start fresh the next time you open them.\n\n" +
                     "FREE AND PRO\n" +
-                    "You get ${Unlock.FREE_CLEANS} free Close All cleans. After that, close apps one at a time " +
-                    "with ✕, or get Pro once for unlimited Close All."
+                    "You get ${Unlock.FREE_CLEANS} free Close All cleans and ${Unlock.FREE_CACHE_CLEANS} free cache cleans. " +
+                    "After that, close apps one at a time with ✕, or get Pro once for unlimited use."
             )
             .setPositiveButton("Got it", null)
             .show()
@@ -802,16 +905,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** The App Closer Pro screen: their own results, what's included, one button. */
-    private fun showUnlock() {
+    private fun showUnlock(cache: Boolean = false) {
         if (unlockDialog?.isShowing == true) return
         val view = layoutInflater.inflate(R.layout.dialog_unlock, null)
         val stats = view.findViewById<TextView>(R.id.unlockStats)
         val buy = view.findViewById<Button>(R.id.unlockBuy)
         val closed = Unlock.totalClosed(this)
+        val used = if (cache) "You've used your ${Unlock.FREE_CACHE_CLEANS} free cache cleans."
+            else "You've used your ${Unlock.FREE_CLEANS} free Close All cleans."
         stats.text = if (closed > 0) {
-            colored("You've closed ", 0, "$closed apps", Hud.RED, " with App Closer.\nYou've used your ${Unlock.FREE_CLEANS} free Close All cleans.", 0)
+            colored("You've closed ", 0, "$closed apps", Hud.RED, " with App Closer.\n$used", 0)
         } else {
-            "You've used your ${Unlock.FREE_CLEANS} free Close All cleans."
+            used
         }
         fun setPrice() {
             buy.text = Unlock.price()?.let { "GET PRO FOR $it · ONE-OFF" } ?: "GET PRO · ONE-OFF"
@@ -848,14 +953,14 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.ramPanel, R.id.switchPanel, R.id.listPanel, R.id.neverPanel)) {
             findViewById<View>(id)?.background = Hud.panel(this)
         }
-        setupCard.background = Hud.panel(this, Hud.AMBER)
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)
         findViewById<View>(R.id.closeX)?.background =
             HudDrawable(d, Hud.RED, 0xFF3A0C12.toInt(), 0xFF24070B.toInt(), cut = 7f, glow = false, accents = false)
         findViewById<View>(R.id.helpButton)?.background =
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
         sweepButton.background = Hud.button(this, Hud.BLUE)
-        for (id in intArrayOf(R.id.setupButton, R.id.setupButton2, R.id.tvAutoButton)) {
+        cacheButton.background = Hud.button(this, Hud.PURPLE)
+        for (id in intArrayOf(R.id.tvAutoButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }
         updateSweepLabel()

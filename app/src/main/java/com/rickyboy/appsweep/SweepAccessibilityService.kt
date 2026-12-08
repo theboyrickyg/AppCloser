@@ -104,6 +104,8 @@ class SweepAccessibilityService : AccessibilityService() {
         return out.joinToString(" | ")
     }
     private var overlay: View? = null
+    /** "Closing" or "Clearing cache" on the cover screen. */
+    private var verb = "Closing"
     private val isTv by lazy { packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) }
     private val tvRows = HashMap<String, View>()
     private var tvRemaining = 0
@@ -114,6 +116,19 @@ class SweepAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         readyListeners.forEach { try { it() } catch (_: Exception) { } }
+        // Switched on from App Closer's setup steps: come straight back, like pressing Back
+        val prefs = getSharedPreferences("appsweep", MODE_PRIVATE)
+        if (prefs.getBoolean("setup_pending", false)) {
+            prefs.edit().putBoolean("setup_pending", false).apply()
+            try {
+                startActivity(
+                    Intent(this, MainActivity::class.java)
+                        .putExtra("setup_done", true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                )
+            } catch (_: Exception) {
+            }
+        }
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
@@ -147,6 +162,7 @@ class SweepAccessibilityService : AccessibilityService() {
     ): Boolean {
         if (busy) return false
         busy = true
+        verb = if (forceStop) "Closing" else "Clearing cache"
         scope.launch {
             val sweeper = Sweeper(applicationContext)
             val ramBefore = sweeper.availableRam()
@@ -510,6 +526,7 @@ class SweepAccessibilityService : AccessibilityService() {
         try {
             val v = LayoutInflater.from(this).inflate(if (isTv) R.layout.overlay_sweep_tv else R.layout.overlay_sweep, null)
             if (isTv) fillTvList(v, apps)
+            v.findViewById<TextView>(R.id.overlayStatus)?.text = "$verb…"
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -532,7 +549,7 @@ class SweepAccessibilityService : AccessibilityService() {
         val v = overlay ?: return
         v.post {
             v.findViewById<TextView>(R.id.overlayStatus)?.text =
-                if (isTv) "Closing $label ($index of $total)" else "Closing $index of $total"
+                if (isTv) "$verb: $label ($index of $total)" else "$verb $index of $total"
             v.findViewById<TextView>(R.id.overlayApp)?.text = label
         }
     }

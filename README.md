@@ -18,11 +18,11 @@ A simple, reliable app closer for **Android phones and Google TV**, by Endurance
 5. **Launched apps list:** ✕ closes one app. Tap a row for Never close it, Clear its cache or App info.
 6. **Never close panel:** each protected app with a Remove button.
 
-Setup is one Accessibility step. On Android 13+, copies installed from a download also need "Allow restricted settings"; Play Store installs skip that.
+Setup is one Accessibility step, asked for the first time you close an app (like KillApps). On Android 13+, copies installed from a download also need "Allow restricted settings"; Play Store installs skip that.
 
 ## Free and Pro
 
-- Free: 5 Close All cleans in total, then apps are closed one at a time with ✕.
+- Free: 5 Close All cleans and 5 Clear Cache cleans in total, then apps are closed one at a time with ✕.
 - Pro (`app_closer_pro`, one-off): unlimited Close All, plus extras to come.
 - GitHub test builds come fully unlocked. Tap the title 7 times to lock or unlock and try the paywall. Build with `-PplayStore=true` for the Play Store.
 

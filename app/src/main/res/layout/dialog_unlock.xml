@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:lineSpacingExtra="6dp"
-            android:text="✓  Unlimited Close All\n🐏  Characters and themes (coming soon)\n✓  Home-screen widget (coming soon)\n✓  Battery extras (coming soon)\n✓  No ads\n✓  Works on your phone and Google TV\n✓  One payment. No subscription"
+            android:text="✓  Unlimited Close All\n✓  Unlimited Clear Cache\n🐏  Characters and themes (coming soon)\n✓  Home-screen widget (coming soon)\n✓  Battery extras (coming soon)\n✓  No ads\n✓  Works on your phone and Google TV\n✓  One payment. No subscription"
             android:textColor="@color/text_main"
             android:textSize="15sp" />
 

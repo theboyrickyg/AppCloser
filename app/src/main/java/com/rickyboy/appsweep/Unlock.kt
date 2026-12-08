@@ -17,11 +17,13 @@ import com.android.billingclient.api.QueryPurchasesParams
 /**
  * App Closer Pro: a one-off Google Play purchase.
  *
- * Free: [FREE_CLEANS] Close All cleans in total (no daily top-up), then apps are closed one at
- * a time with the ✕. Pro: unlimited Close All, plus the extras still to come.
+ * Free: [FREE_CLEANS] Close All cleans and [FREE_CACHE_CLEANS] Clear Cache cleans in total (no
+ * daily top-up). After that apps are closed (or their cache cleared) one at a time.
+ * Pro: unlimited Close All and Clear Cache, plus the extras still to come.
  */
 object Unlock {
     const val FREE_CLEANS = 5
+    const val FREE_CACHE_CLEANS = 5
     /** The in-app product ID. Create a one-time product with exactly this ID in Play Console. */
     const val PRODUCT_ID = "app_closer_pro"
 
@@ -36,6 +38,16 @@ object Unlock {
     fun cleansUsed(ctx: Context): Int = prefs(ctx).getInt("cleans_used", 0)
     fun freeCleansLeft(ctx: Context): Int = (FREE_CLEANS - cleansUsed(ctx)).coerceAtLeast(0)
     fun canClean(ctx: Context): Boolean = isUnlocked(ctx) || freeCleansLeft(ctx) > 0
+
+    fun cacheCleansUsed(ctx: Context): Int = prefs(ctx).getInt("cache_cleans_used", 0)
+    fun freeCacheCleansLeft(ctx: Context): Int = (FREE_CACHE_CLEANS - cacheCleansUsed(ctx)).coerceAtLeast(0)
+    fun canClearCache(ctx: Context): Boolean = isUnlocked(ctx) || freeCacheCleansLeft(ctx) > 0
+
+    /** Call when a Clear Cache (every launched app) starts. */
+    fun useCacheClean(ctx: Context) {
+        if (isUnlocked(ctx)) return
+        prefs(ctx).edit().putInt("cache_cleans_used", cacheCleansUsed(ctx) + 1).apply()
+    }
 
     /** Call when a Close All clean starts. */
     fun useClean(ctx: Context) {
