@@ -47,32 +47,36 @@
             android:textColor="@color/text_main"
             android:textSize="24sp" />
 
-        <!-- Shown for a few seconds after Close All, in place of the button -->
+        <!-- Shown for 10 seconds after closing, in place of the button: memory before and now -->
         <LinearLayout
             android:id="@+id/allCleanView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
+            android:gravity="center"
+            android:minHeight="80dp"
             android:orientation="vertical"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
             android:visibility="gone">
 
-            <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="150dp"
-                android:adjustViewBounds="true"
-                android:contentDescription="All clean"
-                android:src="@drawable/all_clean_ram" />
-
             <TextView
+                android:id="@+id/beforeText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:shadowColor="#FF00E676"
+                android:fontFamily="@font/rajdhani_bold"
+                android:textColor="@color/text_dim"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/nowText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/rajdhani_bold"
+                android:shadowColor="#AA2EE68A"
                 android:shadowRadius="12"
-                android:text="All clean!"
                 android:textColor="@color/text_main"
-                android:textSize="28sp"
-                android:textStyle="bold" />
+                android:textSize="24sp" />
         </LinearLayout>
     </FrameLayout>
 

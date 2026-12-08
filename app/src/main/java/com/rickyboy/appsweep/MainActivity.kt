@@ -59,7 +59,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adapter: AppAdapter
 
     private var busy = false
-    /** The last sweep only cleared one app's cache (no "All clean" ram for that). */
+    /** Available memory when the last close started, for "Before: … Now: …". */
+    private var ramBeforeSweep = -1L
+    private var beforeNowJob: Job? = null
+    /** The last sweep only cleared cache (no Before / Now memory for that). */
     private var cacheOnly = false
     private var currentApps: List<RunningApp> = emptyList()
     private var scanJob: Job? = null
@@ -575,6 +578,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun startSweepUi() {
         busy = true
+        ramBeforeSweep = sweeper.availableRam()
+        beforeNowJob?.cancel()
         tvAutoButton.visibility = View.GONE
         allCleanView.animate().cancel()
         allCleanView.visibility = View.GONE
@@ -597,7 +602,7 @@ class MainActivity : AppCompatActivity() {
         tvAutoButton.visibility = if (tvGuided) View.VISIBLE else View.GONE
     }
 
-    /** After a sweep: the result line, and the happy ram if everything got closed. */
+    /** After a sweep: the result line, and memory before and now in place of the button. */
     private fun showSweepDone(result: SweepResult, failed: Int = 0) {
         endSweepUi()
         if (cacheOnly) {
@@ -618,17 +623,26 @@ class MainActivity : AppCompatActivity() {
         resultText.text = line
         resultText.visibility = View.VISIBLE
 
-        if (result.closed > 0 && failed == 0) {
-            // The happy ram pops in where the button was
+        if (result.closed > 0 && ramBeforeSweep > 0) {
+            // Before / Now available memory pops in where the button was, for 10 seconds
+            val now = sweeper.availableRam()
+            findViewById<TextView>(R.id.beforeText).text = "Before: ${gb1(ramBeforeSweep)} available"
+            val nowLine = android.text.SpannableStringBuilder("Now: ")
+            val st = nowLine.length
+            nowLine.append(gb1(now))
+            nowLine.setSpan(android.text.style.RelativeSizeSpan(1.2f), st, nowLine.length, 0)
+            nowLine.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, nowLine.length, 0)
+            nowLine.append(" available")
+            findViewById<TextView>(R.id.nowText).text = nowLine
             sweepButton.visibility = View.INVISIBLE   // keeps its place for when it comes back
             allCleanView.visibility = View.VISIBLE
-            allCleanView.scaleX = 0.6f
-            allCleanView.scaleY = 0.6f
+            allCleanView.scaleX = 0.8f
+            allCleanView.scaleY = 0.8f
             allCleanView.alpha = 0f
             allCleanView.animate().scaleX(1f).scaleY(1f).alpha(1f)
-                .setDuration(450).setInterpolator(android.view.animation.OvershootInterpolator(1.6f)).start()
-            lifecycleScope.launch {
-                delay(6000)
+                .setDuration(400).setInterpolator(android.view.animation.OvershootInterpolator(1.4f)).start()
+            beforeNowJob = lifecycleScope.launch {
+                delay(10_000)
                 if (!busy) showSweepButton()
             }
         }
@@ -1050,6 +1064,9 @@ class MainActivity : AppCompatActivity() {
         ramUsedText.text = colored(gb(used), Hud.RED, " / ", 0xFF5C7F99.toInt(), gb(info.totalMem), Hud.GREEN)
         ramFreeText.text = "${gb(info.availMem)} AVAILABLE"
     }
+
+    /** 2.8 GB style */
+    private fun gb1(bytes: Long): String = String.format(java.util.Locale.UK, "%.1f GB", bytes / 1024.0 / 1024.0 / 1024.0)
 
     /** 4.25 GB style */
     private fun gb(bytes: Long): String {
