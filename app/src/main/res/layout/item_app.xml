@@ -47,16 +47,16 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <ImageView
+    <!-- 📌 Never close: bright with a cyan ring when pinned, faded when not -->
+    <TextView
         android:id="@+id/appNever"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
         android:clickable="true"
         android:focusable="true"
-        android:padding="11dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_never_off" />
+        android:gravity="center"
+        android:text="📌"
+        android:textSize="22sp" />
 
     <TextView
         android:id="@+id/appAction"
@@ -67,6 +67,6 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:text="❌"
+        android:textSize="20sp" />
 </LinearLayout>

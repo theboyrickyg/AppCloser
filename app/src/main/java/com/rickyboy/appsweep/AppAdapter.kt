@@ -44,7 +44,7 @@ class AppAdapter(
         val icon: ImageView = view.findViewById(R.id.appIcon)
         val name: TextView = view.findViewById(R.id.appName)
         val detail: TextView = view.findViewById(R.id.appDetail)
-        val never: ImageView = view.findViewById(R.id.appNever)
+        val never: TextView = view.findViewById(R.id.appNever)
         val close: TextView = view.findViewById(R.id.appAction)
     }
 
@@ -74,18 +74,16 @@ class AppAdapter(
                 app.isSystem -> "Built-in app"
                 else -> "Launched"
             }
-            val never = row.findViewById<ImageView>(R.id.appNever)
-            never.setImageResource(if (app.isProtected) R.drawable.ic_never_on else R.drawable.ic_never_off)
-            never.setColorFilter(
-                if (app.isProtected) ContextCompat.getColor(ctx, R.color.neon_cyan) else 0xFF5F7A8C.toInt()
-            )
+            // the same 📌 and ❌ emoji as the hint line at the top of the pop-up
+            val never = row.findViewById<TextView>(R.id.appNever)
+            never.text = "📌"
+            never.alpha = if (app.isProtected) 1f else 0.4f
+            never.setBackgroundResource(if (app.isProtected) R.drawable.bg_pinned else 0)
             never.contentDescription = if (app.isProtected) "${app.label} is pinned to Never close. Tap to unpin."
                 else "Pin ${app.label} to Never close"
             val close = row.findViewById<TextView>(R.id.appAction)
-            close.text = "✕"
-            close.setTextColor(
-                if (app.isProtected) 0xFF5F4048.toInt() else ContextCompat.getColor(ctx, R.color.accent_red)
-            )
+            close.text = "❌"
+            close.alpha = if (app.isProtected) 0.25f else 1f
             close.contentDescription = if (app.isProtected) "${app.label} is on Never close"
                 else "Close ${app.label}"
         }
@@ -97,7 +95,7 @@ class AppAdapter(
             for (v in listOf<View>(row, row.findViewById(R.id.appNever), row.findViewById(R.id.appAction))) {
                 v.isClickable = false
                 v.isFocusable = false
-                v.background = if (v === row) v.background else null
+                v.background = if (v === row || v.id == R.id.appNever) v.background else null
             }
             row.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             return row

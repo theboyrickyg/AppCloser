@@ -557,7 +557,7 @@ class MainActivity : AppCompatActivity() {
         }
         box.addView(title)
         box.addView(TextView(this).apply {
-            text = "✕ closes one app · 📌 pins it (Never close) · Tap an app for more"
+            text = "❌ closes one app · 📌 pins it (Never close) · Tap an app for more"
             textSize = 13f
             setTextColor(getColor(R.color.text_dim))
             setPadding(0, (2 * d).toInt(), 0, (6 * d).toInt())
@@ -1115,7 +1115,7 @@ class MainActivity : AppCompatActivity() {
                     "CLEAR CACHE\n" +
                     "Clears the cache of every app in the list: temporary files the apps can download again. " +
                     "You get ${Unlock.FREE_CACHE_CLEANS} free, then it's part of Pro.\n\n" +
-                    "✕ ON AN APP\n" +
+                    "❌ ON AN APP\n" +
                     "Closes just that one app. This is always free.\n\n" +
                     "📌 ON AN APP\n" +
                     "Pin it to Never close: Close All will always skip it (good for music, maps or messages). Tap the pin again to unpin.\n\n" +
