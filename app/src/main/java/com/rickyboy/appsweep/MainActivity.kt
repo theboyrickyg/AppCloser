@@ -576,7 +576,7 @@ class MainActivity : AppCompatActivity() {
         box.addView(title)
         box.addView(TextView(this).apply {
             // the same round ✕ and gold pin pictures as on each row
-            text = iconText(if (Unlock.isUnlocked(this)) "[x] clears cache and closes · [pin] pins it (Never close)"
+            text = iconText(if (Unlock.isUnlocked(this@MainActivity)) "[x] clears cache and closes · [pin] pins it (Never close)"
                 else "[cache] clears cache, then [x] closes · [pin] pins it (Never close)", 16f)
             textSize = 13f
             setTextColor(getColor(R.color.text_dim))
