@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One launched app: icon, name, and a ✕ that closes just this app. Tap the row for options. -->
+<!-- One launched app: icon, name, a padlock (Never close on / off) and a ✕ that closes just this app.
+     Tap the row for more options. On the main screen the rows are only a preview (not tappable). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -46,11 +47,22 @@
             android:textSize="13sp" />
     </LinearLayout>
 
+    <ImageView
+        android:id="@+id/appNever"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="11dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_never_off" />
+
     <TextView
         android:id="@+id/appAction"
         android:layout_width="52dp"
         android:layout_height="52dp"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="2dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:clickable="true"
         android:focusable="true"

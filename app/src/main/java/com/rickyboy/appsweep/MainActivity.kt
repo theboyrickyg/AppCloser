@@ -22,7 +22,6 @@ import androidx.appcompat.widget.SwitchCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,7 +31,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * App Closer's one screen: header and RAM panel, CLOSE ALL, the Your apps / Built-in apps
- * switches, the launched apps list and the Never close panel.
+ * switches and the launched apps box (tap it for the full list, with ✕ and Never close).
  *
  * Closing is done by [SweepAccessibilityService], which opens each app's Settings page and
  * presses Force stop. A TV without that switch on uses guided mode: App Closer opens each app's
@@ -55,13 +54,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var switchBuiltIn: SwitchCompat
     private lateinit var listHeader: TextView
     private lateinit var listHint: TextView
-    private lateinit var viewAllButton: Button
-    private lateinit var neverButton: Button
+    private lateinit var appStack: FrameLayout
+    private lateinit var cacheDoneView: View
+    private var cacheDoneJob: Job? = null
+    private var stackHeight = 0
     private var allAppsDialog: AlertDialog? = null
     private var allAppsAdapter: AppAdapter? = null
     private var allAppsTitle: TextView? = null
     private var neverDialog: AlertDialog? = null
-    private lateinit var adapter: AppAdapter
 
     private var busy = false
     /** Available memory when the last close started, for "Before: … Now: …". */
@@ -120,10 +120,16 @@ class MainActivity : AppCompatActivity() {
         switchBuiltIn = findViewById(R.id.switchBuiltIn)
         listHeader = findViewById(R.id.listHeader)
         listHint = findViewById(R.id.listHint)
-        viewAllButton = findViewById(R.id.viewAllButton)
-        neverButton = findViewById(R.id.neverButton)
-        viewAllButton.setOnClickListener { showAllApps() }
-        neverButton.setOnClickListener { showNeverCloseDialog() }
+        appStack = findViewById(R.id.appStack)
+        cacheDoneView = findViewById(R.id.cacheDoneView)
+        // The launched apps box is a preview: tap anywhere in it to open the pop-up list
+        findViewById<View>(R.id.listPanel).setOnClickListener { showAllApps() }
+        appStack.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+            if (bottom - top != stackHeight) {
+                stackHeight = bottom - top
+                appStack.post { renderStack() }
+            }
+        }
 
         // Header: ? help, title (7 taps = test unlock), red ✕
         findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }
@@ -136,17 +142,6 @@ class MainActivity : AppCompatActivity() {
             finishAndRemoveTask()
         }
         findViewById<View>(R.id.appTitle)?.setOnClickListener { titleTapped() }
-
-        adapter = AppAdapter(onTap = { showOptions(it) }, onClose = { closeOne(it) })
-        val list = findViewById<RecyclerView>(R.id.appList)
-        val widthDp = resources.configuration.screenWidthDp
-        list.layoutManager = GridLayoutManager(this, when {
-            widthDp >= 900 -> 3
-            widthDp >= 600 -> 2
-            else -> 1
-        })
-        list.adapter = adapter
-        list.itemAnimator = null // smooth live updates, keeps TV remote focus in place
 
         sweepButton.setOnClickListener { sweepAll() }
         cacheButton.setOnClickListener { clearAllCaches() }
@@ -462,14 +457,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun showList(apps: List<RunningApp>) {
         currentApps = apps
-        // One page, no scrolling: the main screen shows only the first app.
-        // With 2 or more, "Tap to view all" opens a pop-up with the whole list.
-        adapter.items = apps.take(1)
         val closable = apps.count { !it.isProtected }
         appsCountText.text = colored("LAUNCHED APPS: ", 0, "${apps.size}", Hud.CYAN)
-        listHeader.text = colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN)
-        viewAllButton.visibility = if (apps.size > 1) View.VISIBLE else View.GONE
-        viewAllButton.text = "Tap to view all ${apps.size}"
+        listHeader.text = if (apps.isEmpty()) colored("LAUNCHED APPS ", 0, "[ 0 ]", Hud.CYAN)
+            else colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN, "  ·  TAP TO VIEW", Hud.CYAN)
         val hint = when {
             !sweeper.showYourApps && !sweeper.showBuiltIn ->
                 "Both switches are off. Switch on Your apps or Built-in apps to see launched apps."
@@ -479,15 +470,69 @@ class MainActivity : AppCompatActivity() {
         }
         listHint.text = hint ?: ""
         listHint.visibility = if (hint == null) View.GONE else View.VISIBLE
+        renderStack()
         // keep the pop-up live while it's open
         allAppsAdapter?.items = apps
         allAppsTitle?.text = colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN)
-        if (apps.size <= 1) allAppsDialog?.dismiss()
+        if (apps.isEmpty()) allAppsDialog?.dismiss()
+    }
+
+    /**
+     * The launched apps box on the main screen: as many rows as fit without scrolling.
+     * When there are more apps than fit, the extra ones show as cards stacked behind in 3D.
+     * The rows here can't be tapped; the whole box opens the pop-up.
+     */
+    private fun renderStack() {
+        appStack.removeAllViews()
+        val apps = currentApps
+        val avail = appStack.height
+        if (apps.isEmpty() || avail <= 0) return
+        val d = resources.displayMetrics.density
+        val sample = AppAdapter.preview(appStack, apps[0])
+        sample.measure(
+            View.MeasureSpec.makeMeasureSpec(appStack.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        val margin = (4 * d).toInt()   // item_app's layout_margin
+        val rowH = sample.measuredHeight + 2 * margin
+        val peek = (7 * d).toInt()      // how far each card behind sticks out
+        var fit = (avail / rowH).coerceAtLeast(1)
+        if (apps.size > fit) fit = ((avail - 2 * peek) / rowH).coerceAtLeast(1)
+        val shown = apps.take(fit)
+        val behind = (apps.size - shown.size).coerceAtMost(2)
+        // cards behind the last row, furthest first
+        val lastTop = (shown.size - 1) * rowH
+        for (k in behind downTo 1) {
+            val inset = (10 * d * k).toInt()
+            val card = View(this).apply {
+                background = Hud.row(this@MainActivity)
+                alpha = if (k == 1) 0.75f else 0.45f
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            appStack.addView(card, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, sample.measuredHeight
+            ).apply {
+                leftMargin = margin + inset
+                rightMargin = margin + inset
+                topMargin = lastTop + margin + peek * k
+            })
+        }
+        for ((i, app) in shown.withIndex()) {
+            val row = if (i == 0) sample else AppAdapter.preview(appStack, app)
+            appStack.addView(row, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                leftMargin = margin
+                rightMargin = margin
+                topMargin = i * rowH + margin
+            })
+        }
+        appStack.contentDescription = "${apps.size} launched apps. Tap to view and close them."
     }
 
     /** The pop-up in the middle of the screen with every launched app. */
     private fun showAllApps() {
-        if (currentApps.size <= 1) return
+        if (currentApps.isEmpty()) return
         val d = resources.displayMetrics.density
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -502,12 +547,16 @@ class MainActivity : AppCompatActivity() {
         }
         box.addView(title)
         box.addView(TextView(this).apply {
-            text = "Tap ✕ to close one app · Tap an app for more options"
+            text = "✕ closes one app · 🔒 keeps it open (Never close) · Tap an app for more"
             textSize = 13f
             setTextColor(getColor(R.color.text_dim))
             setPadding(0, (2 * d).toInt(), 0, (6 * d).toInt())
         })
-        val popAdapter = AppAdapter(onTap = { showOptions(it) }, onClose = { closeOne(it) })
+        val popAdapter = AppAdapter(
+            onTap = { showOptions(it) },
+            onClose = { closeOne(it) },
+            onNever = { setNeverClose(it, !it.isProtected) }
+        )
         val list = RecyclerView(this).apply {
             layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@MainActivity)
             adapter = popAdapter
@@ -532,6 +581,17 @@ class MainActivity : AppCompatActivity() {
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (48 * d).toInt()).apply {
             topMargin = (10 * d).toInt()
         })
+        box.addView(Button(this).apply {
+            text = colored("Never close list  ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
+            isAllCaps = false
+            textSize = 14f
+            stateListAnimator = null
+            setTextColor(getColor(R.color.text_dim))
+            background = null
+            setOnClickListener { showNeverCloseDialog() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (44 * d).toInt()).apply {
+            topMargin = (4 * d).toInt()
+        })
         val dialog = AlertDialog.Builder(this).setView(box).create()
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
         dialog.setOnDismissListener {
@@ -555,11 +615,8 @@ class MainActivity : AppCompatActivity() {
         showList(currentApps.filter { it.packageName != pkg })
     }
 
-    /** The Never close button on the main screen shows how many apps are protected. */
+    /** Keeps the Never close pop-up up to date if it's open. */
     private fun showNeverClose() {
-        val n = sweeper.neverCloseList().size
-        neverButton.text = colored("NEVER CLOSE  ", 0, "[ $n ]", Hud.CYAN)
-        neverButton.contentDescription = "Never close list, $n apps. Tap to view."
         if (neverDialog?.isShowing == true) {
             neverDialog?.dismiss()
             showNeverCloseDialog()
@@ -584,7 +641,7 @@ class MainActivity : AppCompatActivity() {
         })
         box.addView(TextView(this).apply {
             text = if (apps.isEmpty()) {
-                "Apps on this list are never closed by Close All. To add one, tap it in the launched apps list and choose Never close it."
+                "Apps on this list are never closed by Close All. To add one, tap the padlock next to it in the launched apps list."
             } else {
                 "Close All skips these apps."
             }
@@ -702,7 +759,7 @@ class MainActivity : AppCompatActivity() {
         val cb = android.text.SpannableStringBuilder("CLEAR CACHE")
         val cst = cb.length
         cb.append("\n").append(csub)
-        cb.setSpan(android.text.style.RelativeSizeSpan(0.68f), cst, cb.length, 0)
+        cb.setSpan(android.text.style.RelativeSizeSpan(0.58f), cst, cb.length, 0)
         cb.setSpan(android.text.style.ForegroundColorSpan(Hud.PURPLE), cst, cb.length, 0)
         cacheButton.text = cb
     }
@@ -714,6 +771,10 @@ class MainActivity : AppCompatActivity() {
         tvAutoButton.visibility = View.GONE
         allCleanView.animate().cancel()
         allCleanView.visibility = View.GONE
+        cacheDoneJob?.cancel()
+        cacheDoneView.animate().cancel()
+        cacheDoneView.visibility = View.GONE
+        cacheButton.visibility = View.VISIBLE
         sweepButton.visibility = View.VISIBLE
         sweepButton.isEnabled = false
         sweepButton.background = Hud.button(this, Hud.GREEN)   // green while it closes
@@ -738,21 +799,40 @@ class MainActivity : AppCompatActivity() {
         endSweepUi()
         if (cacheOnly) {
             cacheOnly = false
-            resultText.text = if (result.cacheFreed > 0) "Cleared ${AppAdapter.formatBytes(result.cacheFreed)} of cache"
-                else "Cache cleared. Nothing much was stored."
-            resultText.visibility = View.VISIBLE
+            // the result pops in where the CLEAR CACHE button was, for 10 seconds
+            val n = result.closed
+            findViewById<TextView>(R.id.cacheLine1).text =
+                if (n > 0) "Cleared the cache of $n app${if (n == 1) "" else "s"}" else "Cache cleared"
+            val line2 = android.text.SpannableStringBuilder()
+            if (result.cacheFreed > 0) {
+                line2.append(AppAdapter.formatBytes(result.cacheFreed))
+                line2.setSpan(android.text.style.RelativeSizeSpan(1.2f), 0, line2.length, 0)
+                line2.setSpan(android.text.style.ForegroundColorSpan(Hud.PURPLE), 0, line2.length, 0)
+                line2.append(" freed!")
+            } else {
+                line2.append("Nothing much was stored")
+            }
+            findViewById<TextView>(R.id.cacheLine2).text = line2
+            popInPlace(cacheButton, cacheDoneView)
+            cacheDoneJob = lifecycleScope.launch {
+                delay(10_000)
+                if (!busy) popBack(cacheButton, cacheDoneView)
+            }
             refresh()
             return
         }
         Unlock.addTotals(this, result.closed, 0)
-        val parts = mutableListOf<String>()
-        parts.add("Closed ${result.closed} app${if (result.closed == 1) "" else "s"}")
-        if (result.ramFreed > 0) parts.add("freed ${AppAdapter.formatBytes(result.ramFreed)} of memory")
-        var line = parts.joinToString(" · ")
-        if (failed > 0) line += "\n$failed app${if (failed == 1) "" else "s"} couldn't be closed"
-        if (result.closed == 0 && failed == 0) line = "Nothing needed closing. Everything was already closed."
-        resultText.text = line
-        resultText.visibility = View.VISIBLE
+        // no text under the buttons: everything shows in place of the CLOSE ALL button
+        if (failed > 0) toast("$failed app${if (failed == 1) "" else "s"} couldn't be closed")
+        if (result.closed == 0 && failed == 0) {
+            findViewById<TextView>(R.id.beforeText).text = "All clean"
+            findViewById<TextView>(R.id.nowText).text = "Nothing needed closing"
+            popInPlace(sweepButton, allCleanView)
+            beforeNowJob = lifecycleScope.launch {
+                delay(4_000)
+                if (!busy) showSweepButton()
+            }
+        }
 
         if (result.closed > 0 && ramBeforeSweep > 0) {
             // Before / Now available memory pops in where the button was, for 10 seconds
@@ -765,19 +845,31 @@ class MainActivity : AppCompatActivity() {
             nowLine.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, nowLine.length, 0)
             nowLine.append(" available")
             findViewById<TextView>(R.id.nowText).text = nowLine
-            sweepButton.visibility = View.INVISIBLE   // keeps its place for when it comes back
-            allCleanView.visibility = View.VISIBLE
-            allCleanView.scaleX = 0.8f
-            allCleanView.scaleY = 0.8f
-            allCleanView.alpha = 0f
-            allCleanView.animate().scaleX(1f).scaleY(1f).alpha(1f)
-                .setDuration(400).setInterpolator(android.view.animation.OvershootInterpolator(1.4f)).start()
+            popInPlace(sweepButton, allCleanView)
             beforeNowJob = lifecycleScope.launch {
                 delay(10_000)
                 if (!busy) showSweepButton()
             }
         }
         refresh()
+    }
+
+    /** Swaps a button for its result view, with a little pop. The button keeps its place. */
+    private fun popInPlace(button: View, result: View) {
+        button.visibility = View.INVISIBLE
+        result.visibility = View.VISIBLE
+        result.scaleX = 0.8f
+        result.scaleY = 0.8f
+        result.alpha = 0f
+        result.animate().scaleX(1f).scaleY(1f).alpha(1f)
+            .setDuration(400).setInterpolator(android.view.animation.OvershootInterpolator(1.4f)).start()
+    }
+
+    private fun popBack(button: View, result: View) {
+        result.animate().alpha(0f).setDuration(250).withEndAction {
+            result.visibility = View.GONE
+            button.visibility = View.VISIBLE
+        }.start()
     }
 
     private fun showSweepButton() {
@@ -1021,7 +1113,8 @@ class MainActivity : AppCompatActivity() {
             .setMessage(
                 "LAUNCHED APPS\n" +
                     "These are apps you've opened that are still allowed to run in the background. " +
-                    "An app leaves the list once it's been force stopped, and comes back when you open it again.\n\n" +
+                    "An app leaves the list once it's been force stopped, and comes back when you open it again. " +
+                    "Tap the launched apps box to see them all and close them one by one.\n\n" +
                     "CLOSE ALL\n" +
                     "Force stops every app in the list, except the ones on your Never close list. " +
                     "You'll see App Closer's ram while it works: it's opening each app's Settings page " +
@@ -1031,8 +1124,9 @@ class MainActivity : AppCompatActivity() {
                     "You get ${Unlock.FREE_CACHE_CLEANS} free, then it's part of Pro.\n\n" +
                     "✕ ON AN APP\n" +
                     "Closes just that one app. This is always free.\n\n" +
+                    "🔒 ON AN APP\n" +
+                    "Never close: Close All will always skip it (good for music, maps or messages). Tap again to undo.\n\n" +
                     "TAP AN APP\n" +
-                    "Never close it: Close All will always skip it (good for music, maps or messages).\n" +
                     "Clear its cache: removes temporary files the app can download again.\n" +
                     "App info: opens Android's page for that app.\n\n" +
                     "THE SWITCHES\n" +
@@ -1181,7 +1275,7 @@ class MainActivity : AppCompatActivity() {
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
         sweepButton.background = Hud.button(this, Hud.BLUE)
         cacheButton.background = Hud.button(this, Hud.PURPLE)
-        for (id in intArrayOf(R.id.tvAutoButton, R.id.viewAllButton, R.id.neverButton)) {
+        for (id in intArrayOf(R.id.tvAutoButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }
         updateSweepLabel()
