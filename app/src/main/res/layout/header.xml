@@ -90,20 +90,17 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Close App Closer: small red square in the RAM box's top-right corner -->
-        <Button
+        <!-- Close App Closer: the same round red ✕ as on each app, in the RAM box's top-right corner -->
+        <ImageView
             android:id="@+id/closeX"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:layout_gravity="top|end"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
             android:contentDescription="Close App Closer"
-            android:fontFamily="@font/rajdhani_bold"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:padding="0dp"
-            android:stateListAnimator="@null"
-            android:text="✕"
-            android:textColor="#FFFF6B78"
-            android:textSize="13sp" />
+            android:focusable="true"
+            android:padding="4dp"
+            android:src="@drawable/ic_close_round" />
     </FrameLayout>
 </LinearLayout>

@@ -134,7 +134,7 @@ class MainActivity : AppCompatActivity() {
         // Header: ? help, title (7 taps = test unlock), red ✕
         findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }   // TV header
         findViewById<View>(R.id.guideButton)?.setOnClickListener { showHelp() }
-        findViewById<Button>(R.id.closeX)?.setOnClickListener {
+        findViewById<View>(R.id.closeX)?.setOnClickListener {
             // straight to the home screen, so nothing App Closer opened is left showing
             try {
                 startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -1280,8 +1280,6 @@ class MainActivity : AppCompatActivity() {
         // the top RAM box has an orange fire outline (Ricky's ask)
         findViewById<View>(R.id.ramPanel)?.background = Hud.panel(this, Hud.FIRE)
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)
-        findViewById<View>(R.id.closeX)?.background =
-            HudDrawable(d, Hud.RED, 0xFF3A0C12.toInt(), 0xFF24070B.toInt(), cut = 7f, glow = false, accents = false)
         findViewById<View>(R.id.helpButton)?.background =
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
         sweepButton.background = Hud.button(this, Hud.BLUE)
