@@ -177,3 +177,52 @@ object Hud {
     fun hazard(ctx: Context) =
         HudDrawable(d(ctx), AMBER, 0xFF1A1606.toInt(), 0xFF0F0D05.toInt(), cut = 12f, hazard = true, accents = false)
 }
+
+/**
+ * A folder card for the launched apps stack: a rounded body with a tab on its top-left.
+ * The drawable's bounds include the tab, which takes the top [tabH] dp.
+ */
+class FolderDrawable(
+    private val density: Float,
+    private val edge: Int,
+    private val fillColor: Int,
+    private val tabH: Float = 9f
+) : Drawable() {
+    private val path = Path()
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = fillColor }
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; color = edge; strokeWidth = 1.5f * density
+    }
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        val r = 8f * density
+        val t = tabH * density
+        val l = b.left.toFloat() + stroke.strokeWidth
+        val rt = b.right.toFloat() - stroke.strokeWidth
+        val top = b.top.toFloat() + stroke.strokeWidth
+        val bot = b.bottom.toFloat() - stroke.strokeWidth
+        val tabW = (rt - l) * 0.28f
+        path.reset()
+        path.moveTo(l, top + t + r)
+        path.lineTo(l, bot - r)
+        path.quadTo(l, bot, l + r, bot)
+        path.lineTo(rt - r, bot)
+        path.quadTo(rt, bot, rt, bot - r)
+        path.lineTo(rt, top + t + r)
+        path.quadTo(rt, top + t, rt - r, top + t)
+        path.lineTo(l + tabW + t, top + t)
+        path.lineTo(l + tabW, top)          // the tab's slanted edge
+        path.lineTo(l + r, top)
+        path.quadTo(l, top, l, top + r)
+        path.close()
+        canvas.drawPath(path, fill)
+        canvas.drawPath(path, stroke)
+    }
+
+    override fun setAlpha(alpha: Int) {
+        fill.alpha = alpha; stroke.alpha = alpha
+    }
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
+}

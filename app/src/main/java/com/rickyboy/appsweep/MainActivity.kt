@@ -133,7 +133,7 @@ class MainActivity : AppCompatActivity() {
 
         // Header: ? help, title (7 taps = test unlock), red ✕
         findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }   // TV header
-        findViewById<Button>(R.id.guideButton)?.setOnClickListener { showHelp() }
+        findViewById<View>(R.id.guideButton)?.setOnClickListener { showHelp() }
         findViewById<Button>(R.id.closeX)?.setOnClickListener {
             // straight to the home screen, so nothing App Closer opened is left showing
             try {
@@ -456,6 +456,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    companion object {
+        /** Most folders drawn behind the front one; the "+ N" label always gives the real count. */
+        const val MAX_STACK = 8
+    }
+
     private fun showList(apps: List<RunningApp>) {
         currentApps = apps
         val closable = apps.count { !it.isProtected }
@@ -479,9 +484,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The launched apps box on the main screen: as many rows as fit without scrolling.
-     * When there are more apps than fit, the extra ones show as cards stacked behind in 3D.
-     * The rows here can't be tapped; the whole box opens the pop-up.
+     * The launched apps box on the main screen: one app at the front as a folder, labelled
+     * "Claude + 4", with exactly that many folders stacked behind it in 3D (up to [MAX_STACK]).
+     * Nothing here can be tapped; the whole box opens the pop-up with the full list.
      */
     private fun renderStack() {
         appStack.removeAllViews()
@@ -489,44 +494,49 @@ class MainActivity : AppCompatActivity() {
         val avail = appStack.height
         if (apps.isEmpty() || avail <= 0) return
         val d = resources.displayMetrics.density
-        val sample = AppAdapter.preview(appStack, apps[0])
-        sample.measure(
+        val front = AppAdapter.preview(appStack, apps[0])
+        val extra = apps.size - 1
+        if (extra > 0) {
+            val name = front.findViewById<TextView>(R.id.appName)
+            name.text = colored(apps[0].label, 0, "  + $extra", Hud.CYAN)
+        }
+        val tab = 9f                                   // folder tab height, dp
+        front.background = FolderDrawable(d, Hud.CYAN, 0xF20C1A27.toInt(), tab)
+        front.setPadding(front.paddingLeft, front.paddingTop + (tab * d).toInt(), front.paddingRight, front.paddingBottom)
+        front.measure(
             View.MeasureSpec.makeMeasureSpec(appStack.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
-        val margin = (4 * d).toInt()   // gap around each row
-        val baseH = sample.measuredHeight
-        val peek = (7 * d).toInt()      // how far each card behind sticks out (at the top)
-        var fit = (avail / (baseH + 2 * margin)).coerceAtLeast(1)
-        if (apps.size > fit) fit = ((avail - 2 * peek) / (baseH + 2 * margin)).coerceAtLeast(1)
-        val shown = apps.take(fit)
-        val behind = (apps.size - shown.size).coerceAtMost(2)
-        val top0 = behind * peek
-        // stretch the rows a little to fill the box, so there's no big empty gap at the bottom
-        val slot = ((avail - top0) / shown.size).coerceAtMost(((baseH + 2 * margin) * 1.4f).toInt())
-        val rowH = slot - 2 * margin
-        // the extra apps: cards stacked behind the first row, sticking out at the top (furthest first)
+        val rowH = front.measuredHeight
+        val behind = extra.coerceAtMost(MAX_STACK)
+        // each folder behind sticks out a bit higher; spread them over the free space (6–16 dp each)
+        val peek = if (behind == 0) 0 else
+            ((avail - rowH) / behind).coerceIn((6 * d).toInt(), (16 * d).toInt())
+        val groupH = rowH + behind * peek
+        val top0 = ((avail - groupH) / 2).coerceAtLeast(0) + behind * peek   // the group sits in the middle
+        val margin = (4 * d).toInt()
         for (k in behind downTo 1) {
-            val inset = (10 * d * k).toInt()
+            // further back = narrower and dimmer, like a 3D pile
+            val inset = (k * 7 * d).toInt().coerceAtMost(appStack.width / 5)
+            // solid colours (not see-through), so the folders in front hide the ones behind
+            val shade = 1f - k.toFloat() / (behind + 2)
+            val edge = android.graphics.Color.rgb(
+                (14 + 28 * shade).toInt(), (34 + 60 * shade).toInt(), (48 + 80 * shade).toInt())
             val card = View(this).apply {
-                background = Hud.row(this@MainActivity)
-                alpha = if (k == 1) 0.75f else 0.45f
+                background = FolderDrawable(d, edge, 0xFF0B1824.toInt(), tab)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             appStack.addView(card, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, rowH).apply {
                 leftMargin = margin + inset
                 rightMargin = margin + inset
-                topMargin = top0 + margin - peek * k
+                topMargin = top0 - peek * k
             })
         }
-        for ((i, app) in shown.withIndex()) {
-            val row = if (i == 0) sample else AppAdapter.preview(appStack, app)
-            appStack.addView(row, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, rowH).apply {
-                leftMargin = margin
-                rightMargin = margin
-                topMargin = top0 + i * slot + margin
-            })
-        }
+        appStack.addView(front, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, rowH).apply {
+            leftMargin = margin
+            rightMargin = margin
+            topMargin = top0
+        })
         appStack.contentDescription = "${apps.size} launched apps. Tap to view and close them."
     }
 
@@ -1258,6 +1268,7 @@ class MainActivity : AppCompatActivity() {
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
         sweepButton.background = Hud.button(this, Hud.BLUE)
         cacheButton.background = Hud.button(this, Hud.PURPLE)
+        findViewById<ImageView>(R.id.guideBook)?.setColorFilter(Hud.CYAN)
         for (id in intArrayOf(R.id.tvAutoButton, R.id.guideButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }
