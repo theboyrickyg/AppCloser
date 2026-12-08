@@ -1023,10 +1023,6 @@ class MainActivity : AppCompatActivity() {
         val look = Themes.load(this)
         val d = resources.displayMetrics.density
         findViewById<View>(R.id.mainScroll)?.setBackgroundResource(look.background)
-        findViewById<TextView>(R.id.appTitle)?.apply {
-            setTextColor(look.edge)
-            setShadowLayer(14f * d / 2, 0f, 0f, (look.edge and 0x00FFFFFF) or 0xAA000000.toInt())
-        }
         appsCountText.setTextColor(0xFFE6F7FF.toInt())
         for (id in intArrayOf(R.id.ramPanel, R.id.switchPanel, R.id.listPanel, R.id.neverPanel)) {
             findViewById<View>(id)?.background = Hud.panel(this)

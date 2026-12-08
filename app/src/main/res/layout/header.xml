@@ -11,22 +11,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <TextView
+        <!-- Ricky's metal "APP CLOSER" title (tap it 7 times to lock / unlock test builds) -->
+        <ImageView
             android:id="@+id/appTitle"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="34dp"
             android:layout_gravity="center"
-            android:fontFamily="@font/orbitron_bold"
-            android:letterSpacing="0.12"
-            android:paddingStart="26dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="26dp"
-            android:paddingBottom="8dp"
-            android:shadowColor="#AA35D7FF"
-            android:shadowRadius="14"
-            android:text="APP CLOSER"
-            android:textColor="@color/neon_cyan"
-            android:textSize="21sp" />
+            android:layout_marginStart="46dp"
+            android:layout_marginEnd="46dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="App Closer"
+            android:scaleType="fitCenter"
+            android:src="@drawable/app_title" />
 
         <!-- Help: what App Closer does and how to use it -->
         <Button

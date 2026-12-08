@@ -13,16 +13,12 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <TextView
-        android:shadowColor="#00000000"
-        android:shadowRadius="12"
+        <ImageView
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:letterSpacing="0.15"
-            android:text="APP CLOSER"
-            android:textColor="@color/text_main"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:layout_height="30dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="App Closer"
+            android:src="@drawable/app_title" />
 
         <com.rickyboy.appsweep.HeadbuttRamView
             android:id="@+id/overlayRam"

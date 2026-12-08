@@ -9,15 +9,12 @@
     android:paddingTop="32dp"
     android:paddingEnd="48dp">
 
-    <TextView
+    <ImageView
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:letterSpacing="0.15"
-        android:text="APP CLOSER"
-        android:textColor="@color/text_main"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:layout_height="30dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="App Closer"
+        android:src="@drawable/app_title" />
 
     <TextView
         android:id="@+id/overlayStatus"
