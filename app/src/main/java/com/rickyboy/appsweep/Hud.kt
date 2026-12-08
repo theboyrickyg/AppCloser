@@ -146,6 +146,7 @@ object Hud {
     const val PURPLE = 0xFFB57BFF.toInt()
     const val AMBER = 0xFFFFC640.toInt()
     const val RED = 0xFFFF4D5E.toInt()
+    const val FIRE = 0xFFFF7A1A.toInt()   // orange fire outline of the RAM box
 
     private fun d(ctx: Context) = ctx.resources.displayMetrics.density
 

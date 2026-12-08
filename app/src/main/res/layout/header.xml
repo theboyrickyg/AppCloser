@@ -6,7 +6,8 @@
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
-    <!-- Title in its glowing bracket frame, with a little "system OK" readout -->
+    <!-- Title row: the metal APP CLOSER title is the star, nearly the full width.
+         Only a small red ✕ sits beside it; the ? help button lives in the RAM box corner. -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -14,37 +15,21 @@
         <!-- Ricky's metal "APP CLOSER" title (tap it 7 times to lock / unlock test builds) -->
         <ImageView
             android:id="@+id/appTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginStart="46dp"
-            android:layout_marginEnd="46dp"
+            android:layout_marginStart="26dp"
+            android:layout_marginEnd="26dp"
             android:adjustViewBounds="true"
             android:contentDescription="App Closer"
             android:scaleType="fitCenter"
             android:src="@drawable/app_title" />
 
-        <!-- Help: what App Closer does and how to use it -->
-        <Button
-            android:id="@+id/helpButton"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_gravity="start|center_vertical"
-            android:contentDescription="Help"
-            android:fontFamily="@font/rajdhani_bold"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:padding="0dp"
-            android:stateListAnimator="@null"
-            android:text="\?"
-            android:textColor="@color/neon_cyan"
-            android:textSize="20sp" />
-
         <!-- Close App Closer: small red square in the corner -->
         <Button
             android:id="@+id/closeX"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:layout_gravity="end|center_vertical"
             android:contentDescription="Close App Closer"
             android:fontFamily="@font/rajdhani_bold"
@@ -54,7 +39,7 @@
             android:stateListAnimator="@null"
             android:text="✕"
             android:textColor="#FFFF6B78"
-            android:textSize="18sp" />
+            android:textSize="13sp" />
     </FrameLayout>
 
     <!-- RAM box: the two dials, with used / total memory in its top-left corner -->
@@ -101,6 +86,22 @@
             android:text="– GB / – GB"
             android:textColor="@color/neon_cyan"
             android:textSize="22sp" />
+
+        <!-- Help: what App Closer does and how to use it (top-right of the RAM box) -->
+        <Button
+            android:id="@+id/helpButton"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="top|end"
+            android:contentDescription="Help"
+            android:fontFamily="@font/rajdhani_bold"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:stateListAnimator="@null"
+            android:text="\?"
+            android:textColor="@color/neon_cyan"
+            android:textSize="17sp" />
     </FrameLayout>
 
     <LinearLayout

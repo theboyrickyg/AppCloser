@@ -1169,9 +1169,11 @@ class MainActivity : AppCompatActivity() {
         val d = resources.displayMetrics.density
         findViewById<View>(R.id.mainScroll)?.setBackgroundResource(look.background)
         appsCountText.setTextColor(0xFFE6F7FF.toInt())
-        for (id in intArrayOf(R.id.ramPanel, R.id.switchPanel, R.id.listPanel)) {
+        for (id in intArrayOf(R.id.switchPanel, R.id.listPanel)) {
             findViewById<View>(id)?.background = Hud.panel(this)
         }
+        // the top RAM box has an orange fire outline (Ricky's ask)
+        findViewById<View>(R.id.ramPanel)?.background = Hud.panel(this, Hud.FIRE)
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)
         findViewById<View>(R.id.closeX)?.background =
             HudDrawable(d, Hud.RED, 0xFF3A0C12.toInt(), 0xFF24070B.toInt(), cut = 7f, glow = false, accents = false)

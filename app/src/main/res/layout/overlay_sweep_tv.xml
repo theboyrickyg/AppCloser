@@ -11,7 +11,7 @@
 
     <ImageView
         android:layout_width="wrap_content"
-        android:layout_height="30dp"
+        android:layout_height="34dp"
         android:adjustViewBounds="true"
         android:contentDescription="App Closer"
         android:src="@drawable/app_title" />
