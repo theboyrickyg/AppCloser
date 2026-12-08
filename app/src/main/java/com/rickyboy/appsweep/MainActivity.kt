@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -54,8 +55,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var switchBuiltIn: SwitchCompat
     private lateinit var listHeader: TextView
     private lateinit var listHint: TextView
-    private lateinit var neverHint: TextView
-    private lateinit var neverList: LinearLayout
+    private lateinit var viewAllButton: Button
+    private lateinit var neverButton: Button
+    private var allAppsDialog: AlertDialog? = null
+    private var allAppsAdapter: AppAdapter? = null
+    private var allAppsTitle: TextView? = null
+    private var neverDialog: AlertDialog? = null
     private lateinit var adapter: AppAdapter
 
     private var busy = false
@@ -115,8 +120,10 @@ class MainActivity : AppCompatActivity() {
         switchBuiltIn = findViewById(R.id.switchBuiltIn)
         listHeader = findViewById(R.id.listHeader)
         listHint = findViewById(R.id.listHint)
-        neverHint = findViewById(R.id.neverHint)
-        neverList = findViewById(R.id.neverList)
+        viewAllButton = findViewById(R.id.viewAllButton)
+        neverButton = findViewById(R.id.neverButton)
+        viewAllButton.setOnClickListener { showAllApps() }
+        neverButton.setOnClickListener { showNeverCloseDialog() }
 
         // Header: ? help, title (7 taps = test unlock), red ✕
         findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }
@@ -455,17 +462,91 @@ class MainActivity : AppCompatActivity() {
 
     private fun showList(apps: List<RunningApp>) {
         currentApps = apps
-        adapter.items = apps
+        // One page, no scrolling: the main screen shows only the first app.
+        // With 2 or more, "Tap to view all" opens a pop-up with the whole list.
+        adapter.items = apps.take(1)
         val closable = apps.count { !it.isProtected }
         appsCountText.text = colored("LAUNCHED APPS: ", 0, "${apps.size}", Hud.CYAN)
         listHeader.text = colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN)
-        listHint.text = when {
+        viewAllButton.visibility = if (apps.size > 1) View.VISIBLE else View.GONE
+        viewAllButton.text = "Tap to view all ${apps.size}"
+        val hint = when {
             !sweeper.showYourApps && !sweeper.showBuiltIn ->
                 "Both switches are off. Switch on Your apps or Built-in apps to see launched apps."
             apps.isEmpty() -> "No launched apps right now. All clean!"
             closable == 0 -> "Every app here is on your Never close list."
-            else -> "Tap ✕ to close one app · Tap an app for more options"
+            else -> null
         }
+        listHint.text = hint ?: ""
+        listHint.visibility = if (hint == null) View.GONE else View.VISIBLE
+        // keep the pop-up live while it's open
+        allAppsAdapter?.items = apps
+        allAppsTitle?.text = colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN)
+        if (apps.size <= 1) allAppsDialog?.dismiss()
+    }
+
+    /** The pop-up in the middle of the screen with every launched app. */
+    private fun showAllApps() {
+        if (currentApps.size <= 1) return
+        val d = resources.displayMetrics.density
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Hud.panel(this@MainActivity)
+            setPadding((14 * d).toInt(), (12 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
+        }
+        val title = TextView(this).apply {
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(this@MainActivity, R.font.rajdhani_bold)
+            textSize = 19f
+            letterSpacing = 0.06f
+            setTextColor(getColor(R.color.text_main))
+        }
+        box.addView(title)
+        box.addView(TextView(this).apply {
+            text = "Tap ✕ to close one app · Tap an app for more options"
+            textSize = 13f
+            setTextColor(getColor(R.color.text_dim))
+            setPadding(0, (2 * d).toInt(), 0, (6 * d).toInt())
+        })
+        val popAdapter = AppAdapter(onTap = { showOptions(it) }, onClose = { closeOne(it) })
+        val list = RecyclerView(this).apply {
+            layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@MainActivity)
+            adapter = popAdapter
+            itemAnimator = null
+        }
+        // tall enough for a long list, but never taller than ~60% of the screen
+        val maxH = (resources.displayMetrics.heightPixels * 0.6f).toInt()
+        box.addView(object : FrameLayout(this) {
+            override fun onMeasure(w: Int, h: Int) {
+                super.onMeasure(w, View.MeasureSpec.makeMeasureSpec(maxH, View.MeasureSpec.AT_MOST))
+            }
+        }.apply { addView(list) }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        box.addView(Button(this).apply {
+            text = "Done"
+            isAllCaps = false
+            textSize = 16f
+            stateListAnimator = null
+            setTextColor(getColor(R.color.text_main))
+            background = Hud.button(this@MainActivity, Hud.CYAN)
+            setOnClickListener { allAppsDialog?.dismiss() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (48 * d).toInt()).apply {
+            topMargin = (10 * d).toInt()
+        })
+        val dialog = AlertDialog.Builder(this).setView(box).create()
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.setOnDismissListener {
+            if (allAppsDialog === dialog) {
+                allAppsDialog = null
+                allAppsAdapter = null
+                allAppsTitle = null
+            }
+        }
+        allAppsDialog = dialog
+        allAppsAdapter = popAdapter
+        allAppsTitle = title
+        popAdapter.items = currentApps
+        title.text = colored("LAUNCHED APPS ", 0, "[ ${currentApps.size} ]", Hud.CYAN)
+        dialog.show()
     }
 
     /** Drops an app from the list the moment it's closed. */
@@ -474,17 +555,44 @@ class MainActivity : AppCompatActivity() {
         showList(currentApps.filter { it.packageName != pkg })
     }
 
-    /** The Never close panel: each protected app with a Remove button. */
+    /** The Never close button on the main screen shows how many apps are protected. */
     private fun showNeverClose() {
-        val pkgs = sweeper.neverCloseList()
-        val apps = pkgs.mapNotNull { sweeper.appFor(it) }.sortedBy { it.label.lowercase() }
-        neverList.removeAllViews()
-        neverHint.text = if (apps.isEmpty()) {
-            "Apps on this list are never closed by Close All. To add one, tap it in the list above and choose Never close it."
-        } else {
-            "Close All skips these apps."
+        val n = sweeper.neverCloseList().size
+        neverButton.text = colored("NEVER CLOSE  ", 0, "[ $n ]", Hud.CYAN)
+        neverButton.contentDescription = "Never close list, $n apps. Tap to view."
+        if (neverDialog?.isShowing == true) {
+            neverDialog?.dismiss()
+            showNeverCloseDialog()
         }
+    }
+
+    /** Pop-up with each protected app and a Remove button. */
+    private fun showNeverCloseDialog() {
+        val apps = sweeper.neverCloseList().mapNotNull { sweeper.appFor(it) }.sortedBy { it.label.lowercase() }
         val d = resources.displayMetrics.density
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Hud.panel(this@MainActivity)
+            setPadding((14 * d).toInt(), (12 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
+        }
+        box.addView(TextView(this).apply {
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(this@MainActivity, R.font.rajdhani_bold)
+            textSize = 19f
+            letterSpacing = 0.06f
+            setTextColor(getColor(R.color.text_main))
+            text = colored("NEVER CLOSE ", 0, "[ ${apps.size} ]", Hud.CYAN)
+        })
+        box.addView(TextView(this).apply {
+            text = if (apps.isEmpty()) {
+                "Apps on this list are never closed by Close All. To add one, tap it in the launched apps list and choose Never close it."
+            } else {
+                "Close All skips these apps."
+            }
+            textSize = 13f
+            setTextColor(getColor(R.color.text_dim))
+            setPadding(0, (2 * d).toInt(), 0, (4 * d).toInt())
+        })
+        val rows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         for (app in apps) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -512,10 +620,33 @@ class MainActivity : AppCompatActivity() {
                 contentDescription = "Remove ${app.label} from Never close"
                 setOnClickListener { setNeverClose(app, false) }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (46 * d).toInt()))
-            neverList.addView(row, LinearLayout.LayoutParams(
+            rows.addView(row, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = (6 * d).toInt() })
         }
+        val maxH = (resources.displayMetrics.heightPixels * 0.6f).toInt()
+        box.addView(object : android.widget.ScrollView(this) {
+            override fun onMeasure(w: Int, h: Int) {
+                super.onMeasure(w, View.MeasureSpec.makeMeasureSpec(maxH, View.MeasureSpec.AT_MOST))
+            }
+        }.apply { addView(rows) }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        box.addView(Button(this).apply {
+            text = "Done"
+            isAllCaps = false
+            textSize = 16f
+            stateListAnimator = null
+            setTextColor(getColor(R.color.text_main))
+            background = Hud.button(this@MainActivity, Hud.CYAN)
+            setOnClickListener { neverDialog?.dismiss() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (48 * d).toInt()).apply {
+            topMargin = (10 * d).toInt()
+        })
+        val dialog = AlertDialog.Builder(this).setView(box).create()
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.setOnDismissListener { if (neverDialog === dialog) neverDialog = null }
+        neverDialog = dialog
+        dialog.show()
     }
 
     // ---------- CLOSE ALL ----------
@@ -1038,7 +1169,7 @@ class MainActivity : AppCompatActivity() {
         val d = resources.displayMetrics.density
         findViewById<View>(R.id.mainScroll)?.setBackgroundResource(look.background)
         appsCountText.setTextColor(0xFFE6F7FF.toInt())
-        for (id in intArrayOf(R.id.ramPanel, R.id.switchPanel, R.id.listPanel, R.id.neverPanel)) {
+        for (id in intArrayOf(R.id.ramPanel, R.id.switchPanel, R.id.listPanel)) {
             findViewById<View>(id)?.background = Hud.panel(this)
         }
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)
@@ -1048,7 +1179,7 @@ class MainActivity : AppCompatActivity() {
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
         sweepButton.background = Hud.button(this, Hud.BLUE)
         cacheButton.background = Hud.button(this, Hud.PURPLE)
-        for (id in intArrayOf(R.id.tvAutoButton)) {
+        for (id in intArrayOf(R.id.tvAutoButton, R.id.viewAllButton, R.id.neverButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }
         updateSweepLabel()
