@@ -63,6 +63,11 @@ class RamGaugeView @JvmOverloads constructor(
         color = Color.rgb(229, 57, 53); textSize = 34f; letterSpacing = 0.12f
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     }
+    // Ricky's metal number pictures for the reading in the top-left corner
+    private val digits: List<Bitmap>
+    private val pctGlyph: Bitmap
+    private val ramUsedGlyph: Bitmap
+    private val glyphRect = android.graphics.RectF()
     private val badgeFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val badgeEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f }
     private val badgeNum = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -102,6 +107,13 @@ class RamGaugeView @JvmOverloads constructor(
         tinted = base.copy(Bitmap.Config.ARGB_8888, true)
         base.recycle()
         retint(0)
+        val ids = intArrayOf(
+            R.drawable.metal_0, R.drawable.metal_1, R.drawable.metal_2, R.drawable.metal_3, R.drawable.metal_4,
+            R.drawable.metal_5, R.drawable.metal_6, R.drawable.metal_7, R.drawable.metal_8, R.drawable.metal_9
+        )
+        digits = ids.map { BitmapFactory.decodeResource(resources, it, opts) }
+        pctGlyph = BitmapFactory.decodeResource(resources, R.drawable.metal_pct, opts)
+        ramUsedGlyph = BitmapFactory.decodeResource(resources, R.drawable.metal_ram_used, opts)
     }
 
     /** 0–100 */
@@ -163,14 +175,23 @@ class RamGaugeView @JvmOverloads constructor(
         canvas.save()
         canvas.scale(s, s)
 
-        // Reading in the space above the ram (matches the apps bursting above the other ram)
-        // Percentage with "RAM USED" centred underneath it
+        // Reading in the space above the ram, in Ricky's metal numbers, "RAM USED" underneath
         val pctText = "${shown.roundToInt()}%"
-        val centre = 24f + maxOf(bigFill.measureText(pctText), smallFill.measureText("RAM USED")) / 2f
-        bigFill.textAlign = Paint.Align.CENTER
-        smallFill.textAlign = Paint.Align.CENTER
-        canvas.drawText(pctText, centre, 120f, bigFill)
-        canvas.drawText("RAM USED", centre, 168f, smallFill)
+        var x = 24f
+        val top = 22f
+        val digitH = 112f
+        for (ch in pctText) {
+            val g = (if (ch == '%') pctGlyph else digits.getOrNull(ch - '0')) ?: continue
+            val gw = g.width * digitH / g.height
+            glyphRect.set(x, top, x + gw, top + digitH)
+            canvas.drawBitmap(g, null, glyphRect, bmpPaint)
+            x += gw + 4f
+        }
+        val uh = 38f
+        val uw = ramUsedGlyph.width * uh / ramUsedGlyph.height
+        val ux = 24f + ((x - 4f - 24f) - uw).coerceAtLeast(0f) / 2f   // centred under the number
+        glyphRect.set(ux, top + digitH + 10f, ux + uw, top + digitH + 10f + uh)
+        canvas.drawBitmap(ramUsedGlyph, null, glyphRect, bmpPaint)
 
         // The ram, sitting at the bottom so its head matches the other ram's size
         canvas.translate(RamArt.RAM_OX, RamArt.RAM_OY)
