@@ -1,46 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phone: title, two dials side by side, figures underneath -->
+<!-- Phone: full-width title, then the RAM box (two dials, figures top-left, ✕ top-right) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
-    <!-- Title row: the metal APP CLOSER title is the star, nearly the full width.
-         Only a small red ✕ sits beside it; the ? help button lives in the RAM box corner. -->
-    <FrameLayout
+    <!-- Title: the metal APP CLOSER title is the star, the full width of the screen.
+         The ✕ (close App Closer) lives in the RAM box's top-right corner. -->
+    <ImageView
+        android:id="@+id/appTitle"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <!-- Ricky's metal "APP CLOSER" title (tap it 7 times to lock / unlock test builds) -->
-        <ImageView
-            android:id="@+id/appTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginStart="38dp"
-            android:layout_marginEnd="38dp"
-            android:adjustViewBounds="true"
-            android:contentDescription="App Closer"
-            android:scaleType="fitCenter"
-            android:src="@drawable/app_title" />
-
-        <!-- Close App Closer: small red square in the corner -->
-        <Button
-            android:id="@+id/closeX"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="end|center_vertical"
-            android:contentDescription="Close App Closer"
-            android:fontFamily="@font/rajdhani_bold"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:padding="0dp"
-            android:stateListAnimator="@null"
-            android:text="✕"
-            android:textColor="#FFFF6B78"
-            android:textSize="13sp" />
-    </FrameLayout>
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:contentDescription="App Closer"
+        android:scaleType="fitCenter"
+        android:src="@drawable/app_title" />
 
     <!-- RAM box: the two dials, with used / total memory in its top-left corner -->
     <FrameLayout
@@ -73,66 +48,62 @@
                 android:layout_weight="1" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/ramUsedText"
+        <!-- Top-left: memory used / total, with what's available underneath -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|start"
             android:layout_marginStart="4dp"
             android:layout_marginTop="2dp"
-            android:fontFamily="@font/rajdhani_bold"
-            android:shadowColor="#FF000000"
-            android:shadowRadius="8"
-            android:text="– GB / – GB"
-            android:textColor="@color/neon_cyan"
-            android:textSize="22sp" />
+            android:orientation="vertical">
 
-        <!-- Help: what App Closer does and how to use it (top-right of the RAM box) -->
+            <TextView
+                android:id="@+id/ramUsedText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/rajdhani_bold"
+                android:shadowColor="#FF000000"
+                android:shadowRadius="8"
+                android:text="– GB / – GB"
+                android:textColor="@color/neon_cyan"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/ramFreeText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/rajdhani_bold"
+                android:letterSpacing="0.06"
+                android:paddingStart="10dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="2dp"
+                android:textColor="@color/accent_green"
+                android:textSize="13sp" />
+
+            <!-- not shown: the launched apps count is in the list box below -->
+            <TextView
+                android:id="@+id/appsCountText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Close App Closer: small red square in the RAM box's top-right corner -->
         <Button
-            android:id="@+id/helpButton"
+            android:id="@+id/closeX"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="top|end"
-            android:contentDescription="Help"
+            android:contentDescription="Close App Closer"
             android:fontFamily="@font/rajdhani_bold"
             android:minWidth="0dp"
             android:minHeight="0dp"
             android:padding="0dp"
             android:stateListAnimator="@null"
-            android:text="\?"
-            android:textColor="@color/neon_cyan"
+            android:text="✕"
+            android:textColor="#FFFF6B78"
             android:textSize="13sp" />
     </FrameLayout>
-
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/ramFreeText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/rajdhani_bold"
-            android:letterSpacing="0.06"
-            android:paddingStart="12dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="3dp"
-            android:textColor="@color/accent_green"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/appsCountText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:fontFamily="@font/rajdhani_bold"
-            android:letterSpacing="0.06"
-            android:text="LAUNCHED APPS: –"
-            android:textColor="@color/neon_cyan"
-            android:textSize="15sp" />
-    </LinearLayout>
 </LinearLayout>

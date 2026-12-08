@@ -132,7 +132,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Header: ? help, title (7 taps = test unlock), red ✕
-        findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }
+        findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }   // TV header
+        findViewById<Button>(R.id.guideButton)?.setOnClickListener { showHelp() }
         findViewById<Button>(R.id.closeX)?.setOnClickListener {
             // straight to the home screen, so nothing App Closer opened is left showing
             try {
@@ -493,15 +494,18 @@ class MainActivity : AppCompatActivity() {
             View.MeasureSpec.makeMeasureSpec(appStack.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
-        val margin = (4 * d).toInt()   // item_app's layout_margin
-        val rowH = sample.measuredHeight + 2 * margin
-        val peek = (7 * d).toInt()      // how far each card behind sticks out
-        var fit = (avail / rowH).coerceAtLeast(1)
-        if (apps.size > fit) fit = ((avail - 2 * peek) / rowH).coerceAtLeast(1)
+        val margin = (4 * d).toInt()   // gap around each row
+        val baseH = sample.measuredHeight
+        val peek = (7 * d).toInt()      // how far each card behind sticks out (at the top)
+        var fit = (avail / (baseH + 2 * margin)).coerceAtLeast(1)
+        if (apps.size > fit) fit = ((avail - 2 * peek) / (baseH + 2 * margin)).coerceAtLeast(1)
         val shown = apps.take(fit)
         val behind = (apps.size - shown.size).coerceAtMost(2)
-        // cards behind the last row, furthest first
-        val lastTop = (shown.size - 1) * rowH
+        val top0 = behind * peek
+        // stretch the rows a little to fill the box, so there's no big empty gap at the bottom
+        val slot = ((avail - top0) / shown.size).coerceAtMost(((baseH + 2 * margin) * 1.4f).toInt())
+        val rowH = slot - 2 * margin
+        // the extra apps: cards stacked behind the first row, sticking out at the top (furthest first)
         for (k in behind downTo 1) {
             val inset = (10 * d * k).toInt()
             val card = View(this).apply {
@@ -509,22 +513,18 @@ class MainActivity : AppCompatActivity() {
                 alpha = if (k == 1) 0.75f else 0.45f
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
-            appStack.addView(card, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, sample.measuredHeight
-            ).apply {
+            appStack.addView(card, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, rowH).apply {
                 leftMargin = margin + inset
                 rightMargin = margin + inset
-                topMargin = lastTop + margin + peek * k
+                topMargin = top0 + margin - peek * k
             })
         }
         for ((i, app) in shown.withIndex()) {
             val row = if (i == 0) sample else AppAdapter.preview(appStack, app)
-            appStack.addView(row, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
+            appStack.addView(row, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, rowH).apply {
                 leftMargin = margin
                 rightMargin = margin
-                topMargin = i * rowH + margin
+                topMargin = top0 + i * slot + margin
             })
         }
         appStack.contentDescription = "${apps.size} launched apps. Tap to view and close them."
@@ -740,33 +740,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Just the words: no text under CLOSE ALL or CLEAR CACHE (Ricky). Free counts show as toasts. */
     private fun updateSweepLabel() {
         if (busy) return
-        val sub = when {
-            Unlock.isUnlocked(this) -> "Force stop every launched app"
-            Unlock.freeCleansLeft(this) == 1 -> "1 free clean left"
-            Unlock.freeCleansLeft(this) > 0 -> "${Unlock.freeCleansLeft(this)} free cleans left"
-            else -> "No free cleans left · Get Pro"
-        }
-        val sb = android.text.SpannableStringBuilder("CLOSE ALL")
-        val st = sb.length
-        sb.append("\n").append(sub)
-        sb.setSpan(android.text.style.RelativeSizeSpan(0.58f), st, sb.length, 0)
-        sb.setSpan(android.text.style.ForegroundColorSpan(Hud.CYAN), st, sb.length, 0)
-        sweepButton.text = sb
-
-        val csub = when {
-            Unlock.isUnlocked(this) -> "Clear the cache of every launched app"
-            Unlock.freeCacheCleansLeft(this) == 1 -> "1 free cache clean left"
-            Unlock.freeCacheCleansLeft(this) > 0 -> "${Unlock.freeCacheCleansLeft(this)} free cache cleans left"
-            else -> "No free cache cleans left · Get Pro"
-        }
-        val cb = android.text.SpannableStringBuilder("CLEAR CACHE")
-        val cst = cb.length
-        cb.append("\n").append(csub)
-        cb.setSpan(android.text.style.RelativeSizeSpan(0.58f), cst, cb.length, 0)
-        cb.setSpan(android.text.style.ForegroundColorSpan(Hud.PURPLE), cst, cb.length, 0)
-        cacheButton.text = cb
+        sweepButton.text = "CLOSE ALL"
+        cacheButton.text = "CLEAR CACHE"
     }
 
     private fun startSweepUi() {
@@ -1280,7 +1258,7 @@ class MainActivity : AppCompatActivity() {
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
         sweepButton.background = Hud.button(this, Hud.BLUE)
         cacheButton.background = Hud.button(this, Hud.PURPLE)
-        for (id in intArrayOf(R.id.tvAutoButton)) {
+        for (id in intArrayOf(R.id.tvAutoButton, R.id.guideButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }
         updateSweepLabel()
