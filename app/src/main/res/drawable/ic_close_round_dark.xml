@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Close App Closer itself: the round ✕, darkened so it isn't tapped by mistake -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF6E767D"
+        android:pathData="M12,0.4a11.6,11.6 0,1 1,0 23.2a11.6,11.6 0,1 1,0 -23.2z" />
+    <path android:pathData="M12,2a10,10 0,1 1,0 20a10,10 0,1 1,0 -20z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="2" android:endX="0" android:endY="22"
+                android:startColor="#FF6A1C24" android:centerColor="#FF4A0E15" android:endColor="#FF2A060B" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFAEB5BB"
+        android:pathData="M8.4,7.1l3.6,3.6l3.6,-3.6l1.3,1.3l-3.6,3.6l3.6,3.6l-1.3,1.3l-3.6,-3.6l-3.6,3.6l-1.3,-1.3l3.6,-3.6l-3.6,-3.6z" />
+</vector>

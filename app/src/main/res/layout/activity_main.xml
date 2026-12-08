@@ -160,77 +160,40 @@
         android:textSize="15sp"
         android:visibility="gone" />
 
-    <!-- 4. USER GUIDE button on the left; Your apps / Built-in apps switches stacked on the right (compact) -->
+    <!-- 4. Your apps / Built-in apps: side by side in a tab on top of the launched apps box -->
     <LinearLayout
+        android:id="@+id/switchPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:orientation="horizontal">
+        android:layout_marginStart="18dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="18dp"
+        android:layout_marginBottom="-3dp"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="4dp">
 
-        <!-- USER GUIDE: an open book with the words over it (opens the guide) -->
-        <FrameLayout
-            android:id="@+id/guideButton"
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchYourApps"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="10dp"
-            android:layout_weight="0.34"
-            android:clickable="true"
-            android:contentDescription="User guide"
-            android:focusable="true">
+            android:layout_height="44dp"
+            android:layout_marginEnd="14dp"
+            android:layout_weight="1"
+            android:text="Your apps"
+            android:textColor="@color/text_main"
+            android:textSize="15sp" />
 
-            <ImageView
-                android:id="@+id/guideBook"
-                android:layout_width="58dp"
-                android:layout_height="58dp"
-                android:layout_gravity="center"
-                android:alpha="0.45"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_book_open" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:fontFamily="@font/rajdhani_bold"
-                android:gravity="center"
-                android:importantForAccessibility="no"
-                android:letterSpacing="0.08"
-                android:lineSpacingMultiplier="0.85"
-                android:shadowColor="#FF000000"
-                android:shadowRadius="6"
-                android:text="USER\nGUIDE"
-                android:textColor="@color/text_main"
-                android:textSize="15sp" />
-        </FrameLayout>
-
-        <LinearLayout
-            android:id="@+id/switchPanel"
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchBuiltIn"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="0.66"
-            android:orientation="vertical"
-            android:paddingStart="14dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="2dp">
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switchYourApps"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:text="Your apps"
-                android:textColor="@color/text_main"
-                android:textSize="15sp" />
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switchBuiltIn"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:contentDescription="Built-in apps, like Chrome and YouTube"
-                android:text="Built-in apps"
-                android:textColor="@color/text_main"
-                android:textSize="15sp" />
-        </LinearLayout>
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:contentDescription="Built-in apps, like Chrome and YouTube"
+            android:text="Built-in apps"
+            android:textColor="@color/text_main"
+            android:textSize="15sp" />
     </LinearLayout>
 
     <!-- 5. Launched apps: as many as fit (a preview, extra ones stack behind in 3D).
@@ -239,7 +202,7 @@
         android:id="@+id/listPanel"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="0dp"
         android:layout_weight="1"
         android:clickable="true"
         android:focusable="true"

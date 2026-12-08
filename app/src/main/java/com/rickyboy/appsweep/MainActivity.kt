@@ -136,12 +136,20 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }   // TV header
         findViewById<View>(R.id.guideButton)?.setOnClickListener { showHelp() }
         findViewById<View>(R.id.closeX)?.setOnClickListener {
-            // straight to the home screen, so nothing App Closer opened is left showing
-            try {
-                startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (_: Exception) {
-            }
-            finishAndRemoveTask()
+            // ask first, so App Closer isn't shut by a stray tap
+            AlertDialog.Builder(this)
+                .setTitle("Close App Closer?")
+                .setMessage("Are you sure you want to close App Closer?")
+                .setPositiveButton("Close") { _, _ ->
+                    // straight to the home screen, so nothing App Closer opened is left showing
+                    try {
+                        startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (_: Exception) {
+                    }
+                    finishAndRemoveTask()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
         }
         findViewById<View>(R.id.appTitle)?.setOnClickListener { titleTapped() }
 
@@ -1284,6 +1292,8 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.listPanel)) {
             findViewById<View>(id)?.background = Hud.panel(this)
         }
+        // the switches sit in a tab joined to the top of the launched apps box
+        findViewById<View>(R.id.switchPanel)?.background = Hud.panel(this)
         // the ram, User guide and the switches float on the background with no boxes (Ricky's ask)
         findViewById<View>(R.id.ramPanel)?.background = null
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)
@@ -1291,7 +1301,6 @@ class MainActivity : AppCompatActivity() {
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
         sweepButton.background = Hud.button(this, Hud.BLUE)
         cacheButton.background = Hud.button(this, Hud.PURPLE)
-        findViewById<ImageView>(R.id.guideBook)?.setColorFilter(Hud.CYAN)
         for (id in intArrayOf(R.id.tvAutoButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }
