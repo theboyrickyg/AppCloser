@@ -274,31 +274,58 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Copies installed from a download (not the Play Store) on Android 13+: Android blocks the
-     * switch until "Allow restricted settings" is on. Three short steps, one at a time.
+     * switch until "Allow restricted settings" is on, and that option only appears after you've
+     * tried the switch once. Play Store copies skip all this: for them it's just the switch.
+     * Three short steps, one at a time. Coming back from Settings always moves on to the next step
+     * (Android doesn't reliably tell apps whether step 2 worked), and step 3 offers step 2 again
+     * if the switch still won't turn on.
      */
     private fun showSetupStep(step: Int) {
         setupDialog?.dismiss()
-        val (title, message, button) = when (step) {
-            1 -> Triple(
-                "Step 1 of 3",
-                "On the next screen, tap App Closer.\n\nAndroid will say it's a restricted setting. Tap OK, then press Back to come back here.",
-                "Open Accessibility"
-            )
-            2 -> Triple(
-                "Step 2 of 3",
-                "On the next screen, tap the 3 dots ⋮ at the top right, then tap Allow restricted settings.\n\nEnter your PIN if asked, then press Back to come back here.",
-                "Open App info"
-            )
-            else -> Triple(
-                "Step 3 of 3",
-                "Last step! Tap App Closer, switch it on and tap Allow.\n\nApp Closer will come straight back when it's done.",
-                "Open Accessibility"
-            )
+        val d = resources.displayMetrics.density
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((22 * d).toInt(), (8 * d).toInt(), (22 * d).toInt(), 0)
+        }
+        fun say(text: String) = box.addView(TextView(this).apply {
+            this.text = text
+            textSize = 16f
+            setLineSpacing(4 * d, 1f)
+            setTextColor(getColor(R.color.text_main))
+            setPadding(0, (8 * d).toInt(), 0, (4 * d).toInt())
+        })
+        val title: String
+        val button: String
+        when (step) {
+            1 -> {
+                title = "Step 1 of 3"
+                button = "Open Accessibility"
+                say("On the next screen, find App Closer. It will look greyed out, like this:")
+                box.addView(greyedOutPicture(), LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (8 * d).toInt(); bottomMargin = (4 * d).toInt() })
+                say("Tap it anyway. A \"Restricted setting\" message will pop up: tap OK, then press Back to come back here.")
+            }
+            2 -> {
+                title = "Step 2 of 3"
+                button = "Open App info"
+                say("The next screen is App Closer's App info page.\n\n" +
+                    "1. Tap the 3 dots ⋮ in the top right corner.\n" +
+                    "2. Tap \"Allow restricted settings\".\n" +
+                    "3. Enter your PIN if asked.\n" +
+                    "4. Press Back to come back here.")
+            }
+            else -> {
+                title = "Step 3 of 3"
+                button = "Open Accessibility"
+                say("Last step! Tap App Closer (it isn't greyed out any more), switch it on and tap Allow.\n\n" +
+                    "App Closer will come straight back when it's done.")
+            }
         }
         setupDialog = AlertDialog.Builder(this)
             .setIcon(R.mipmap.ic_launcher)
             .setTitle(title)
-            .setMessage(message)
+            .setView(android.widget.ScrollView(this).apply { addView(box) })
             .setPositiveButton(button) { _, _ ->
                 when (step) {
                     1 -> {
@@ -315,6 +342,40 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton("Cancel") { _, _ -> setupStep = 0 }
             .setCancelable(false)
             .show()
+    }
+
+    /** A copy of App Closer's greyed-out row in Accessibility, with a finger pointing at it. */
+    private fun greyedOutPicture(): View {
+        val d = resources.displayMetrics.density
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_settings_mock)
+            setPadding((16 * d).toInt(), (14 * d).toInt(), (16 * d).toInt(), (14 * d).toInt())
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(R.mipmap.ic_launcher)
+                alpha = 0.4f
+            }, LinearLayout.LayoutParams((36 * d).toInt(), (36 * d).toInt()).apply { marginEnd = (14 * d).toInt() })
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(TextView(this@MainActivity).apply {
+                    text = "App Closer"
+                    textSize = 17f
+                    typeface = android.graphics.Typeface.SANS_SERIF
+                    setTextColor(0x80FFFFFF.toInt())
+                })
+                addView(TextView(this@MainActivity).apply {
+                    text = "Restricted setting"
+                    textSize = 13f
+                    typeface = android.graphics.Typeface.SANS_SERIF
+                    setTextColor(0x66FFFFFF)
+                })
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(TextView(this@MainActivity).apply {
+                text = "👆"
+                textSize = 26f
+            })
+        }
     }
 
     /** Back from Settings in the middle of setup: show the next step, or say it's done. */
@@ -335,9 +396,26 @@ class MainActivity : AppCompatActivity() {
         }
         when (step) {
             2 -> showSetupStep(2)
-            // restricted settings now allowed: straight to the switch
-            3 -> showSetupStep(if (needsRestrictedUnlock()) 2 else 3)
-            else -> setupStep = 0   // came back without switching it on: ask again next time
+            3 -> showSetupStep(3)
+            else -> {
+                // came back from the switch without turning it on
+                setupDialog?.dismiss()
+                setupStep = 0
+                prefs.edit().putBoolean("setup_pending", false).apply()
+                val b = AlertDialog.Builder(this)
+                    .setIcon(R.mipmap.ic_launcher)
+                    .setTitle("Not switched on yet")
+                    .setNegativeButton("Cancel", null)
+                if (needsRestrictedUnlock()) {
+                    b.setMessage("If App Closer is still greyed out, do step 2 again: it allows restricted settings.")
+                        .setPositiveButton("Go to step 2") { _, _ -> showSetupStep(2) }
+                        .setNeutralButton("Try again") { _, _ -> openSwitch() }
+                } else {
+                    b.setMessage("Tap App Closer, switch it on and tap Allow.")
+                        .setPositiveButton("Try again") { _, _ -> openSwitch() }
+                }
+                setupDialog = b.show()
+            }
         }
     }
 
