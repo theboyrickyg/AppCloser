@@ -222,6 +222,7 @@ class MainActivity : AppCompatActivity() {
                     marginEnd = gapEnd
                 }
                 (sw as? androidx.appcompat.widget.SwitchCompat)?.switchPadding = dp(14)
+                sw.setPadding(dp(22), dp(4), dp(18), dp(4))   // room for the fire outline round words and toggle
             }
         }
         findViewById<View>(R.id.closeX)?.setOnClickListener {
@@ -1645,8 +1646,11 @@ class MainActivity : AppCompatActivity() {
         sweepButton.background = Hud.button(this, Hud.BLUE)
         cacheButton.background = Hud.button(this, Hud.PURPLE)
         // TV remote: the same glowing fire-orange outline on everything it can select (Ricky)
-        for (id in intArrayOf(R.id.switchYourApps, R.id.switchBuiltIn, R.id.neverLink, R.id.autoStartLink))
+        for (id in intArrayOf(R.id.neverLink, R.id.autoStartLink))
             findViewById<View>(id)?.foreground = FireFocusDrawable(d)
+        // switches: a rounded (pill) outline that goes right round the words and the toggle (Ricky)
+        for (id in intArrayOf(R.id.switchYourApps, R.id.switchBuiltIn))
+            findViewById<View>(id)?.foreground = FireFocusDrawable(d, pill = true)
         findViewById<View>(R.id.closeX)?.foreground = FireFocusDrawable(d, round = true)
         for (id in intArrayOf(R.id.tvAutoButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)

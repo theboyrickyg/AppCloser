@@ -143,7 +143,7 @@ class HudDrawable(
  * TV remote focus for views that aren't HUD buttons (switches, links, app rows, the row icons):
  * the same glowing fire-orange outline as the selected CLOSE ALL & CLEAN button (Ricky). Shows only when focused.
  */
-class FireFocusDrawable(private val density: Float, private val round: Boolean = false) : Drawable() {
+class FireFocusDrawable(private val density: Float, private val round: Boolean = false, private val pill: Boolean = false) : Drawable() {
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private var focused = false
     private val rect = android.graphics.RectF()
@@ -161,7 +161,7 @@ class FireFocusDrawable(private val density: Float, private val round: Boolean =
         val d = density
         val inset = if (round) 2.5f * d else 5f * d
         rect.set(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
-        val r = 8 * d
+        val r = if (pill) rect.height() / 2 else 8 * d
         val fire = Hud.FIRE
         for (i in 3 downTo 1) {
             line.strokeWidth = i * (if (round) 1.6f else 3.2f) * d
