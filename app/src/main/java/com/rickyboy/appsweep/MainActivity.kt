@@ -1195,8 +1195,8 @@ class MainActivity : AppCompatActivity() {
                 "##PREVIOUS CLEAN RESULTS\n" +
                 "[results]\n" +
                 "Tap the green tab above Close All & Clean to see your last 3 cleans: when, how many apps, memory and cache freed.\n\n" +
-                "##[cache] CLEAR CACHE AND [x] CLOSE\n" +
-                "Clears one app's cache, then closes it.\n\n" +
+                "##CLEAR CACHE AND CLOSE\n" +
+                "[cache] clears cache. [x] closes app.\n\n" +
                 "##[pin] NEVER CLOSE\n" +
                 "Pin an app so it's never closed. Tap the pin again to unpin. " +
                 "NEVER CLOSE at the top of the list shows your pinned apps.\n\n" +
