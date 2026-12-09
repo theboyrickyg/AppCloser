@@ -1439,7 +1439,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.switchPanel)?.background = null
         // green PREVIOUS CLEAN RESULTS tab: its bottom hides behind the CLOSE ALL & CLEAN button
         findViewById<View>(R.id.resultsTab)?.background =
-            HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)   // floats on the app background (Ricky)
+            HudDrawable(d, Hud.GREEN, 0xFF0E3524.toInt(), 0xFF081E14.toInt(), cut = 12f, glow = false, accents = true)   // floats on the app background (Ricky)
         // the ram, User guide and the switches float on the background with no boxes (Ricky's ask)
         findViewById<View>(R.id.ramPanel)?.background = null
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)

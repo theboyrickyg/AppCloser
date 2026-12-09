@@ -29,29 +29,28 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp">
 
+        <!-- a full green button behind CLOSE ALL & CLEAN, its top showing above it (3D stack, Ricky) -->
         <TextView
             android:id="@+id/resultsTab"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:layout_gravity="top|end"
-            android:layout_marginEnd="18dp"
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             android:fontFamily="@font/rajdhani_bold"
             android:gravity="center_horizontal"
             android:letterSpacing="0.06"
-            android:paddingStart="14dp"
-            android:paddingTop="5dp"
-            android:paddingEnd="14dp"
+            android:paddingTop="6dp"
             android:text="PREVIOUS CLEAN RESULTS"
             android:textColor="#FF2EE68A"
-            android:textSize="13sp" />
+            android:textSize="15sp" />
 
         <Button
             android:id="@+id/sweepButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="30dp"
             android:background="@drawable/bg_sweep_button"
             android:fontFamily="@font/rajdhani_bold"
             android:letterSpacing="0.05"
@@ -71,7 +70,7 @@
             android:id="@+id/allCleanView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="30dp"
             android:gravity="center"
             android:minHeight="72dp"
             android:orientation="vertical"
