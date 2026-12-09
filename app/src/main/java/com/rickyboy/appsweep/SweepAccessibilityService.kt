@@ -228,6 +228,95 @@ class SweepAccessibilityService : AccessibilityService() {
         return true
     }
 
+    /**
+     * Pro: "Stop auto-starting". Opens the app's App info, then Battery, and picks Restricted
+     * (or switches off Allow background usage / activity). Android lets the person do this
+     * themselves; App Closer just presses the buttons. [done] gets true if it was set.
+     */
+    fun restrictBackground(pkg: String, label: String, done: (Boolean) -> Unit): Boolean {
+        if (busy) return false
+        busy = true
+        verb = "Stopping auto-start"
+        scope.launch {
+            var ok = false
+            withContext(Dispatchers.Main) { showOverlay(listOf(pkg to label)) }
+            updateOverlay(1, 1, label)
+            try {
+                ok = restrictHere(pkg, label)
+            } catch (_: Exception) {
+            }
+            withContext(Dispatchers.Main) { closeSettingsPage() }
+            withContext(Dispatchers.Main) {
+                startActivity(
+                    Intent(this@SweepAccessibilityService, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                )
+                delay(400)
+                hideOverlay()
+                busy = false
+                done(ok)
+            }
+        }
+        return true
+    }
+
+    private suspend fun restrictHere(pkg: String, label: String): Boolean {
+        withContext(Dispatchers.Main) {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null))
+                    .addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                            Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+                    )
+            )
+        }
+        delay(250)
+        waitFor(4000) { find(texts.forceStop) } ?: return false   // App info is showing
+        // Battery may be further down the page: scroll a little at a time until it shows
+        var battery = find(texts.battery)
+        var tries = 0
+        while (battery == null && tries < 4) {
+            walkFind(1) { it.isScrollable }.firstOrNull()?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+            delay(350)
+            battery = find(texts.battery)
+            tries++
+        }
+        if (battery == null || !click(battery)) {
+            note("$label: couldn't find Battery.\nScreen showed: ${screenTexts()}")
+            return false
+        }
+        val choice = waitFor(3000) { find(texts.restricted) ?: find(texts.allowBackground) } ?: return false
+        if (texts.restricted.any { label(choice).equals(it, ignoreCase = true) }) {
+            if (!click(choice)) return false
+            // older Pixels ask "Restrict app?": press its button
+            waitFor(900) { walkFind(1) { it.viewIdResourceName == "android:id/button1" }.firstOrNull() }?.let { click(it) }
+            delay(150)
+            return true
+        }
+        // newer phones: an "Allow background usage / activity" switch. Only switch it off if it's on.
+        val on = switchStateNear(choice)
+        if (on == false) return true
+        return click(choice).also { delay(250) }
+    }
+
+    /** The on/off state of the switch in the same row as [node], or null if there isn't one. */
+    private fun switchStateNear(node: AccessibilityNodeInfo): Boolean? {
+        var row: AccessibilityNodeInfo? = node
+        repeat(3) {
+            val p = row?.parent ?: return@repeat
+            row = p
+            var found: Boolean? = null
+            fun walk(n: AccessibilityNodeInfo?, d: Int) {
+                if (n == null || d > 6 || found != null) return
+                if (n.isCheckable) { found = n.isChecked; return }
+                for (i in 0 until n.childCount) walk(n.getChild(i), d + 1)
+            }
+            walk(p, 0)
+            if (found != null) return found
+        }
+        return null
+    }
+
     private fun publish(running: Boolean, pct: Int, current: String) {
         EasySweep.state.value = EasySweep.State(running = running, percent = pct, current = current, result = null)
         overlayProgress()?.post { overlayProgress()?.progress = pct }
@@ -338,6 +427,18 @@ class SweepAccessibilityService : AccessibilityService() {
         val clearCache = settingsStrings(
             listOf("clear_cache_btn_text", "device_apps_app_management_clear_cache"),
             listOf("Clear cache", "Clear Cache", "CLEAR CACHE")
+        )
+        val battery = settingsStrings(
+            listOf("app_battery_usage_title", "power_usage_summary_title", "battery_label"),
+            listOf("Battery", "App battery usage", "Battery usage")
+        )
+        val restricted = settingsStrings(
+            listOf("manager_battery_usage_restricted_title", "restricted_true_label"),
+            listOf("Restricted")
+        )
+        val allowBackground = settingsStrings(
+            listOf("manager_battery_usage_allow_background_usage_title"),
+            listOf("Allow background usage", "Allow background activity")
         )
         val storage = settingsStrings(
             listOf("storage_settings_for_app", "storage_settings", "storage_label", "application_size_label"),

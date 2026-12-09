@@ -920,10 +920,7 @@ class MainActivity : AppCompatActivity() {
             actions.add("Never close it" to { setNeverClose(app, true) })
         }
         actions.add("Clear its cache" to { clearCache(app) })
-        actions.add("Stop it auto-starting" to {
-            toast("Tap Battery, then Restricted (Samsung: turn off Allow background activity)")
-            openAppInfo(app)
-        })
+        actions.add("Stop it auto-starting" to { stopAutoStart(app) })
         actions.add("App info" to { openAppInfo(app) })
         AlertDialog.Builder(this)
             .setTitle(if (app.isSystem) "${app.label} · built-in app" else app.label)
@@ -1177,10 +1174,12 @@ class MainActivity : AppCompatActivity() {
                 "[help] opens this guide. [exit] closes App Closer (it asks first).\n\n" +
                 "##ANNOYED BY AUTO-STARTING APPS?\n" +
                 "Some apps start again by themselves. Tap the link under the list for tips on stopping them " +
-                "in your phone's own settings.\n\n" +
+                "in your phone's own settings. With Pro, tap an app and choose Stop it auto-starting: " +
+                "App Closer sets its Battery to Restricted for you.\n\n" +
                 "##FREE AND PRO\n" +
                 "Free: ${Unlock.FREE_CLEANS} uses of [closeall], then [cache] then [x] one app at a time.\n" +
-                "Pro (pay once): unlimited [closeall], which clears the cache and closes every app in one tap.", 18f
+                "Pro (pay once): unlimited [closeall], which clears the cache and closes every app in one tap, " +
+                "and one-tap Stop it auto-starting.", 18f
         )
         AlertDialog.Builder(this)
             .setTitle("How App Closer works")
@@ -1237,7 +1236,10 @@ class MainActivity : AppCompatActivity() {
                 "##ONE APP AT A TIME\n" +
                 "Settings > Apps > tap the app > Battery > Restricted. " +
                 "On Samsung, turn off Allow background activity instead.\n" +
-                "Or tap the app in App Closer's list and choose Stop it auto-starting.\n\n" +
+                "\n" +
+                "##PRO: LET APP CLOSER DO IT\n" +
+                "Tap an app in App Closer's list and choose Stop it auto-starting. App Closer opens its Battery " +
+                "settings and sets it to Restricted for you. You can undo it any time.\n\n" +
                 "##BUILT-IN APPS YOU NEVER USE\n" +
                 "Settings > Apps > tap the app > Disable (or Turn off). You can turn it back on any time. " +
                 "Some apps can't be turned off.\n\n" +
@@ -1348,13 +1350,56 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** The App Closer Pro screen: their own results, what's included, one button. */
-    private fun showUnlock(cache: Boolean = false) {
+    /**
+     * Pro: App Closer sets the app's Battery to Restricted for you (Android's own setting, which stops
+     * it running in the background). Free: shows how to do it yourself, with Get Pro as the shortcut.
+     */
+    private fun stopAutoStart(app: RunningApp) {
+        if (busy) return
+        val svc = SweepAccessibilityService.instance
+        if (!Unlock.isUnlocked(this) || svc == null) {
+            AlertDialog.Builder(this)
+                .setTitle("Stop ${app.label} auto-starting")
+                .setMessage(
+                    (if (svc == null) "" else "With Pro, App Closer does this for you in one tap.\n\n") +
+                        "To do it yourself: tap Open App info, then Battery, then Restricted. " +
+                        "On some phones, switch off Allow background usage (or activity) instead.\n\n" +
+                        "${app.label} will then only run when you open it. Some apps may still start for alarms or messages."
+                )
+                .setPositiveButton("Open App info") { _, _ -> openAppInfo(app) }
+                .apply { if (svc != null) setNeutralButton("Get Pro") { _, _ -> showUnlock(reason = "Stop auto-starting is part of Pro.") } }
+                .setNegativeButton("Cancel", null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Stop ${app.label} auto-starting?")
+            .setMessage("App Closer will open ${app.label}'s Battery settings and set it to Restricted, " +
+                "so it only runs when you open it. Notifications from it may be late. " +
+                "You can undo this any time in Settings > Apps > ${app.label} > Battery.")
+            .setPositiveButton("Stop it") { _, _ ->
+                busy = true
+                val started = svc.restrictBackground(app.packageName, app.label) { ok ->
+                    busy = false
+                    if (ok) toast("${app.label} is set to Restricted, so it shouldn't run in the background.")
+                    else {
+                        toast("Couldn't set it automatically. Tap Battery, then Restricted.")
+                        openAppInfo(app)
+                    }
+                }
+                if (!started) busy = false
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun showUnlock(cache: Boolean = false, reason: String? = null) {
         if (unlockDialog?.isShowing == true) return
         val view = layoutInflater.inflate(R.layout.dialog_unlock, null)
         val stats = view.findViewById<TextView>(R.id.unlockStats)
         val buy = view.findViewById<Button>(R.id.unlockBuy)
         val closed = Unlock.totalClosed(this)
-        val used = if (cache) "You've used your ${Unlock.FREE_CACHE_CLEANS} free cache cleans."
+        val used = reason ?: if (cache) "You've used your ${Unlock.FREE_CACHE_CLEANS} free cache cleans."
             else "You've used your ${Unlock.FREE_CLEANS} free Close All cleans."
         stats.text = if (closed > 0) {
             colored("You've closed ", 0, "$closed apps", Hud.RED, " with App Closer.\n$used", 0)
