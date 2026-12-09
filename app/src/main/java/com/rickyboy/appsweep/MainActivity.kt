@@ -1202,7 +1202,7 @@ class MainActivity : AppCompatActivity() {
                 "NEVER CLOSE at the top of the list shows your pinned apps.\n\n" +
                 "##SWITCHES\n" +
                 "[toggle] My apps: ones you installed.\n[toggle] Built-in apps: ones that came with your phone, like Chrome.\n\n" +
-                "##[help] AND [exit]\n" +
+                "##OTHER\n" +
                 "[help] opens this guide. [exit] closes App Closer (it asks first).\n\n" +
                 "##ANNOYED BY AUTO-STARTING APPS?\n" +
                 "Some apps start again by themselves. Tap the link under the list for tips on stopping them " +
