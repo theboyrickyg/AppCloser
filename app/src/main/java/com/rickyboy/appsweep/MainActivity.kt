@@ -1157,7 +1157,7 @@ class MainActivity : AppCompatActivity() {
         for ((token, res) in listOf("[x]" to R.drawable.ic_close_round, "[pin]" to R.drawable.ic_pin,
                 "[cache]" to R.drawable.ic_cache_round,
                 "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark,
-                "[closeall]" to R.drawable.close_all_mini, "[lock]" to R.drawable.ic_padlock,
+                "[closeall]" to R.drawable.close_all_mini, "[results]" to R.drawable.results_mini, "[lock]" to R.drawable.ic_padlock,
                 "[bell]" to R.drawable.ic_bell)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
@@ -1166,6 +1166,7 @@ class MainActivity : AppCompatActivity() {
                 val lock = token == "[lock]"
                 val h = when {
                     lock -> capPx
+                    token == "[results]" -> (px * 2.0f).toInt()
                     icon.intrinsicWidth > icon.intrinsicHeight * 2 -> (px * 1.3f).toInt()
                     else -> px
                 }
@@ -1192,7 +1193,8 @@ class MainActivity : AppCompatActivity() {
                 "Please don't touch the screen while the ram works. " +
                 "Afterwards you'll see the memory and space freed.\n\n" +
                 "##PREVIOUS CLEAN RESULTS\n" +
-                "The green tab above [closeall] shows your last 3 cleans: when, how many apps, memory and cache freed.\n\n" +
+                "[results]\n" +
+                "Tap the green tab above Close All & Clean to see your last 3 cleans: when, how many apps, memory and cache freed.\n\n" +
                 "##[cache] THEN [x]\n" +
                 "Clears one app's cache, then closes it.\n\n" +
                 "##[pin] NEVER CLOSE\n" +
