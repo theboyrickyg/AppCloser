@@ -1267,7 +1267,7 @@ class MainActivity : AppCompatActivity() {
 
     /** "Annoyed by auto-starting apps?": tips done in the phone's own settings, with shortcuts there. */
     private fun showAutoStartTips() {
-        val text = headings(iconText(
+        val tips = headings(iconText(
             "Some apps start again by themselves after they're closed. App Closer can't stop that, " +
                 "but your phone's own settings can.\n\n" +
                 "##SAMSUNG: PUT APPS TO SLEEP\n" +
@@ -1324,7 +1324,7 @@ class MainActivity : AppCompatActivity() {
         }
         dialog = AlertDialog.Builder(this)
             .setTitle("Annoyed by auto-starting apps?")
-            .setMessage(text)
+            .setMessage(tips)
             .setView(row)
             .create()
         dialog.show()
