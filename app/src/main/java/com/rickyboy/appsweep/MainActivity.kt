@@ -1206,8 +1206,7 @@ class MainActivity : AppCompatActivity() {
                 "[help] opens this guide. [exit] closes App Closer (it asks first).\n\n" +
                 "##ANNOYED BY AUTO-STARTING APPS?\n" +
                 "Some apps start again by themselves. Tap the link under the list for tips on stopping them " +
-                "in your phone's own settings. With [lock]\u00A0{Pro}, tap an app and choose Stop it auto-starting: " +
-                "App Closer sets its Battery to Restricted for you.\n\n" +
+                "in your phone's own settings. With [lock]\u00A0{Pro}, one tap stops it auto-starting.\n\n" +
                 "##FREE AND [lock]\u00A0{PRO}\n" +
                 "Free: ${Unlock.FREE_CLEANS} uses of [closeall], then [cache] then [x] one app at a time.\n" +
                 "[lock]\u00A0{Pro} (pay once): unlimited [closeall], which clears the cache and closes every app in one tap, " +
