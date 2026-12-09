@@ -185,7 +185,7 @@ class MainActivity : AppCompatActivity() {
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)))
             row.addView(View(this), android.widget.LinearLayout.LayoutParams(0, 1, 1f))
             link.gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
-            link.setPadding(dp(12), 0, 0, 0)
+            link.setPadding(dp(16), dp(8), dp(16), dp(8))   // room for the fire outline
             row.addView(link, android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
             bar.addView(row, at, android.widget.LinearLayout.LayoutParams(
