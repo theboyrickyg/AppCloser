@@ -190,6 +190,22 @@ class MainActivity : AppCompatActivity() {
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
             bar.addView(row, at, android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+            // TV: a shorter top half, so the launched apps list gets most of the screen and fits on it.
+            // If the list runs off the bottom, Android slides the whole screen up to follow the remote (Ricky saw that)
+            fun View.height(h: Int) { layoutParams = layoutParams.apply { height = h } }
+            fun View.top(m: Int) { layoutParams = (layoutParams as android.view.ViewGroup.MarginLayoutParams).apply { topMargin = m } }
+            findViewById<View>(R.id.resultsTab).height(dp(56))
+            sweepButton.minHeight = dp(56); sweepButton.minimumHeight = dp(56); sweepButton.top(dp(22))
+            allCleanView.minimumHeight = dp(56); allCleanView.top(dp(22))
+            findViewById<View>(R.id.switchPanel).apply {
+                height(dp(44))
+                layoutParams = (layoutParams as android.view.ViewGroup.MarginLayoutParams).apply { topMargin = dp(4); bottomMargin = 0 }
+            }
+            switchYourApps.height(dp(44)); switchBuiltIn.height(dp(44))
+            findViewById<View>(R.id.listPanel).apply {
+                minimumHeight = 0
+                setPadding(paddingLeft, dp(4), paddingRight, dp(4))
+            }
             // TV: My apps and Built-in apps close together in the middle, not stretched across the screen (Ricky)
             (findViewById<View>(R.id.switchYourApps).parent as? android.widget.LinearLayout)?.gravity =
                 android.view.Gravity.CENTER
