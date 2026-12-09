@@ -1142,10 +1142,18 @@ class MainActivity : AppCompatActivity() {
     // ---------- Help ----------
 
     /** Text with the app's own icons: [x] = the round red ✕, [pin] = the gold Never close pin. */
-    private fun iconText(text: String, sizeDp: Float): CharSequence {
+    private fun iconText(text: String, sizeDp: Float, textSp: Float = 16f): CharSequence {
         // returns a SpannableStringBuilder (showHelp relies on that)
         val sb = android.text.SpannableStringBuilder(text)
         val px = (sizeDp * resources.displayMetrics.density).toInt()
+        // the padlock is exactly as tall as the capital letters of the text it sits in (Ricky: same height as PRO)
+        val capPx = android.graphics.Paint().run {
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(this@MainActivity, R.font.rajdhani_semibold)
+            textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, textSp, resources.displayMetrics)
+            val b = android.graphics.Rect()
+            getTextBounds("PRO", 0, 3, b)
+            b.height()
+        }
         for ((token, res) in listOf("[x]" to R.drawable.ic_close_round, "[pin]" to R.drawable.ic_pin,
                 "[cache]" to R.drawable.ic_cache_round,
                 "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark,
@@ -1155,11 +1163,17 @@ class MainActivity : AppCompatActivity() {
             while (at >= 0) {
                 val icon = androidx.core.content.ContextCompat.getDrawable(this, res)!!
                 // keep each picture's shape (the mini CLOSE ALL button is wide), a little taller if wide
-                val h = if (icon.intrinsicWidth > icon.intrinsicHeight * 2) (px * 1.3f).toInt() else px
+                val lock = token == "[lock]"
+                val h = when {
+                    lock -> capPx
+                    icon.intrinsicWidth > icon.intrinsicHeight * 2 -> (px * 1.3f).toInt()
+                    else -> px
+                }
                 val w = if (icon.intrinsicHeight > 0) h * icon.intrinsicWidth / icon.intrinsicHeight else h
                 icon.setBounds(0, 0, w, h)
                 sb.replace(at, at + token.length, "\u00A0")
-                sb.setSpan(android.text.style.ImageSpan(icon, android.text.style.DynamicDrawableSpan.ALIGN_BOTTOM),
+                sb.setSpan(android.text.style.ImageSpan(icon,
+                    if (lock) android.text.style.DynamicDrawableSpan.ALIGN_BASELINE else android.text.style.DynamicDrawableSpan.ALIGN_BOTTOM),
                     at, at + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 at = sb.indexOf(token, at + 1)
             }
@@ -1190,11 +1204,11 @@ class MainActivity : AppCompatActivity() {
                 "[help] opens this guide. [exit] closes App Closer (it asks first).\n\n" +
                 "##ANNOYED BY AUTO-STARTING APPS?\n" +
                 "Some apps start again by themselves. Tap the link under the list for tips on stopping them " +
-                "in your phone's own settings. With [lock]{Pro}, tap an app and choose Stop it auto-starting: " +
+                "in your phone's own settings. With [lock]\u00A0{Pro}, tap an app and choose Stop it auto-starting: " +
                 "App Closer sets its Battery to Restricted for you.\n\n" +
-                "##FREE AND [lock]{PRO}\n" +
+                "##FREE AND [lock]\u00A0{PRO}\n" +
                 "Free: ${Unlock.FREE_CLEANS} uses of [closeall], then [cache] then [x] one app at a time.\n" +
-                "[lock]{Pro} (pay once): unlimited [closeall], which clears the cache and closes every app in one tap, " +
+                "[lock]\u00A0{Pro} (pay once): unlimited [closeall], which clears the cache and closes every app in one tap, " +
                 "and one-tap Stop it auto-starting.", 18f
         )
         AlertDialog.Builder(this)
@@ -1277,7 +1291,7 @@ class MainActivity : AppCompatActivity() {
                 "Settings > Apps > tap the app > Battery (or App battery usage) > Restricted. " +
                 "On some Android phones, switch off Allow background usage instead.\n" +
                 "\n" +
-                "##[lock]{PRO}: LET APP CLOSER DO IT\n" +
+                "##[lock]\u00A0{PRO}: LET APP CLOSER DO IT\n" +
                 "Tap an app in App Closer's list and choose Stop it auto-starting. App Closer opens its Battery " +
                 "settings and sets it to Restricted for you. You can undo it any time.\n\n" +
                 "##BUILT-IN APPS YOU NEVER USE\n" +
@@ -1289,38 +1303,49 @@ class MainActivity : AppCompatActivity() {
         // bottom row, in Ricky's order: Go to » Apps · Battery settings · Close
         val d = resources.displayMetrics.density
         lateinit var dialog: AlertDialog
-        fun link(t: String, color: Int, action: () -> Unit) = TextView(this).apply {
+        // same font and size as the tips text above (Ricky); Apps and Battery settings get a border
+        val font = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.rajdhani_semibold)
+        fun link(t: String, color: Int, boxed: Boolean, action: () -> Unit) = TextView(this).apply {
             text = t
-            textSize = 14f
+            textSize = 16f
             maxLines = 1
+            typeface = font
             setTextColor(color)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setPadding((7 * d).toInt(), (12 * d).toInt(), (7 * d).toInt(), (12 * d).toInt())
+            gravity = android.view.Gravity.CENTER
+            setPadding((10 * d).toInt(), (6 * d).toInt(), (10 * d).toInt(), (6 * d).toInt())
+            if (boxed) background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 8 * d
+                setStroke((1.5f * d).toInt().coerceAtLeast(2), 0xFF35D7FF.toInt())
+                setColor(0x1A35D7FF)
+            }
             val a = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
-            background = a.getDrawable(0); a.recycle()
+            foreground = a.getDrawable(0); a.recycle()
             setOnClickListener { dialog.dismiss(); action() }
         }
+        fun gap() = View(this).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding((14 * d).toInt(), 0, (10 * d).toInt(), (6 * d).toInt())
+            setPadding((22 * d).toInt(), (4 * d).toInt(), (14 * d).toInt(), (14 * d).toInt())
             addView(TextView(this@MainActivity).apply {
                 text = "Go to »"
-                textSize = 13f
+                textSize = 16f
+                typeface = font
                 maxLines = 1
                 setTextColor(getColor(R.color.text_dim))
-                setPadding((10 * d).toInt(), 0, (2 * d).toInt(), 0)
+                setPadding(0, 0, (8 * d).toInt(), 0)
             })
-            addView(link("Apps", 0xFF8FD0FF.toInt()) {
+            addView(link("Apps", 0xFF8FD0FF.toInt(), true) {
                 try {
                     startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
                 } catch (_: Exception) {
                     toast("Open Settings, then Apps")
                 }
             })
-            addView(link("Battery settings", 0xFF8FD0FF.toInt()) { openBatterySettings() })
-            addView(View(this@MainActivity), LinearLayout.LayoutParams(0, 1, 1f))
-            addView(link("Close", getColor(R.color.text_dim)) { })
+            addView(gap())
+            addView(link("Battery settings", 0xFF8FD0FF.toInt(), true) { openBatterySettings() })
+            addView(gap())
+            addView(link("Close", getColor(R.color.text_dim), false) { })
         }
         dialog = AlertDialog.Builder(this)
             .setTitle("Annoyed by auto-starting apps?")
@@ -1430,7 +1455,7 @@ class MainActivity : AppCompatActivity() {
             AlertDialog.Builder(this)
                 .setTitle("Stop ${app.label} auto-starting")
                 .setMessage(gold(iconText(
-                    (if (svc == null) "" else "With [lock]{Pro}, App Closer does this for you in one tap.\n\n") +
+                    (if (svc == null) "" else "With [lock]\u00A0{Pro}, App Closer does this for you in one tap.\n\n") +
                         "To do it yourself: tap Open App info, then Battery, then Restricted. " +
                         "On some phones, switch off Allow background usage (or activity) instead.\n\n" +
                         "${app.label} will then only run when you open it. Some apps may still start for alarms or messages.", 16f
@@ -1491,9 +1516,9 @@ class MainActivity : AppCompatActivity() {
         val stats = view.findViewById<TextView>(R.id.unlockStats)
         val buy = view.findViewById<Button>(R.id.unlockBuy)
         // the gold padlock goes wherever Pro is mentioned (Ricky)
-        view.findViewById<TextView>(R.id.unlockTitle).text = gold(iconText("APP CLOSER [lock]{PRO}", 22f))
+        view.findViewById<TextView>(R.id.unlockTitle).text = gold(iconText("APP CLOSER [lock]\u00A0{PRO}", 22f, textSp = 20f))
         androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_padlock)?.let { lock ->
-            val h = (22 * resources.displayMetrics.density).toInt()
+            val h = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 17 * 0.7f, resources.displayMetrics).toInt()
             lock.setBounds(0, 0, h * lock.intrinsicWidth / lock.intrinsicHeight.coerceAtLeast(1), h)
             buy.setCompoundDrawablesRelative(lock, null, null, null)
             buy.compoundDrawablePadding = (8 * resources.displayMetrics.density).toInt()
