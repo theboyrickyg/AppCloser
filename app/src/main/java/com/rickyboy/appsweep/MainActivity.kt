@@ -156,6 +156,28 @@ class MainActivity : AppCompatActivity() {
             text = iconText("[bell]  Annoyed by auto-starting apps?", 18f)
             setOnClickListener { showAutoStartTips() }
         }
+        // TV: ? Help sits on the bottom bar, on the left, with the auto-start link on the right (Ricky)
+        findViewById<Button>(R.id.helpButton)?.let { help ->
+            val link = findViewById<TextView>(R.id.autoStartLink)
+            val bar = link.parent as android.view.ViewGroup
+            val at = bar.indexOfChild(link)
+            bar.removeView(link)
+            (help.parent as android.view.ViewGroup).removeView(help)
+            val row = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(0, dp(6), 0, 0)
+            }
+            row.addView(help, android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)))
+            row.addView(View(this), android.widget.LinearLayout.LayoutParams(0, 1, 1f))
+            link.gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
+            link.setPadding(dp(12), 0, 0, 0)
+            row.addView(link, android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+            bar.addView(row, at, android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
         findViewById<View>(R.id.closeX)?.setOnClickListener {
             // ask first, so App Closer isn't shut by a stray tap
             AlertDialog.Builder(this)
@@ -1142,6 +1164,8 @@ class MainActivity : AppCompatActivity() {
     // ---------- Help ----------
 
     /** Text with the app's own icons: [x] = the round red ✕, [pin] = the gold Never close pin. */
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
     private fun iconText(text: String, sizeDp: Float, textSp: Float = 16f): CharSequence {
         // returns a SpannableStringBuilder (showHelp relies on that)
         val sb = android.text.SpannableStringBuilder(text)
