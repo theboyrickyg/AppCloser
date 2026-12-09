@@ -1158,7 +1158,7 @@ class MainActivity : AppCompatActivity() {
                 "[cache]" to R.drawable.ic_cache_round,
                 "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark,
                 "[closeall]" to R.drawable.close_all_mini, "[results]" to R.drawable.results_mini, "[lock]" to R.drawable.ic_padlock,
-                "[bell]" to R.drawable.ic_bell)) {
+                "[bell]" to R.drawable.ic_bell, "[toggle]" to R.drawable.ic_toggle)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
                 val icon = androidx.core.content.ContextCompat.getDrawable(this, res)!!
@@ -1201,7 +1201,7 @@ class MainActivity : AppCompatActivity() {
                 "Pin [pin] an app so it's never closed. Tap the pin again to unpin. " +
                 "NEVER CLOSE at the top of the list shows your pinned apps.\n\n" +
                 "##SWITCHES\n" +
-                "My apps: ones you installed. Built-in apps: ones that came with your phone, like Chrome.\n\n" +
+                "[toggle] My apps: ones you installed.\n[toggle] Built-in apps: ones that came with your phone, like Chrome.\n\n" +
                 "##[help] AND [exit]\n" +
                 "[help] opens this guide. [exit] closes App Closer (it asks first).\n\n" +
                 "##ANNOYED BY AUTO-STARTING APPS?\n" +
