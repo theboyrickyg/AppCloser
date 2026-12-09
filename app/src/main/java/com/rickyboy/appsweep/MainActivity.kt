@@ -162,7 +162,20 @@ class MainActivity : AppCompatActivity() {
             val bar = link.parent as android.view.ViewGroup
             val at = bar.indexOfChild(link)
             bar.removeView(link)
-            (help.parent as android.view.ViewGroup).removeView(help)
+            val headerBox = help.parent as android.view.ViewGroup
+            val helpAt = headerBox.indexOfChild(help)
+            headerBox.removeView(help)
+            // TV: the wide "Make closing automatic" bar becomes a small "Initial Setup" button where Help was.
+            // It still only shows until setup is done (tvGuided), then disappears (Ricky)
+            findViewById<Button>(R.id.tvAutoButton)?.let { setup ->
+                (setup.parent as android.view.ViewGroup).removeView(setup)
+                setup.text = "Initial Setup"
+                setup.minHeight = 0
+                setup.minWidth = 0
+                setup.setPadding(dp(16), 0, dp(16), 0)
+                headerBox.addView(setup, helpAt, android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)).apply { topMargin = dp(6) })
+            }
             val row = android.widget.LinearLayout(this).apply {
                 orientation = android.widget.LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
@@ -1158,7 +1171,7 @@ class MainActivity : AppCompatActivity() {
     /** TV: how to switch on automatic closing (one time). */
     private fun showTvAutoSteps() {
         AlertDialog.Builder(this)
-            .setTitle("Make closing automatic")
+            .setTitle("Initial setup")
             .setMessage(
                 "App Closer can press Force stop and OK on each app for you, and go back by itself.\n\n" +
                     "Switch it on once:\n" +
