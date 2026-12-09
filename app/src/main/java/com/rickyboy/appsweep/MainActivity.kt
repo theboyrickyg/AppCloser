@@ -152,7 +152,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }   // TV header
         findViewById<View>(R.id.guideButton)?.setOnClickListener { showHelp() }
         findViewById<View>(R.id.resultsTab)?.setOnClickListener { showCleanHistory() }
-        findViewById<View>(R.id.autoStartLink)?.setOnClickListener { showAutoStartTips() }
+        findViewById<TextView>(R.id.autoStartLink)?.apply {
+            text = iconText("[bell]  Annoyed by auto-starting apps?", 18f)
+            setOnClickListener { showAutoStartTips() }
+        }
         findViewById<View>(R.id.closeX)?.setOnClickListener {
             // ask first, so App Closer isn't shut by a stray tap
             AlertDialog.Builder(this)
@@ -488,6 +491,8 @@ class MainActivity : AppCompatActivity() {
         const val MAX_STACK = 8
         /** User guide headings: the blue of the ? button. */
         val GUIDE_BLUE = android.graphics.Color.rgb(58, 168, 242)
+        /** The word Pro, always next to the gold padlock. */
+        val PRO_GOLD = android.graphics.Color.rgb(242, 184, 37)
     }
 
     private fun showList(apps: List<RunningApp>) {
@@ -865,6 +870,8 @@ class MainActivity : AppCompatActivity() {
     /** Swaps a button for its result view, with a little pop. The button keeps its place. */
     private fun popInPlace(button: View, result: View) {
         button.visibility = View.INVISIBLE
+        // the green PREVIOUS CLEAN RESULTS button hides too while the results show (Ricky)
+        if (button === sweepButton) findViewById<View>(R.id.resultsTab)?.visibility = View.INVISIBLE
         result.visibility = View.VISIBLE
         result.scaleX = 0.8f
         result.scaleY = 0.8f
@@ -886,10 +893,12 @@ class MainActivity : AppCompatActivity() {
             allCleanView.animate().alpha(0f).setDuration(250).withEndAction {
                 allCleanView.visibility = View.GONE
                 sweepButton.visibility = View.VISIBLE
+                findViewById<View>(R.id.resultsTab)?.visibility = View.VISIBLE
                 sweepButton.requestFocus()
             }.start()
         } else {
             sweepButton.visibility = View.VISIBLE
+            findViewById<View>(R.id.resultsTab)?.visibility = View.VISIBLE
         }
     }
 
@@ -1140,7 +1149,8 @@ class MainActivity : AppCompatActivity() {
         for ((token, res) in listOf("[x]" to R.drawable.ic_close_round, "[pin]" to R.drawable.ic_pin,
                 "[cache]" to R.drawable.ic_cache_round,
                 "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark,
-                "[closeall]" to R.drawable.close_all_mini)) {
+                "[closeall]" to R.drawable.close_all_mini, "[lock]" to R.drawable.ic_padlock,
+                "[bell]" to R.drawable.ic_bell)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
                 val icon = androidx.core.content.ContextCompat.getDrawable(this, res)!!
@@ -1180,14 +1190,15 @@ class MainActivity : AppCompatActivity() {
                 "[help] opens this guide. [exit] closes App Closer (it asks first).\n\n" +
                 "##ANNOYED BY AUTO-STARTING APPS?\n" +
                 "Some apps start again by themselves. Tap the link under the list for tips on stopping them " +
-                "in your phone's own settings. With Pro, tap an app and choose Stop it auto-starting: " +
+                "in your phone's own settings. With [lock]{Pro}, tap an app and choose Stop it auto-starting: " +
                 "App Closer sets its Battery to Restricted for you.\n\n" +
-                "##FREE AND PRO\n" +
+                "##FREE AND [lock]{PRO}\n" +
                 "Free: ${Unlock.FREE_CLEANS} uses of [closeall], then [cache] then [x] one app at a time.\n" +
-                "Pro (pay once): unlimited [closeall], which clears the cache and closes every app in one tap, " +
+                "[lock]{Pro} (pay once): unlimited [closeall], which clears the cache and closes every app in one tap, " +
                 "and one-tap Stop it auto-starting.", 18f
         )
         AlertDialog.Builder(this)
+            .setIcon(R.drawable.ic_guide_book)
             .setTitle("How App Closer works")
             .setMessage(headings(text))
             .setPositiveButton("Got it", null)
@@ -1204,6 +1215,29 @@ class MainActivity : AppCompatActivity() {
             text.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), at, end, 0)
             text.setSpan(android.text.style.ForegroundColorSpan(GUIDE_BLUE), at, end, 0)
             at = text.indexOf("##", end)
+        }
+        return gold(text)
+    }
+
+    /** {PRO} or {Pro}: the word Pro in bold gold (it always comes after the [lock] padlock, Ricky). */
+    private fun gold(cs: CharSequence): CharSequence {
+        val text = cs as? android.text.SpannableStringBuilder ?: android.text.SpannableStringBuilder(cs)
+        var at = text.indexOf("{")
+        while (at >= 0) {
+            val end = text.indexOf("}", at)
+            if (end < 0) break
+            text.delete(end, end + 1)
+            text.delete(at, at + 1)
+            for (sp in text.getSpans(at, end - 1, android.text.style.ForegroundColorSpan::class.java)) {
+                // a heading's blue would win otherwise: split it around the gold word
+                val s0 = text.getSpanStart(sp); val e0 = text.getSpanEnd(sp); val c = sp.foregroundColor
+                text.removeSpan(sp)
+                if (s0 < at) text.setSpan(android.text.style.ForegroundColorSpan(c), s0, at, 0)
+                if (e0 > end - 1) text.setSpan(android.text.style.ForegroundColorSpan(c), end - 1, e0, 0)
+            }
+            text.setSpan(android.text.style.ForegroundColorSpan(PRO_GOLD), at, end - 1, 0)
+            text.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), at, end - 1, 0)
+            at = text.indexOf("{", end - 1)
         }
         return text
     }
@@ -1233,38 +1267,67 @@ class MainActivity : AppCompatActivity() {
 
     /** "Annoyed by auto-starting apps?": tips done in the phone's own settings, with shortcuts there. */
     private fun showAutoStartTips() {
-        val text = headings(
+        val text = headings(iconText(
             "Some apps start again by themselves after they're closed. App Closer can't stop that, " +
                 "but your phone's own settings can.\n\n" +
                 "##SAMSUNG: PUT APPS TO SLEEP\n" +
                 "Settings > Battery (or Battery and device care > Battery) > Background usage limits > " +
                 "Deep sleeping apps > +. Pick apps you rarely use: they'll only run when you open them.\n\n" +
                 "##ONE APP AT A TIME\n" +
-                "Settings > Apps > tap the app > Battery > Restricted. " +
-                "On Samsung, turn off Allow background activity instead.\n" +
+                "Settings > Apps > tap the app > Battery (or App battery usage) > Restricted. " +
+                "On some Android phones, switch off Allow background usage instead.\n" +
                 "\n" +
-                "##PRO: LET APP CLOSER DO IT\n" +
+                "##[lock]{PRO}: LET APP CLOSER DO IT\n" +
                 "Tap an app in App Closer's list and choose Stop it auto-starting. App Closer opens its Battery " +
                 "settings and sets it to Restricted for you. You can undo it any time.\n\n" +
                 "##BUILT-IN APPS YOU NEVER USE\n" +
                 "Settings > Apps > tap the app > Disable (or Turn off). You can turn it back on any time. " +
                 "Some apps can't be turned off.\n\n" +
                 "##LEAVE THESE ALONE\n" +
-                "Messages, alarms, email, maps, and health or watch apps need to run in the background to work properly."
-        )
-        AlertDialog.Builder(this)
-            .setTitle("Annoyed by auto-starting apps?")
-            .setMessage(text)
-            .setPositiveButton("Battery settings") { _, _ -> openBatterySettings() }
-            .setNeutralButton("Apps") { _, _ ->
+                "Messages, alarms, email, maps, and health or watch apps need to run in the background to work properly.", 18f
+        ))
+        // bottom row, in Ricky's order: Go to » Apps · Battery settings · Close
+        val d = resources.displayMetrics.density
+        lateinit var dialog: AlertDialog
+        fun link(t: String, color: Int, action: () -> Unit) = TextView(this).apply {
+            text = t
+            textSize = 14f
+            maxLines = 1
+            setTextColor(color)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setPadding((7 * d).toInt(), (12 * d).toInt(), (7 * d).toInt(), (12 * d).toInt())
+            val a = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+            background = a.getDrawable(0); a.recycle()
+            setOnClickListener { dialog.dismiss(); action() }
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding((14 * d).toInt(), 0, (10 * d).toInt(), (6 * d).toInt())
+            addView(TextView(this@MainActivity).apply {
+                text = "Go to »"
+                textSize = 13f
+                maxLines = 1
+                setTextColor(getColor(R.color.text_dim))
+                setPadding((10 * d).toInt(), 0, (2 * d).toInt(), 0)
+            })
+            addView(link("Apps", 0xFF8FD0FF.toInt()) {
                 try {
                     startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
                 } catch (_: Exception) {
                     toast("Open Settings, then Apps")
                 }
-            }
-            .setNegativeButton("Close", null)
-            .show()
+            })
+            addView(link("Battery settings", 0xFF8FD0FF.toInt()) { openBatterySettings() })
+            addView(View(this@MainActivity), LinearLayout.LayoutParams(0, 1, 1f))
+            addView(link("Close", getColor(R.color.text_dim)) { })
+        }
+        dialog = AlertDialog.Builder(this)
+            .setTitle("Annoyed by auto-starting apps?")
+            .setMessage(text)
+            .setView(row)
+            .create()
+        dialog.show()
     }
 
     private fun openBatterySettings() {
@@ -1366,12 +1429,12 @@ class MainActivity : AppCompatActivity() {
         if (!Unlock.isUnlocked(this) || svc == null) {
             AlertDialog.Builder(this)
                 .setTitle("Stop ${app.label} auto-starting")
-                .setMessage(
-                    (if (svc == null) "" else "With Pro, App Closer does this for you in one tap.\n\n") +
+                .setMessage(gold(iconText(
+                    (if (svc == null) "" else "With [lock]{Pro}, App Closer does this for you in one tap.\n\n") +
                         "To do it yourself: tap Open App info, then Battery, then Restricted. " +
                         "On some phones, switch off Allow background usage (or activity) instead.\n\n" +
-                        "${app.label} will then only run when you open it. Some apps may still start for alarms or messages."
-                )
+                        "${app.label} will then only run when you open it. Some apps may still start for alarms or messages.", 16f
+                )))
                 .setPositiveButton("Open App info") { _, _ -> openAppInfo(app) }
                 .apply { if (svc != null) setNeutralButton("Get Pro") { _, _ -> showUnlock(reason = "Stop auto-starting is part of Pro.") } }
                 .setNegativeButton("Cancel", null)
@@ -1427,6 +1490,15 @@ class MainActivity : AppCompatActivity() {
         val view = layoutInflater.inflate(R.layout.dialog_unlock, null)
         val stats = view.findViewById<TextView>(R.id.unlockStats)
         val buy = view.findViewById<Button>(R.id.unlockBuy)
+        // the gold padlock goes wherever Pro is mentioned (Ricky)
+        view.findViewById<TextView>(R.id.unlockTitle).text = gold(iconText("APP CLOSER [lock]{PRO}", 22f))
+        androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_padlock)?.let { lock ->
+            val h = (22 * resources.displayMetrics.density).toInt()
+            lock.setBounds(0, 0, h * lock.intrinsicWidth / lock.intrinsicHeight.coerceAtLeast(1), h)
+            buy.setCompoundDrawablesRelative(lock, null, null, null)
+            buy.compoundDrawablePadding = (8 * resources.displayMetrics.density).toInt()
+            buy.setPadding((24 * resources.displayMetrics.density).toInt(), 0, (24 * resources.displayMetrics.density).toInt(), 0)
+        }
         val closed = Unlock.totalClosed(this)
         val used = reason ?: if (cache) "You've used your ${Unlock.FREE_CACHE_CLEANS} free cache cleans."
             else "You've used your ${Unlock.FREE_CLEANS} free Close All cleans."
