@@ -1379,13 +1379,22 @@ class MainActivity : AppCompatActivity() {
                 "You can undo this any time in Settings > Apps > ${app.label} > Battery.")
             .setPositiveButton("Stop it") { _, _ ->
                 busy = true
-                val started = svc.restrictBackground(app.packageName, app.label) { ok ->
+                val started = svc.restrictBackground(app.packageName, app.label) { ok, report ->
                     busy = false
                     if (ok) toast("${app.label} is set to Restricted, so it shouldn't run in the background.")
-                    else {
-                        toast("Couldn't set it automatically. Tap Battery, then Restricted.")
-                        openAppInfo(app)
-                    }
+                    else AlertDialog.Builder(this)
+                        .setTitle("Couldn't finish it automatically")
+                        .setMessage("Your phone's battery page for ${app.label} looks different from the ones App Closer knows. " +
+                            "Tap Open App info, then the battery option, then Restricted (or switch off background usage).\n\n" +
+                            "Copy report helps fix this for your phone.")
+                        .setPositiveButton("Open App info") { _, _ -> openAppInfo(app) }
+                        .setNeutralButton("Copy report") { _, _ ->
+                            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            cm.setPrimaryClip(android.content.ClipData.newPlainText("App Closer report", report))
+                            toast("Report copied")
+                        }
+                        .setNegativeButton("Close", null)
+                        .show()
                 }
                 if (!started) busy = false
             }

@@ -233,17 +233,20 @@ class SweepAccessibilityService : AccessibilityService() {
      * (or switches off Allow background usage / activity). Android lets the person do this
      * themselves; App Closer just presses the buttons. [done] gets true if it was set.
      */
-    fun restrictBackground(pkg: String, label: String, done: (Boolean) -> Unit): Boolean {
+    fun restrictBackground(pkg: String, label: String, done: (Boolean, String) -> Unit): Boolean {
         if (busy) return false
         busy = true
         verb = "Stopping auto-start"
         scope.launch {
             var ok = false
+            restrictLog.setLength(0)
+            restrictLog.append("Phone: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}\n")
             withContext(Dispatchers.Main) { showOverlay(listOf(pkg to label)) }
             updateOverlay(1, 1, label)
             try {
                 ok = restrictHere(pkg, label)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                restrictLog.append("Error: ${e.javaClass.simpleName}\n")
             }
             withContext(Dispatchers.Main) { closeSettingsPage() }
             withContext(Dispatchers.Main) {
@@ -254,11 +257,33 @@ class SweepAccessibilityService : AccessibilityService() {
                 delay(400)
                 hideOverlay()
                 busy = false
-                done(ok)
+                done(ok, restrictLog.toString())
             }
         }
         return true
     }
+
+    /** What Stop auto-starting saw, for the "Copy report" button when it can't finish. */
+    private val restrictLog = StringBuilder()
+
+    private fun rlog(step: String) {
+        restrictLog.append(step).append("\nScreen showed: ").append(screenTexts()).append("\n\n")
+    }
+
+    /** A tappable row whose words include "battery" (Battery, App battery usage, Battery app usage…). */
+    private fun findBatteryRow(): AccessibilityNodeInfo? =
+        find(texts.battery) ?: walkFind(1) {
+            val t = label(it)
+            t.length in 4..40 && t.contains("battery", ignoreCase = true) && !t.contains("%")
+        }.firstOrNull()
+
+    /** On the battery page: "Restricted", or a switch row about background use. */
+    private fun findRestrictChoice(): AccessibilityNodeInfo? =
+        find(texts.restricted) ?: find(texts.allowBackground) ?: walkFind(1) {
+            val t = label(it)
+            t.length in 6..50 && t.contains("background", ignoreCase = true) &&
+                (t.contains("allow", ignoreCase = true) || t.contains("usage", ignoreCase = true) || t.contains("activity", ignoreCase = true))
+        }.firstOrNull()
 
     private suspend fun restrictHere(pkg: String, label: String): Boolean {
         withContext(Dispatchers.Main) {
@@ -271,23 +296,24 @@ class SweepAccessibilityService : AccessibilityService() {
             )
         }
         delay(250)
-        waitFor(4000) { find(texts.forceStop) } ?: return false   // App info is showing
-        // Battery may be further down the page: scroll a little at a time until it shows
-        var battery = find(texts.battery)
+        if (waitFor(4000) { find(texts.forceStop) } == null) { rlog("App info didn't open"); return false }
+        // the battery row is often further down the page: scroll a little at a time until it shows
+        var battery = findBatteryRow()
         var tries = 0
-        while (battery == null && tries < 4) {
+        while (battery == null && tries < 6) {
             walkFind(1) { it.isScrollable }.firstOrNull()?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-            delay(350)
-            battery = find(texts.battery)
+            delay(400)
+            battery = findBatteryRow()
             tries++
         }
-        if (battery == null || !click(battery)) {
-            note("$label: couldn't find Battery.\nScreen showed: ${screenTexts()}")
-            return false
-        }
-        val choice = waitFor(3000) { find(texts.restricted) ?: find(texts.allowBackground) } ?: return false
+        if (battery == null) { rlog("No battery row on App info"); return false }
+        restrictLog.append("Battery row: ${label(battery)}\n")
+        if (!click(battery)) { rlog("Battery row wouldn't press"); return false }
+        val choice = waitFor(3500) { findRestrictChoice() }
+        if (choice == null) { rlog("No Restricted / background option on the battery page"); return false }
+        restrictLog.append("Option: ${label(choice)}\n")
         if (texts.restricted.any { label(choice).equals(it, ignoreCase = true) }) {
-            if (!click(choice)) return false
+            if (!click(choice)) { rlog("Restricted wouldn't press"); return false }
             // older Pixels ask "Restrict app?": press its button
             waitFor(900) { walkFind(1) { it.viewIdResourceName == "android:id/button1" }.firstOrNull() }?.let { click(it) }
             delay(150)
@@ -295,8 +321,32 @@ class SweepAccessibilityService : AccessibilityService() {
         }
         // newer phones: an "Allow background usage / activity" switch. Only switch it off if it's on.
         val on = switchStateNear(choice)
+        restrictLog.append("Switch was: ${on ?: "unknown"}\n")
         if (on == false) return true
-        return click(choice).also { delay(250) }
+        // press the switch itself: on newer Pixels and Motos, tapping the words opens another page
+        val pressed = switchNear(choice)?.let { click(it) } ?: click(choice)
+        delay(300)
+        val after = switchStateNear(choice)
+        if (!pressed || after == true) { rlog("Background switch didn't turn off"); return false }
+        return true
+    }
+
+    /** The switch itself in the same row as [node]. */
+    private fun switchNear(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        var row: AccessibilityNodeInfo? = node
+        repeat(3) {
+            val p = row?.parent ?: return null
+            row = p
+            var found: AccessibilityNodeInfo? = null
+            fun walk(n: AccessibilityNodeInfo?, d: Int) {
+                if (n == null || d > 6 || found != null) return
+                if (n.isCheckable) { found = n; return }
+                for (i in 0 until n.childCount) walk(n.getChild(i), d + 1)
+            }
+            walk(p, 0)
+            if (found != null) return found
+        }
+        return null
     }
 
     /** The on/off state of the switch in the same row as [node], or null if there isn't one. */
