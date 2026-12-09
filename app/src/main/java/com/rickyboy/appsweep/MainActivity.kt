@@ -190,6 +190,27 @@ class MainActivity : AppCompatActivity() {
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
             bar.addView(row, at, android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+            // TV: the whole screen scrolls down to the apps, all shown in full (Ricky: scrolling inside
+            // the list doesn't work well with a remote). On phones only the list scrolls.
+            val root = findViewById<android.widget.FrameLayout>(R.id.mainScroll)
+            val page = root.getChildAt(0)
+            root.removeView(page)
+            val scroller = androidx.core.widget.NestedScrollView(this).apply {
+                isFillViewport = true
+                isVerticalScrollBarEnabled = true
+            }
+            scroller.addView(page, android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+            root.addView(scroller, 0, android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+            for (id in intArrayOf(R.id.listPanel, R.id.appList)) {
+                val v = findViewById<View>(id)
+                v.layoutParams = (v.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
+                    height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                    weight = 0f
+                }
+            }
+            appList.isNestedScrollingEnabled = false
             // TV: My apps and Built-in apps close together in the middle, not stretched across the screen (Ricky)
             (findViewById<View>(R.id.switchYourApps).parent as? android.widget.LinearLayout)?.gravity =
                 android.view.Gravity.CENTER
