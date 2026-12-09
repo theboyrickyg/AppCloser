@@ -109,9 +109,10 @@ class AppAdapter(
             if (row.background !is FolderDrawable) {
                 row.background = FolderDrawable(d, Hud.CYAN, 0xF20C1A27.toInt(), tab)
                 val a = row.context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
-                // tap ripple on top of the folder, plus the fire-orange TV focus border (Ricky)
-                row.foreground = android.graphics.drawable.LayerDrawable(arrayOf(a.getDrawable(0)!!,
-                    FireFocusDrawable(d)))
+                // tap ripple on touch screens only; on TV its grey square would hide the folder shape,
+                // and the folder's own edge glows fire orange when the remote selects it (Ricky)
+                if (row.context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN))
+                    row.foreground = a.getDrawable(0)
                 for (id in intArrayOf(R.id.appNever, R.id.appCache, R.id.appAction))
                     row.findViewById<View>(id)?.foreground = FireFocusDrawable(d, round = true)
                 a.recycle()

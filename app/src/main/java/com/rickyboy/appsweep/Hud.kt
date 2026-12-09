@@ -259,7 +259,28 @@ class FolderDrawable(
         path.quadTo(l, top, l, top + r)
         path.close()
         canvas.drawPath(path, fill)
-        canvas.drawPath(path, stroke)
+        if (focused) {
+            // TV remote: the folder's own outline turns glowing fire orange, like CLOSE ALL & CLEAN (Ricky)
+            val fire = Hud.FIRE
+            val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+            for (i in 3 downTo 1) {
+                glow.strokeWidth = i * 3.2f * density
+                glow.color = Color.argb(80, Color.red(fire), Color.green(fire), Color.blue(fire))
+                canvas.drawPath(path, glow)
+            }
+            glow.strokeWidth = 2.6f * density
+            glow.color = fire
+            canvas.drawPath(path, glow)
+        } else canvas.drawPath(path, stroke)
+    }
+
+    private var focused = false
+    override fun isStateful() = true
+    override fun onStateChange(state: IntArray): Boolean {
+        val f = state.contains(android.R.attr.state_focused)
+        val changed = f != focused
+        focused = f
+        return changed
     }
 
     override fun setAlpha(alpha: Int) {
