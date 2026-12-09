@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * App Closer's one screen: header and RAM panel, CLOSE ALL, the Your apps / Built-in apps
+ * App Closer's one screen: header and RAM panel, CLOSE ALL, the My apps / Built-in apps
  * switches and the launched apps box (tap it for the full list, with ✕ and Never close).
  *
  * Closing is done by [SweepAccessibilityService], which opens each app's Settings page and
@@ -66,6 +66,10 @@ class MainActivity : AppCompatActivity() {
     private var busy = false
     /** Available memory when the last close started, for "Before: … Now: …". */
     private var ramBeforeSweep = -1L
+    /** The running sweep is a CLOSE ALL & CLEAN (saved to PREVIOUS CLEAN RESULTS), not one app. */
+    private var sweepIsCloseAll = false
+    /** What the launched apps list last showed, so it's only redrawn when something changed. */
+    private var listKey: List<String> = emptyList()
     private var beforeNowJob: Job? = null
     /** The last sweep only cleared cache (no Before / Now memory for that). */
     private var cacheOnly = false
@@ -147,6 +151,8 @@ class MainActivity : AppCompatActivity() {
         // Header: ? help, title (7 taps = test unlock), red ✕
         findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }   // TV header
         findViewById<View>(R.id.guideButton)?.setOnClickListener { showHelp() }
+        findViewById<View>(R.id.resultsTab)?.setOnClickListener { showCleanHistory() }
+        findViewById<View>(R.id.autoStartLink)?.setOnClickListener { showAutoStartTips() }
         findViewById<View>(R.id.closeX)?.setOnClickListener {
             // ask first, so App Closer isn't shut by a stray tap
             AlertDialog.Builder(this)
@@ -494,14 +500,19 @@ class MainActivity : AppCompatActivity() {
             colored("NEVER CLOSE ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
         val hint = when {
             !sweeper.showYourApps && !sweeper.showBuiltIn ->
-                "Both switches are off. Switch on Your apps or Built-in apps to see launched apps."
+                "Both switches are off. Switch on My apps or Built-in apps to see launched apps."
             apps.isEmpty() -> "No launched apps right now. All clean!"
             closable == 0 -> "Every app here is on your Never close list."
             else -> null
         }
         listHint.text = hint ?: ""
         listHint.visibility = if (hint == null) View.GONE else View.VISIBLE
-        mainAdapter.items = apps
+        // only redraw the list when it changed, so the scroll bar doesn't flash on every refresh (Ricky)
+        val key = apps.map { "${it.packageName}|${it.isProtected}" }
+        if (key != listKey) {
+            listKey = key
+            mainAdapter.items = apps
+        }
         // keep the pop-up live while it's open
         allAppsAdapter?.items = apps
         allAppsTitle?.text = colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN)
@@ -715,6 +726,7 @@ class MainActivity : AppCompatActivity() {
         val svc = SweepAccessibilityService.instance ?: return
         cacheOnly = false
         startSweepUi()
+        sweepIsCloseAll = true
         // Close All clears each app's cache and force stops it, in one visit to its App info page
         if (svc.sweep(targets.map { it.packageName to it.label }, forceStop = true, clearCache = true)) {
             countFreeClean()
@@ -726,7 +738,7 @@ class MainActivity : AppCompatActivity() {
     /** Just the words: no text under CLOSE ALL or CLEAR CACHE (Ricky). Free counts show as toasts. */
     private fun updateSweepLabel() {
         if (busy) return
-        sweepButton.text = "CLOSE ALL"
+        sweepButton.text = "CLOSE ALL & CLEAN"
         cacheButton.text = "CLEAR CACHE"
     }
 
@@ -738,6 +750,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun startSweepUi() {
         busy = true
+        sweepIsCloseAll = false
         ramBeforeSweep = sweeper.availableRam()
         beforeNowJob?.cancel()
         tvAutoButton.visibility = View.GONE
@@ -806,6 +819,11 @@ class MainActivity : AppCompatActivity() {
             return
         }
         Unlock.addTotals(this, result.closed, 0)
+        if (sweepIsCloseAll) {
+            sweepIsCloseAll = false
+            if (result.closed > 0) CleanHistory.add(this, CleanHistory.Entry(
+                System.currentTimeMillis(), result.closed, ramBeforeSweep, sweeper.availableRam(), result.cacheFreed))
+        }
         // no text under the buttons: everything shows in place of the CLOSE ALL button
         if (failed > 0) toast("$failed app${if (failed == 1) "" else "s"} couldn't be closed")
         if (result.closed == 0 && failed == 0) {
@@ -902,6 +920,10 @@ class MainActivity : AppCompatActivity() {
             actions.add("Never close it" to { setNeverClose(app, true) })
         }
         actions.add("Clear its cache" to { clearCache(app) })
+        actions.add("Stop it auto-starting" to {
+            toast("Tap Battery, then Restricted (Samsung: turn off Allow background activity)")
+            openAppInfo(app)
+        })
         actions.add("App info" to { openAppInfo(app) })
         AlertDialog.Builder(this)
             .setTitle(if (app.isSystem) "${app.label} · built-in app" else app.label)
@@ -1142,19 +1164,34 @@ class MainActivity : AppCompatActivity() {
                 "Clears the cache of every app in the list and closes it, except pinned apps. " +
                 "Please don't touch the screen while the ram works. " +
                 "Afterwards you'll see the memory and space freed.\n\n" +
+                "##PREVIOUS CLEAN RESULTS\n" +
+                "The green tab above [closeall] shows your last 3 cleans: when, how many apps, memory and cache freed.\n\n" +
                 "##[cache] THEN [x]\n" +
                 "Clears one app's cache, then closes it.\n\n" +
                 "##[pin] NEVER CLOSE\n" +
                 "Pin an app so it's never closed. Tap the pin again to unpin. " +
                 "NEVER CLOSE at the top of the list shows your pinned apps.\n\n" +
                 "##SWITCHES\n" +
-                "Your apps: ones you installed. Built-in apps: ones that came with your phone, like Chrome.\n\n" +
+                "My apps: ones you installed. Built-in apps: ones that came with your phone, like Chrome.\n\n" +
                 "##[help] AND [exit]\n" +
                 "[help] opens this guide. [exit] closes App Closer (it asks first).\n\n" +
+                "##ANNOYED BY AUTO-STARTING APPS?\n" +
+                "Some apps start again by themselves. Tap the link under the list for tips on stopping them " +
+                "in your phone's own settings.\n\n" +
                 "##FREE AND PRO\n" +
                 "Free: ${Unlock.FREE_CLEANS} uses of [closeall], then [cache] then [x] one app at a time.\n" +
                 "Pro (pay once): unlimited [closeall], which clears the cache and closes every app in one tap.", 18f
-        ) as android.text.SpannableStringBuilder
+        )
+        AlertDialog.Builder(this)
+            .setTitle("How App Closer works")
+            .setMessage(headings(text))
+            .setPositiveButton("Got it", null)
+            .show()
+    }
+
+    /** Lines starting with ## become headings: bold, in the blue of the ? button (Ricky). */
+    private fun headings(cs: CharSequence): CharSequence {
+        val text = cs as? android.text.SpannableStringBuilder ?: android.text.SpannableStringBuilder(cs)
         var at = text.indexOf("##")
         while (at >= 0) {
             text.delete(at, at + 2)
@@ -1163,11 +1200,73 @@ class MainActivity : AppCompatActivity() {
             text.setSpan(android.text.style.ForegroundColorSpan(GUIDE_BLUE), at, end, 0)
             at = text.indexOf("##", end)
         }
+        return text
+    }
+
+    /** PREVIOUS CLEAN RESULTS: the last 3 CLOSE ALL & CLEAN runs. */
+    private fun showCleanHistory() {
+        val list = CleanHistory.load(this)
+        val fmt = java.text.SimpleDateFormat("EEE d MMM yyyy, HH:mm", java.util.Locale.UK)
+        val sb = android.text.SpannableStringBuilder()
+        if (list.isEmpty()) sb.append("No cleans yet. Press CLOSE ALL & CLEAN and the results will show here.")
+        list.forEachIndexed { i, e ->
+            if (i > 0) sb.append("\n\n")
+            val st = sb.length
+            sb.append(fmt.format(java.util.Date(e.time)))
+            sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, sb.length, 0)
+            sb.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, sb.length, 0)
+            sb.append("\n${e.closed} app${if (e.closed == 1) "" else "s"} closed")
+            if (e.before > 0) sb.append("\nMemory available: ${gb1(e.before)} before, ${gb1(e.after)} after")
+            sb.append("\nCache cleared: ${if (e.cacheFreed > 0) AppAdapter.formatBytes(e.cacheFreed) + " freed" else "nothing much was stored"}")
+        }
         AlertDialog.Builder(this)
-            .setTitle("How App Closer works")
-            .setMessage(text)
-            .setPositiveButton("Got it", null)
+            .setTitle("Previous clean results")
+            .setMessage(sb)
+            .setPositiveButton("OK", null)
             .show()
+    }
+
+    /** "Annoyed by auto-starting apps?": tips done in the phone's own settings, with shortcuts there. */
+    private fun showAutoStartTips() {
+        val text = headings(
+            "Some apps start again by themselves after they're closed. App Closer can't stop that, " +
+                "but your phone's own settings can.\n\n" +
+                "##SAMSUNG: PUT APPS TO SLEEP\n" +
+                "Settings > Battery (or Battery and device care > Battery) > Background usage limits > " +
+                "Deep sleeping apps > +. Pick apps you rarely use: they'll only run when you open them.\n\n" +
+                "##ONE APP AT A TIME\n" +
+                "Settings > Apps > tap the app > Battery > Restricted. " +
+                "On Samsung, turn off Allow background activity instead.\n" +
+                "Or tap the app in App Closer's list and choose Stop it auto-starting.\n\n" +
+                "##BUILT-IN APPS YOU NEVER USE\n" +
+                "Settings > Apps > tap the app > Disable (or Turn off). You can turn it back on any time. " +
+                "Some apps can't be turned off.\n\n" +
+                "##LEAVE THESE ALONE\n" +
+                "Messages, alarms, email, maps, and health or watch apps need to run in the background to work properly."
+        )
+        AlertDialog.Builder(this)
+            .setTitle("Annoyed by auto-starting apps?")
+            .setMessage(text)
+            .setPositiveButton("Battery settings") { _, _ -> openBatterySettings() }
+            .setNeutralButton("Apps") { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
+                } catch (_: Exception) {
+                    toast("Open Settings, then Apps")
+                }
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun openBatterySettings() {
+        for (i in listOf(Intent(Intent.ACTION_POWER_USAGE_SUMMARY), Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS), Intent(Settings.ACTION_SETTINGS))) {
+            try {
+                startActivity(i)
+                return
+            } catch (_: Exception) {
+            }
+        }
     }
 
     // ---------- Settings screens ----------
@@ -1292,7 +1391,10 @@ class MainActivity : AppCompatActivity() {
         appsCountText.setTextColor(0xFFE6F7FF.toInt())
         // no border around launched apps: just the folder rows on the app background (Ricky)
         findViewById<View>(R.id.listPanel)?.background = null
-        findViewById<View>(R.id.switchPanel)?.background = null   // floats on the app background (Ricky)
+        findViewById<View>(R.id.switchPanel)?.background = null
+        // green PREVIOUS CLEAN RESULTS tab: its bottom hides behind the CLOSE ALL & CLEAN button
+        findViewById<View>(R.id.resultsTab)?.background =
+            HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)   // floats on the app background (Ricky)
         // the ram, User guide and the switches float on the background with no boxes (Ricky's ask)
         findViewById<View>(R.id.ramPanel)?.background = null
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)

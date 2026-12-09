@@ -2,7 +2,7 @@
 <!--
     App Closer's one screen, top to bottom:
     header (? help, title, red ✕) and RAM panel · CLOSE ALL · CLEAR CACHE ·
-    Your apps / Built-in apps switches · launched apps box (fills the rest; tap it for the pop-up)
+    My apps / Built-in apps switches · launched apps box (fills the rest; tap it for the pop-up)
     The screen stays fixed (Ricky): only the launched apps list scrolls.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -23,16 +23,35 @@
     <!-- 1 + 2. Header and RAM panel (layout differs on phone vs TV) -->
     <include layout="@layout/header" />
 
-    <!-- 3. CLOSE ALL -->
+    <!-- 3. CLOSE ALL & CLEAN, with the green PREVIOUS CLEAN RESULTS tab peeking out from behind it -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp">
+        android:layout_marginTop="4dp">
+
+        <TextView
+            android:id="@+id/resultsTab"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="18dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/rajdhani_bold"
+            android:gravity="center_horizontal"
+            android:letterSpacing="0.06"
+            android:paddingStart="14dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="14dp"
+            android:text="PREVIOUS CLEAN RESULTS"
+            android:textColor="#FF2EE68A"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/sweepButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
             android:background="@drawable/bg_sweep_button"
             android:fontFamily="@font/rajdhani_bold"
             android:letterSpacing="0.05"
@@ -42,7 +61,7 @@
             android:shadowColor="#AA35D7FF"
             android:shadowRadius="10"
             android:stateListAnimator="@null"
-            android:text="CLOSE ALL"
+            android:text="CLOSE ALL &amp; CLEAN"
             android:textAllCaps="false"
             android:textColor="@color/text_main"
             android:textSize="24sp" />
@@ -52,6 +71,7 @@
             android:id="@+id/allCleanView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
             android:gravity="center"
             android:minHeight="72dp"
             android:orientation="vertical"
@@ -172,7 +192,7 @@
         android:textSize="15sp"
         android:visibility="gone" />
 
-    <!-- 4. Your apps / Built-in apps: side by side in a tab on top of the launched apps box -->
+    <!-- 4. My apps / Built-in apps: side by side in a tab on top of the launched apps box -->
     <LinearLayout
         android:id="@+id/switchPanel"
         android:layout_width="match_parent"
@@ -190,7 +210,7 @@
             android:layout_height="52dp"
             android:layout_marginEnd="20dp"
             android:layout_weight="1"
-            android:text="Your apps"
+            android:text="My apps"
             android:textColor="@color/text_main"
             android:textSize="17sp" />
 
@@ -267,8 +287,26 @@
             android:layout_marginTop="6dp"
             android:layout_weight="1"
             android:fadingEdgeLength="16dp"
+            android:fadeScrollbars="true"
             android:requiresFadingEdge="vertical"
+            android:scrollbarDefaultDelayBeforeFade="600"
             android:scrollbars="vertical" />
+
+        <!-- tips for stopping apps that start again by themselves (done in the phone's own settings) -->
+        <TextView
+            android:id="@+id/autoStartLink"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/rajdhani_bold"
+            android:gravity="center"
+            android:paddingTop="8dp"
+            android:paddingBottom="2dp"
+            android:text="Annoyed by auto-starting apps?"
+            android:textColor="#FF35D7FF"
+            android:textSize="16sp" />
     </LinearLayout>
 
 </LinearLayout>

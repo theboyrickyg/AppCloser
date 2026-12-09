@@ -272,9 +272,14 @@ class SweepAccessibilityService : AccessibilityService() {
                 } else {
                     click(ok)
                 }
-                // Success if the confirm was pressed, or the Force stop button has now greyed out
-                val after = waitFor(700) { find(texts.forceStop)?.takeIf { b -> !isEnabled(b) } }
-                closed = ok != null || after != null
+                // Success if the confirm was pressed, or the Force stop button has now greyed out.
+                // Speed: only wait for the grey-out when there was no confirm box (Ricky: 40 apps took 2 min)
+                closed = ok != null ||
+                    waitFor(700) { find(texts.forceStop)?.takeIf { b -> !isEnabled(b) } } != null
+                if (ok != null && clearCache) {
+                    // let the confirm box close before looking for Storage / Clear cache
+                    waitFor(800) { if (findConfirm(stopBounds) == null) true else null }
+                }
             }
         }
         if (clearCache) clearCacheHere(label)
@@ -286,8 +291,7 @@ class SweepAccessibilityService : AccessibilityService() {
         val direct = find(texts.clearCache)
         if (direct != null) {
             if (isEnabled(direct) && click(direct)) {
-                waitFor(1500) { findConfirm() }?.let { click(it) }
-                delay(150)
+                confirmIfAsked()
             }
             return
         }
@@ -299,9 +303,22 @@ class SweepAccessibilityService : AccessibilityService() {
         if (!click(storage)) return
         val clear = waitFor(3000) { find(texts.clearCache) } ?: return
         if (isEnabled(clear) && click(clear)) {
-            waitFor(1000) { findConfirm() }?.let { click(it) }
-            delay(150)
+            confirmIfAsked()
         }
+    }
+
+    /**
+     * After pressing Clear cache: some phones ask to confirm, most (Samsung) don't and just grey
+     * the button out. Stop waiting as soon as either happens, instead of always waiting a second.
+     */
+    private suspend fun confirmIfAsked() {
+        val seen = waitFor(1000) {
+            findConfirm() ?: find(texts.clearCache)?.takeIf { b -> !isEnabled(b) }
+        }
+        if (seen != null && isEnabled(seen) && texts.clearCache.none { label(seen).equals(it, ignoreCase = true) }) {
+            click(seen)
+        }
+        delay(100)
     }
 
     // ---------- Finding and pressing buttons ----------
