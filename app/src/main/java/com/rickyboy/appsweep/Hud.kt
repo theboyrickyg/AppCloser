@@ -99,8 +99,8 @@ class HudDrawable(
 
         // TV remote focus: the border turns fire orange (Ricky)
         val edge = if (focused) Hud.FIRE else edge
-        // soft neon glow
-        if (glow) {
+        // soft neon glow (always on when the TV remote selects it: Ricky likes the fire glow)
+        if (glow || focused) {
             for (i in 3 downTo 1) {
                 line.strokeWidth = i * 3.2f * d
                 line.color = Color.argb(if (focused) 80 else if (pressed) 55 else 30, Color.red(edge), Color.green(edge), Color.blue(edge))
@@ -132,6 +132,46 @@ class HudDrawable(
 
     // no padding of its own: views keep the padding set in the layout
     override fun getPadding(padding: Rect): Boolean = false
+
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
+}
+
+/**
+ * TV remote focus for views that aren't HUD buttons (switches, links, app rows, the row icons):
+ * the same glowing fire-orange outline as the selected CLOSE ALL & CLEAN button (Ricky). Shows only when focused.
+ */
+class FireFocusDrawable(private val density: Float, private val round: Boolean = false) : Drawable() {
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private var focused = false
+    private val rect = android.graphics.RectF()
+
+    override fun isStateful() = true
+    override fun onStateChange(state: IntArray): Boolean {
+        val f = state.contains(android.R.attr.state_focused)
+        val changed = f != focused
+        focused = f
+        return changed
+    }
+
+    override fun draw(canvas: Canvas) {
+        if (!focused) return
+        val d = density
+        val inset = if (round) 2.5f * d else 5f * d
+        rect.set(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
+        val r = 8 * d
+        val fire = Hud.FIRE
+        for (i in 3 downTo 1) {
+            line.strokeWidth = i * (if (round) 1.6f else 3.2f) * d
+            line.color = Color.argb(80, Color.red(fire), Color.green(fire), Color.blue(fire))
+            if (round) canvas.drawOval(rect, line) else canvas.drawRoundRect(rect, r, r, line)
+        }
+        line.strokeWidth = (if (round) 2f else 2.6f) * d
+        line.color = fire
+        if (round) canvas.drawOval(rect, line) else canvas.drawRoundRect(rect, r, r, line)
+    }
 
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(colorFilter: ColorFilter?) {}

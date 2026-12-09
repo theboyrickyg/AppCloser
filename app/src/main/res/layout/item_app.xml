@@ -50,7 +50,6 @@
     <!-- Never close pin (dark yellow): bright with a cyan ring when pinned, faded when not -->
     <ImageView
         android:id="@+id/appNever"
-        android:foreground="@drawable/focus_fire_round"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:clickable="true"
@@ -67,7 +66,6 @@
         android:layout_height="48dp"
         android:layout_marginStart="2dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:foreground="@drawable/focus_fire_round"
         android:clickable="true"
         android:focusable="true"
         android:padding="13dp"
@@ -81,7 +79,6 @@
         android:layout_height="48dp"
         android:layout_marginStart="2dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:foreground="@drawable/focus_fire_round"
         android:clickable="true"
         android:focusable="true"
         android:padding="13dp"

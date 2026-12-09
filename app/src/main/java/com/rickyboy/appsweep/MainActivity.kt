@@ -1644,6 +1644,9 @@ class MainActivity : AppCompatActivity() {
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
         sweepButton.background = Hud.button(this, Hud.BLUE)
         cacheButton.background = Hud.button(this, Hud.PURPLE)
+        // TV remote: the same glowing fire-orange outline on everything it can select (Ricky)
+        for (id in intArrayOf(R.id.switchYourApps, R.id.switchBuiltIn, R.id.neverLink, R.id.autoStartLink))
+            findViewById<View>(id)?.foreground = FireFocusDrawable(d)
         for (id in intArrayOf(R.id.tvAutoButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }

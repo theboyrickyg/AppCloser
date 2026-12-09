@@ -111,7 +111,9 @@ class AppAdapter(
                 val a = row.context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
                 // tap ripple on top of the folder, plus the fire-orange TV focus border (Ricky)
                 row.foreground = android.graphics.drawable.LayerDrawable(arrayOf(a.getDrawable(0)!!,
-                    androidx.core.content.ContextCompat.getDrawable(row.context, R.drawable.focus_fire)!!))
+                    FireFocusDrawable(d)))
+                for (id in intArrayOf(R.id.appNever, R.id.appCache, R.id.appAction))
+                    row.findViewById<View>(id)?.foreground = FireFocusDrawable(d, round = true)
                 a.recycle()
             }
             row.setPadding((12 * d).toInt(), ((10 + tab) * d).toInt(), (6 * d).toInt(), (10 * d).toInt())
