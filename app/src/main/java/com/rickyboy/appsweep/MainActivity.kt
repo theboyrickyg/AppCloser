@@ -920,7 +920,13 @@ class MainActivity : AppCompatActivity() {
             actions.add("Never close it" to { setNeverClose(app, true) })
         }
         actions.add("Clear its cache" to { clearCache(app) })
-        actions.add("Stop it auto-starting" to { stopAutoStart(app) })
+        if (getSharedPreferences("auto_start", MODE_PRIVATE).getBoolean("blocked_" + app.packageName, false)) {
+            actions.add("Stop it auto-starting (not allowed for this app)" to {
+                toast("Your phone doesn't allow this for ${app.label}")
+            })
+        } else {
+            actions.add("Stop it auto-starting" to { stopAutoStart(app) })
+        }
         actions.add("App info" to { openAppInfo(app) })
         AlertDialog.Builder(this)
             .setTitle(if (app.isSystem) "${app.label} · built-in app" else app.label)
@@ -1379,22 +1385,36 @@ class MainActivity : AppCompatActivity() {
                 "You can undo this any time in Settings > Apps > ${app.label} > Battery.")
             .setPositiveButton("Stop it") { _, _ ->
                 busy = true
-                val started = svc.restrictBackground(app.packageName, app.label) { ok, report ->
+                val started = svc.restrictBackground(app.packageName, app.label) { result, report ->
                     busy = false
-                    if (ok) toast("${app.label} is set to Restricted, so it shouldn't run in the background.")
-                    else AlertDialog.Builder(this)
-                        .setTitle("Couldn't finish it automatically")
-                        .setMessage("Your phone's battery page for ${app.label} looks different from the ones App Closer knows. " +
-                            "Tap Open App info, then the battery option, then Restricted (or switch off background usage).\n\n" +
-                            "Copy report helps fix this for your phone.")
-                        .setPositiveButton("Open App info") { _, _ -> openAppInfo(app) }
-                        .setNeutralButton("Copy report") { _, _ ->
-                            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                            cm.setPrimaryClip(android.content.ClipData.newPlainText("App Closer report", report))
-                            toast("Report copied")
+                    when (result) {
+                        SweepAccessibilityService.Restrict.DONE ->
+                            toast("${app.label} is set to Restricted, so it shouldn't run in the background.")
+                        SweepAccessibilityService.Restrict.BLOCKED -> {
+                            // remember it, so the option shows as not available next time
+                            getSharedPreferences("auto_start", MODE_PRIVATE).edit()
+                                .putBoolean("blocked_" + app.packageName, true).apply()
+                            AlertDialog.Builder(this)
+                                .setTitle("Not allowed for ${app.label}")
+                                .setMessage("Your phone doesn't allow this for ${app.label}: the option is greyed out. " +
+                                    "It's a protected part of the phone, so it can't be stopped from starting.")
+                                .setPositiveButton("OK", null)
+                                .show()
                         }
-                        .setNegativeButton("Close", null)
-                        .show()
+                        SweepAccessibilityService.Restrict.FAILED -> AlertDialog.Builder(this)
+                            .setTitle("Couldn't finish it automatically")
+                            .setMessage("Your phone's battery page for ${app.label} looks different from the ones App Closer knows. " +
+                                "Tap Open App info, then the battery option, then Restricted (or switch off background usage).\n\n" +
+                                "Copy report helps fix this for your phone.")
+                            .setPositiveButton("Open App info") { _, _ -> openAppInfo(app) }
+                            .setNeutralButton("Copy report") { _, _ ->
+                                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                cm.setPrimaryClip(android.content.ClipData.newPlainText("App Closer report", report))
+                                toast("Report copied")
+                            }
+                            .setNegativeButton("Close", null)
+                            .show()
+                    }
                 }
                 if (!started) busy = false
             }

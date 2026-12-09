@@ -233,12 +233,15 @@ class SweepAccessibilityService : AccessibilityService() {
      * (or switches off Allow background usage / activity). Android lets the person do this
      * themselves; App Closer just presses the buttons. [done] gets true if it was set.
      */
-    fun restrictBackground(pkg: String, label: String, done: (Boolean, String) -> Unit): Boolean {
+    /** How Stop auto-starting went. BLOCKED: the phone greys the option out for this app. */
+    enum class Restrict { DONE, FAILED, BLOCKED }
+
+    fun restrictBackground(pkg: String, label: String, done: (Restrict, String) -> Unit): Boolean {
         if (busy) return false
         busy = true
         verb = "Stopping auto-start"
         scope.launch {
-            var ok = false
+            var ok = Restrict.FAILED
             restrictLog.setLength(0)
             restrictLog.append("Phone: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}\n")
             withContext(Dispatchers.Main) { showOverlay(listOf(pkg to label)) }
@@ -285,7 +288,7 @@ class SweepAccessibilityService : AccessibilityService() {
                 (t.contains("allow", ignoreCase = true) || t.contains("usage", ignoreCase = true) || t.contains("activity", ignoreCase = true))
         }.firstOrNull()
 
-    private suspend fun restrictHere(pkg: String, label: String): Boolean {
+    private suspend fun restrictHere(pkg: String, label: String): Restrict {
         withContext(Dispatchers.Main) {
             startActivity(
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null))
@@ -296,7 +299,7 @@ class SweepAccessibilityService : AccessibilityService() {
             )
         }
         delay(250)
-        if (waitFor(4000) { find(texts.forceStop) } == null) { rlog("App info didn't open"); return false }
+        if (waitFor(4000) { find(texts.forceStop) } == null) { rlog("App info didn't open"); return Restrict.FAILED }
         // the battery row is often further down the page: scroll a little at a time until it shows
         var battery = findBatteryRow()
         var tries = 0
@@ -306,29 +309,32 @@ class SweepAccessibilityService : AccessibilityService() {
             battery = findBatteryRow()
             tries++
         }
-        if (battery == null) { rlog("No battery row on App info"); return false }
+        if (battery == null) { rlog("No battery row on App info"); return Restrict.FAILED }
         restrictLog.append("Battery row: ${label(battery)}\n")
-        if (!click(battery)) { rlog("Battery row wouldn't press"); return false }
+        if (!click(battery)) { rlog("Battery row wouldn't press"); return Restrict.FAILED }
         val choice = waitFor(3500) { findRestrictChoice() }
-        if (choice == null) { rlog("No Restricted / background option on the battery page"); return false }
+        if (choice == null) { rlog("No Restricted / background option on the battery page"); return Restrict.FAILED }
         restrictLog.append("Option: ${label(choice)}\n")
+        // greyed out: this phone doesn't let anyone change it for this app (e.g. Digital Wellbeing)
+        val sw = switchNear(choice)
+        if (!isEnabled(choice) || (sw != null && !isEnabled(sw))) { rlog("Option is greyed out"); return Restrict.BLOCKED }
         if (texts.restricted.any { label(choice).equals(it, ignoreCase = true) }) {
-            if (!click(choice)) { rlog("Restricted wouldn't press"); return false }
+            if (!click(choice)) { rlog("Restricted wouldn't press"); return Restrict.FAILED }
             // older Pixels ask "Restrict app?": press its button
             waitFor(900) { walkFind(1) { it.viewIdResourceName == "android:id/button1" }.firstOrNull() }?.let { click(it) }
             delay(150)
-            return true
+            return Restrict.DONE
         }
         // newer phones: an "Allow background usage / activity" switch. Only switch it off if it's on.
         val on = switchStateNear(choice)
         restrictLog.append("Switch was: ${on ?: "unknown"}\n")
-        if (on == false) return true
+        if (on == false) return Restrict.DONE
         // press the switch itself: on newer Pixels and Motos, tapping the words opens another page
-        val pressed = switchNear(choice)?.let { click(it) } ?: click(choice)
+        val pressed = sw?.let { click(it) } ?: click(choice)
         delay(300)
         val after = switchStateNear(choice)
-        if (!pressed || after == true) { rlog("Background switch didn't turn off"); return false }
-        return true
+        if (!pressed || after == true) { rlog("Background switch didn't turn off"); return Restrict.FAILED }
+        return Restrict.DONE
     }
 
     /** The switch itself in the same row as [node]. */
