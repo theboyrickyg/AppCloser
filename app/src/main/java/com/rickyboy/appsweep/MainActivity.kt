@@ -195,7 +195,8 @@ class MainActivity : AppCompatActivity() {
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)))
             row.addView(View(this), android.widget.LinearLayout.LayoutParams(0, 1, 1f))
             link.gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
-            link.setPadding(dp(16), dp(8), dp(16), dp(8))   // room for the fire outline
+            link.setPadding(dp(26), dp(12), dp(26), dp(12))   // plenty of room inside the fire outline (Ricky)
+            findViewById<View>(R.id.neverLink).setPadding(dp(22), dp(10), dp(22), dp(10))
             row.addView(link, android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
             bar.addView(row, at, android.widget.LinearLayout.LayoutParams(
@@ -1204,6 +1205,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** TV: how to switch on automatic closing (one time). */
+    /**
+     * TV, before Initial Setup is done: pressing OK on anything except the ✕ (and Initial Setup itself)
+     * asks for Initial Setup first, instead of starting the slow guided closing (Ricky).
+     */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val ok = event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
+            event.keyCode == android.view.KeyEvent.KEYCODE_ENTER ||
+            event.keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER ||
+            event.keyCode == android.view.KeyEvent.KEYCODE_BUTTON_A
+        val target = currentFocus
+        if (ok && tvGuided && target != null &&
+            target.id != R.id.closeX && target.id != R.id.tvAutoButton) {
+            if (event.action == android.view.KeyEvent.ACTION_UP) showSetupFirst()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun showSetupFirst() {
+        AlertDialog.Builder(this)
+            .setTitle("Initial Setup needed")
+            .setMessage("Please complete Initial Setup first. It's a one-time step that lets App Closer close apps for you.")
+            .setPositiveButton("Start Initial Setup") { _, _ -> showTvAutoSteps() }
+            .setNegativeButton("Not now", null)
+            .show()
+    }
+
     private fun showTvAutoSteps() {
         AlertDialog.Builder(this)
             .setTitle("Initial setup")
