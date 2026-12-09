@@ -177,6 +177,18 @@ class MainActivity : AppCompatActivity() {
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
             bar.addView(row, at, android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+            // TV: My apps and Built-in apps close together in the middle, not stretched across the screen (Ricky)
+            (findViewById<View>(R.id.switchYourApps).parent as? android.widget.LinearLayout)?.gravity =
+                android.view.Gravity.CENTER
+            for ((id, gapEnd) in listOf(R.id.switchYourApps to dp(56), R.id.switchBuiltIn to 0)) {
+                val sw = findViewById<View>(id)
+                sw.layoutParams = (sw.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
+                    width = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                    weight = 0f
+                    marginEnd = gapEnd
+                }
+                (sw as? androidx.appcompat.widget.SwitchCompat)?.switchPadding = dp(14)
+            }
         }
         findViewById<View>(R.id.closeX)?.setOnClickListener {
             // ask first, so App Closer isn't shut by a stray tap
