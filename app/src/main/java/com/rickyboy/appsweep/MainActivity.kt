@@ -1647,6 +1647,7 @@ class MainActivity : AppCompatActivity() {
         // TV remote: the same glowing fire-orange outline on everything it can select (Ricky)
         for (id in intArrayOf(R.id.switchYourApps, R.id.switchBuiltIn, R.id.neverLink, R.id.autoStartLink))
             findViewById<View>(id)?.foreground = FireFocusDrawable(d)
+        findViewById<View>(R.id.closeX)?.foreground = FireFocusDrawable(d, round = true)
         for (id in intArrayOf(R.id.tvAutoButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }
