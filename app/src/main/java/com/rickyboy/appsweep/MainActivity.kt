@@ -70,6 +70,16 @@ class MainActivity : AppCompatActivity() {
     private var sweepIsCloseAll = false
     /** What the launched apps list last showed, so it's only redrawn when something changed. */
     private var listKey: List<String> = emptyList()
+    private var tvScroller: androidx.core.widget.NestedScrollView? = null   // TV only: the whole page scrolls
+
+    /** TV: glide back to the top, with CLOSE ALL & CLEAN selected, so the screen isn't left half scrolled (Ricky). */
+    private fun tvBackToTop() {
+        val sc = tvScroller ?: return
+        sc.post {
+            sweepButton.requestFocus()
+            sc.smoothScrollTo(0, 0)
+        }
+    }
     private var beforeNowJob: Job? = null
     /** The last sweep only cleared cache (no Before / Now memory for that). */
     private var cacheOnly = false
@@ -199,6 +209,7 @@ class MainActivity : AppCompatActivity() {
                 isFillViewport = true
                 isVerticalScrollBarEnabled = true
             }
+            tvScroller = scroller
             scroller.addView(page, android.widget.FrameLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
             root.addView(scroller, 0, android.widget.FrameLayout.LayoutParams(
@@ -586,6 +597,7 @@ class MainActivity : AppCompatActivity() {
         if (key != listKey) {
             listKey = key
             mainAdapter.items = apps
+            if (closable == 0) tvBackToTop()   // nothing left to close: back to the top on TV
         }
         // keep the pop-up live while it's open
         allAppsAdapter?.items = apps
@@ -856,6 +868,7 @@ class MainActivity : AppCompatActivity() {
     /** After a sweep: the result line, and memory before and now in place of the button. */
     private fun showSweepDone(result: SweepResult, failed: Int = 0) {
         endSweepUi()
+        tvBackToTop()
         if (cacheOnly && pendingCacheApp != null) {
             cacheOnly = false
             val app = pendingCacheApp!!
