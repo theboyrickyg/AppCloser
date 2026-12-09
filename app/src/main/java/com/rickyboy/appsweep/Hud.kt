@@ -97,11 +97,13 @@ class HudDrawable(
             fill.shader = null
         }
 
+        // TV remote focus: the border turns fire orange (Ricky)
+        val edge = if (focused) Hud.FIRE else edge
         // soft neon glow
         if (glow) {
             for (i in 3 downTo 1) {
                 line.strokeWidth = i * 3.2f * d
-                line.color = Color.argb(if (focused || pressed) 55 else 30, Color.red(edge), Color.green(edge), Color.blue(edge))
+                line.color = Color.argb(if (focused) 80 else if (pressed) 55 else 30, Color.red(edge), Color.green(edge), Color.blue(edge))
                 canvas.drawPath(path, line)
             }
         }
