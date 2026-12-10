@@ -10,11 +10,11 @@
     <string name="clear_cache_caps">VIDER LE CACHE</string>
     <string name="previous_clean_results">RÉSULTATS PRÉCÉDENTS</string>
     <string name="make_closing_automatic">Fermer automatiquement</string>
-    <string name="my_apps">Mes applis</string>
+    <string name="my_apps">Mes Applis</string>
     <string name="built_in_apps">Applis intégrées</string>
     <string name="built_in_short">Intégrées</string>
     <string name="built_in_apps_desc">Applis intégrées, comme Chrome et YouTube</string>
-    <string name="launched_apps">APPLIS LANCÉES</string>
+    <string name="launched_apps">Applis Lancées</string>
     <string name="launched_apps_dash">Applis lancées : –</string>
     <string name="never_close_caps">NE JAMAIS FERMER</string>
     <string name="autostart_link">Des applis qui se relancent seules ?</string>

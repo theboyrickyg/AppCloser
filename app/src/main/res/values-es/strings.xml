@@ -10,11 +10,11 @@
     <string name="clear_cache_caps">BORRAR CACHÉ</string>
     <string name="previous_clean_results">RESULTADOS ANTERIORES</string>
     <string name="make_closing_automatic">Cerrar automáticamente</string>
-    <string name="my_apps">Mis apps</string>
+    <string name="my_apps">Mis Apps</string>
     <string name="built_in_apps">Apps del sistema</string>
     <string name="built_in_short">Sistema</string>
     <string name="built_in_apps_desc">Apps del sistema, como Chrome y YouTube</string>
-    <string name="launched_apps">APPS ABIERTAS</string>
+    <string name="launched_apps">Apps Abiertas</string>
     <string name="launched_apps_dash">Apps abiertas: –</string>
     <string name="never_close_caps">NO CERRAR</string>
     <string name="autostart_link">¿Apps que se abren solas?</string>

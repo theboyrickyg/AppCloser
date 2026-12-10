@@ -11,11 +11,11 @@
     <string name="clear_cache_caps">CLEAR CACHE</string>
     <string name="previous_clean_results">PREVIOUS CLEAN RESULTS</string>
     <string name="make_closing_automatic">Make closing automatic</string>
-    <string name="my_apps">My apps</string>
+    <string name="my_apps">My Apps</string>
     <string name="built_in_apps">Built-in apps</string>
-    <string name="built_in_short">Built-in</string>
+    <string name="built_in_short">Built-In</string>
     <string name="built_in_apps_desc">Built-in apps, like Chrome and YouTube</string>
-    <string name="launched_apps">LAUNCHED APPS</string>
+    <string name="launched_apps">Launched Apps</string>
     <string name="launched_apps_dash">Launched apps: –</string>
     <string name="never_close_caps">NEVER CLOSE</string>
     <string name="autostart_link">Annoyed by auto-starting apps?</string>
