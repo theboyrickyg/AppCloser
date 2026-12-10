@@ -1,108 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV / tablet: RAM dial on the left, figures in the middle, cleaning dial on the right -->
+<!-- TV / tablet: the phone's look in landscape (Ricky, 10 Dec). Shimmering title centred on top;
+     figures, ? and the graph button top-left; language button and ✕ top-right. No ram dials: the
+     round APP CLOSER button below is the focus. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content">
-
-<LinearLayout
+    android:id="@+id/ramPanel"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="46dp">
+    android:paddingStart="46dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="46dp">
 
+    <com.rickyboy.appsweep.ShimmerTitleView
+        android:id="@+id/appTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="64dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="6dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/app_name"
+        android:scaleType="fitCenter"
+        android:src="@drawable/app_title" />
+
+    <!-- kept for the code that still drives them; hidden like on phones -->
     <com.rickyboy.appsweep.RamGaugeView
         android:id="@+id/ramGauge"
         android:layout_width="160dp"
-        android:layout_height="160dp" />
+        android:layout_height="160dp"
+        android:visibility="gone" />
 
+    <!-- Top-left: memory used / total, GB available, then ? and the graph button -->
     <LinearLayout
-        android:layout_width="0dp"
+        android:id="@+id/tvHeaderLeft"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="center_horizontal"
+        android:layout_gravity="top|start"
         android:orientation="vertical">
 
-        <ImageView
-            android:id="@+id/appTitle"
+        <TextView
+            android:id="@+id/ramUsedText"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:adjustViewBounds="true"
-            android:contentDescription="@string/app_name"
-            android:scaleType="fitCenter"
-            android:src="@drawable/app_title" />
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/rajdhani_bold"
+            android:shadowColor="#FF000000"
+            android:shadowRadius="8"
+            android:text="– GB / – GB"
+            android:textColor="@color/neon_cyan"
+            android:textSize="24sp" />
 
-            <TextView
-        android:shadowColor="#00000000"
-        android:shadowRadius="12"
-                android:id="@+id/ramUsedText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="– GB / – GB"
-                android:textColor="@color/text_main"
-                android:textSize="28sp"
-                android:textStyle="bold" />
+        <TextView
+            android:id="@+id/ramFreeText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/rajdhani_bold"
+            android:letterSpacing="0.06"
+            android:paddingStart="12dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="3dp"
+            android:textColor="@color/accent_green"
+            android:textSize="14sp" />
 
-            <TextView
-        android:shadowColor="#00000000"
-        android:shadowRadius="12"
-                android:id="@+id/ramFreeText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
-                android:textColor="@color/text_main"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
 
-            <TextView
-        android:shadowColor="#00000000"
-        android:shadowRadius="12"
-                android:id="@+id/appsCountText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/launched_apps_dash"
-                android:textColor="@color/text_main"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/guideButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/user_guide"
+                android:focusable="true"
+                android:padding="5dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_help_round" />
 
+            <ImageView
+                android:id="@+id/historyButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/previous_clean_results"
+                android:focusable="true"
+                android:padding="3.5dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_history_round" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/appsCountText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <!-- Not shown: the ? above opens the guide. The TV code uses this spot for the small
+             Initial Setup button (until setup is done). -->
         <Button
             android:id="@+id/helpButton"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
-            android:layout_marginTop="6dp"
-            android:contentDescription="@string/help"
-            android:minHeight="0dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:stateListAnimator="@null"
             android:text="@string/help_button"
-            android:textAllCaps="false"
-            android:textColor="@color/neon_cyan"
-            android:textSize="15sp" />
+            android:visibility="gone" />
     </LinearLayout>
 
-    <com.rickyboy.appsweep.CleanGaugeView
-        android:id="@+id/cleanGauge"
-        android:layout_width="160dp"
-        android:layout_height="160dp" />
-</LinearLayout>
-
-    <!-- TV: the dark ✕ in the top-left corner closes App Closer (it asks first) (Ricky) -->
     <ImageView
         android:id="@+id/closeX"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:layout_gravity="top|start"
+        android:layout_gravity="top|end"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:clickable="true"
         android:contentDescription="@string/close_app_closer_desc"
         android:focusable="true"
         android:padding="4dp"
         android:src="@drawable/ic_close_round_dark" />
+
+    <ImageView
+        android:id="@+id/languageButton"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="50dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/language"
+        android:focusable="true" />
 </FrameLayout>

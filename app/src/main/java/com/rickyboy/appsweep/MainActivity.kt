@@ -244,21 +244,30 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             appList.isNestedScrollingEnabled = false
-            // TV keeps the words before each toggle (the remote's fire outline goes round words and toggle)
-            switchBuiltIn.text = getString(R.string.built_in_apps)
-            findViewById<View>(R.id.builtInLabel)?.visibility = View.GONE
-            // TV: My apps and Built-in apps close together in the middle, not stretched across the screen (Ricky)
-            (findViewById<View>(R.id.switchYourApps).parent as? android.widget.LinearLayout)?.gravity =
-                android.view.Gravity.CENTER
-            for ((id, gapEnd) in listOf(R.id.switchYourApps to dp(56), R.id.switchBuiltIn to 0)) {
-                val sw = findViewById<View>(id)
-                sw.layoutParams = (sw.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
-                    width = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-                    weight = 0f
-                    marginEnd = gapEnd
+            // TV / tablet now has the phone's look (Ricky, 10 Dec): the switches sit beside the LAUNCHED APPS
+            // heading as "My Apps [t][t] Built-In". Only an old TV layout without the graph button keeps
+            // the words before each toggle, centred.
+            if (findViewById<View>(R.id.historyButton) == null) {
+                // TV keeps the words before each toggle (the remote's fire outline goes round words and toggle)
+                switchBuiltIn.text = getString(R.string.built_in_apps)
+                findViewById<View>(R.id.builtInLabel)?.visibility = View.GONE
+                // TV: My apps and Built-in apps close together in the middle, not stretched across the screen (Ricky)
+                (findViewById<View>(R.id.switchYourApps).parent as? android.widget.LinearLayout)?.gravity =
+                    android.view.Gravity.CENTER
+                for ((id, gapEnd) in listOf(R.id.switchYourApps to dp(56), R.id.switchBuiltIn to 0)) {
+                    val sw = findViewById<View>(id)
+                    sw.layoutParams = (sw.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
+                        width = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                        weight = 0f
+                        marginEnd = gapEnd
+                    }
+                    (sw as? androidx.appcompat.widget.SwitchCompat)?.switchPadding = dp(14)
+                    sw.setPadding(dp(22), dp(4), dp(18), dp(4))   // room for the fire outline round words and toggle
                 }
-                (sw as? androidx.appcompat.widget.SwitchCompat)?.switchPadding = dp(14)
-                sw.setPadding(dp(22), dp(4), dp(18), dp(4))   // room for the fire outline round words and toggle
+            } else {
+                // room for the remote's fire outline round each toggle
+                for (id in intArrayOf(R.id.switchYourApps, R.id.switchBuiltIn))
+                    findViewById<View>(id)?.setPadding(dp(8), dp(4), dp(8), dp(4))
             }
         }
         findViewById<View>(R.id.closeX)?.setOnClickListener {
@@ -1342,7 +1351,8 @@ class MainActivity : AppCompatActivity() {
             event.keyCode == android.view.KeyEvent.KEYCODE_BUTTON_A
         val target = currentFocus
         if (ok && tvGuided && target != null &&
-            target.id != R.id.closeX && target.id != R.id.tvAutoButton) {
+            target.id != R.id.closeX && target.id != R.id.tvAutoButton &&
+            target.id != R.id.languageButton) {   // choosing a language is fine before setup
             if (event.action == android.view.KeyEvent.ACTION_UP) showSetupFirst()
             return true
         }
@@ -1818,7 +1828,10 @@ class MainActivity : AppCompatActivity() {
         // switches: a rounded (pill) outline that goes right round the words and the toggle (Ricky)
         for (id in intArrayOf(R.id.switchYourApps, R.id.switchBuiltIn))
             findViewById<View>(id)?.foreground = FireFocusDrawable(d, pill = true)
-        findViewById<View>(R.id.closeX)?.foreground = FireFocusDrawable(d, round = true)
+        // round buttons: a round fire outline (the TV remote's focus)
+        for (id in intArrayOf(R.id.closeX, R.id.guideButton, R.id.historyButton, R.id.languageButton))
+            findViewById<View>(id)?.foreground = FireFocusDrawable(d, round = true)
+        if (isTv && badge != null) sweepButton.foreground = FireFocusDrawable(d, round = true)
         for (id in intArrayOf(R.id.tvAutoButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }
