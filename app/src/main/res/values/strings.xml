@@ -139,7 +139,7 @@
     <string name="tv_setup_title">Initial setup</string>
     <string name="tv_setup_msg">App Closer can press Force stop and OK on each app for you, and go back by itself.\n\nSwitch it on once:\n1. Select \"Open Accessibility\" below.\n2. Scroll to the bottom of the list and select App Closer.\n3. Switch it on and choose OK.\n4. Press Back on the remote to return here.\n\nYou can switch it off again in the same place.</string>
     <string name="help_title">How App Closer works</string>
-    <string name="help_body">##LAUNCHED APPS\nThese are apps you\'ve opened. They can keep running in the background, even when you can\'t see them. Scroll down to see them all. Tap an app to see more things you can do.\n\n##[closeall]\nPress this big button to tidy up. It clears out each app\'s junk files (called the cache) and closes the app. Pinned apps are left alone. Don\'t touch the screen until it\'s finished. Then it shows you how much memory and space you freed.\n\n##PREVIOUS CLEAN RESULTS\nTap [history] to see your last 3 clean-ups: when you did them, how many apps were closed, and how much space you freed.\n\n##CLEAR CACHE AND CLOSE\nEvery app in the list has its own buttons. [cache] clears its junk files. [x] closes it.\n\n##NEVER CLOSE\nTap the pin [pin] next to an app you want to keep open. App Closer will never close it. Tap the pin again if you change your mind.\n\n##SWITCHES\n[toggle] Built-In Apps: apps that were already on your device, like Chrome.\n[toggle] My Apps: apps you added to your device yourself.\nOne switch always stays on, so the list is never empty by mistake.\n\n##OTHER\n[lang] picks your language. [help] opens this guide. [exit] closes App Closer.\n\n##APPS THAT OPEN BY THEMSELVES?\nSome apps start up again on their own. Tap the link under the list to learn how to stop them in your device\'s settings. With [lock] {Pro}, one tap does it for you.\n\n##FREE AND [lock] {PRO}\nFree: you get one [closeall] every %1$d days. In between, close apps one at a time: first [cache], then [x].\n[lock] {Pro} (pay once, keep it forever): use [closeall] as often as you like, and stop apps opening by themselves with one tap.</string>
+    <string name="help_body">##LAUNCHED APPS\nThese are apps you\'ve opened. They can keep running in the background, even when you can\'t see them. Scroll down to see them all. Tap an app to see more things you can do.\n\n##[closeall]\nPress this big button to tidy up. It clears out each app\'s junk files (called the cache) and closes the app. Pinned apps are left alone. Don\'t touch the screen until it\'s finished. Then it shows you how much memory and space you freed.\n\n##PREVIOUS CLEAN RESULTS\nTap [history] to see your last 3 clean-ups: when you did them, how many apps were closed, and how much space you freed.\n\n##CLEAR CACHE AND CLOSE\nEvery app in the list has its own buttons. [cache] clears its junk files. [x] closes it.\n\n##NEVER CLOSE\nTap the pin [pin] next to an app you want to keep open. App Closer will never close it. Tap the pin again if you change your mind.\n\n##SWITCHES\n[toggle] Built-In Apps: apps that were already on your device, like Chrome.\n[toggle] My Apps: apps you added to your device yourself.\nOne switch always stays on, so the list is never empty by mistake.\n\n##OTHER\n[lang] picks your language. [help] opens this guide. [exit] closes App Closer.\nOn TV, [files] opens Downloads so you can delete files you don\'t need.\n\n##APPS THAT OPEN BY THEMSELVES?\nSome apps start up again on their own. Tap the link under the list to learn how to stop them in your device\'s settings. With [lock] {Pro}, one tap does it for you.\n\n##FREE AND [lock] {PRO}\nFree: you get one [closeall] every %1$d days. In between, close apps one at a time: first [cache], then [x].\n[lock] {Pro} (pay once, keep it forever): use [closeall] as often as you like, and stop apps opening by themselves with one tap.</string>
     <string name="history_title">Previous clean results</string>
     <string name="no_cleans_yet">No cleans yet. Press [closeall] and your last 3 results will show here.</string>
     <string name="memory_before_after">Memory available: %1$s before, %2$s after</string>
@@ -177,6 +177,13 @@
     <string name="tap_nudge_msg">You\'ve closed %1$d apps one at a time. That\'s %2$d taps.\n\nWith [lock] {Pro}, [closeall] closes and cleans them all in 1 tap, as often as you like.</string>
     <string name="quick_close_pro_only">Quick Close from the pull-down panel and the icon shortcut is part of Pro.</string>
     <string name="launch_price_normally">LAUNCH PRICE · normally %1$s</string>
+    <string name="downloads_button">Downloads</string>
+    <string name="no_file_picker">This device doesn\'t have Android\'s file picker, so App Closer can\'t open Downloads here. A file manager app from the Play Store can delete them instead.</string>
+    <string name="delete_files_msg">%1$s\n\nTotal: %2$s\n\nThey\'ll be gone for good.</string>
+    <string name="and_n_more">…and %1$d more</string>
+    <string name="btn_delete">Delete</string>
+    <string name="deleted_all_files">Deleted %1$d · %2$s freed</string>
+    <string name="deleted_some_files">Deleted %1$d of %2$d · %3$s freed. Some files can\'t be deleted from here.</string>
     <string name="closed_with">You\'ve closed %1$s with App Closer.</string>
     <string name="get_pro_for">GET PRO FOR %1$s · ONE-OFF</string>
     <string name="get_pro_oneoff">GET PRO · ONE-OFF</string>
@@ -191,6 +198,10 @@
     <string name="play_not_responding">Google Play isn\'t responding. Check your connection and try again.</string>
     <string name="buy_needs_play">Buying works once App Closer is installed from the Play Store.</string>
     <string name="couldnt_open_play">Couldn\'t open Google Play (%1$s).</string>
+    <plurals name="delete_n_files">
+        <item quantity="one">Delete %d file?</item>
+        <item quantity="other">Delete %d files?</item>
+    </plurals>
     <plurals name="cleared_cache_of_n">
         <item quantity="one">Cleared the cache of %d app</item>
         <item quantity="other">Cleared the cache of %d apps</item>

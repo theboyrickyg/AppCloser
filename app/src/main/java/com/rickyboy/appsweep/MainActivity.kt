@@ -186,6 +186,11 @@ class MainActivity : AppCompatActivity() {
             it.setOnClickListener { showCleanHistory() }
             findViewById<View>(R.id.resultsTab)?.visibility = View.GONE
         }
+        // TV only: Ricky's purple folder button opens Downloads to delete files (hidden on tablets)
+        findViewById<View>(R.id.downloadsButton)?.let {
+            it.visibility = if (isTv) View.VISIBLE else View.GONE
+            it.setOnClickListener { openDownloads() }
+        }
         findViewById<TextView>(R.id.autoStartLink)?.apply {
             text = iconText("[bell]  " + getString(R.string.autostart_link), 18f)
             setOnClickListener { showAutoStartTips() }
@@ -1157,6 +1162,94 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** The ✕ on a row: closes just that app (free, unlimited). */
+    // ---------- TV: Downloads (Ricky) ----------
+
+    /** Android's own file picker, starting in Downloads, picking several files at once. */
+    private val pickDownloads = registerForActivityResult(
+        object : androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments() {
+            override fun createIntent(context: Context, input: Array<String>): Intent =
+                super.createIntent(context, input).apply {
+                    if (Build.VERSION.SDK_INT >= 26) putExtra(
+                        android.provider.DocumentsContract.EXTRA_INITIAL_URI,
+                        android.provider.DocumentsContract.buildDocumentUri(
+                            "com.android.externalstorage.documents", "primary:Download"))
+                }
+        }
+    ) { uris -> if (uris.isNotEmpty()) confirmDeleteDownloads(uris) }
+
+    /**
+     * Since Android 11 apps can't delete other apps' files by themselves, so the person picks the
+     * files in Android's file picker and App Closer deletes those (no extra permission needed).
+     * Some TVs have no file picker: then it says so.
+     */
+    private fun openDownloads() {
+        try {
+            pickDownloads.launch(arrayOf("*/*"))
+        } catch (_: ActivityNotFoundException) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.downloads_button)
+                .setMessage(R.string.no_file_picker)
+                .setPositiveButton(R.string.btn_ok, null)
+                .show()
+        }
+    }
+
+    private fun confirmDeleteDownloads(uris: List<Uri>) {
+        lifecycleScope.launch {
+            // names and sizes, for the "are you sure?" list
+            val files = withContext(Dispatchers.IO) {
+                uris.map { uri ->
+                    var name = uri.lastPathSegment ?: "?"
+                    var size = 0L
+                    try {
+                        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME,
+                            android.provider.OpenableColumns.SIZE), null, null, null)?.use { c ->
+                            if (c.moveToFirst()) {
+                                c.getString(0)?.let { name = it }
+                                if (!c.isNull(1)) size = c.getLong(1)
+                            }
+                        }
+                    } catch (_: Exception) {
+                    }
+                    Triple(uri, name, size)
+                }
+            }
+            val total = files.sumOf { it.third }
+            val list = StringBuilder()
+            files.take(10).forEach { list.append("\u2022 ").append(it.second).append("  (").append(AppAdapter.formatBytes(it.third)).append(")\n") }
+            if (files.size > 10) list.append(getString(R.string.and_n_more, files.size - 10)).append("\n")
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle(resources.getQuantityString(R.plurals.delete_n_files, files.size, files.size))
+                .setMessage(getString(R.string.delete_files_msg, list.toString().trimEnd(), AppAdapter.formatBytes(total)))
+                .setPositiveButton(R.string.btn_delete) { _, _ -> deleteDownloads(files) }
+                .setNegativeButton(R.string.btn_cancel, null)
+                .show()
+        }
+    }
+
+    private fun deleteDownloads(files: List<Triple<Uri, String, Long>>) {
+        lifecycleScope.launch {
+            var done = 0
+            var freed = 0L
+            withContext(Dispatchers.IO) {
+                for ((uri, _, size) in files) {
+                    val ok = try {
+                        android.provider.DocumentsContract.deleteDocument(contentResolver, uri)
+                    } catch (_: Exception) { false }
+                    if (ok) { done++; freed += size }
+                }
+            }
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle(R.string.downloads_button)
+                .setMessage(if (done == files.size)
+                    getString(R.string.deleted_all_files, done, AppAdapter.formatBytes(freed))
+                    else getString(R.string.deleted_some_files, done, files.size, AppAdapter.formatBytes(freed)))
+                .setPositiveButton(R.string.btn_ok, null)
+                .show()
+            updateMemory()
+        }
+    }
+
     /** Free users tapped ✕ before the broom: say they must clear the cache first. */
     private fun showCacheFirst(app: RunningApp) {
         AlertDialog.Builder(this)
@@ -1413,7 +1506,7 @@ class MainActivity : AppCompatActivity() {
                 "[cache]" to R.drawable.ic_cache_round,
                 "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark,
                 "[closeall]" to (if (badge != null) R.drawable.close_all_badge_mini else R.drawable.close_all_mini), "[results]" to R.drawable.results_mini, "[lock]" to R.drawable.ic_padlock,
-                "[bell]" to R.drawable.ic_bell, "[history]" to R.drawable.ic_history_round, "[toggle]" to R.drawable.ic_toggle, "[lang]" to R.drawable.ic_lang_round)) {
+                "[bell]" to R.drawable.ic_bell, "[history]" to R.drawable.ic_history_round, "[toggle]" to R.drawable.ic_toggle, "[lang]" to R.drawable.ic_lang_round, "[files]" to R.drawable.ic_files_round)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
                 val icon = androidx.core.content.ContextCompat.getDrawable(this, res)!!
@@ -1834,7 +1927,7 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.switchYourApps, R.id.switchBuiltIn))
             findViewById<View>(id)?.foreground = FireFocusDrawable(d, pill = true)
         // round buttons: a round fire outline (the TV remote's focus)
-        for (id in intArrayOf(R.id.closeX, R.id.guideButton, R.id.historyButton, R.id.languageButton))
+        for (id in intArrayOf(R.id.closeX, R.id.guideButton, R.id.historyButton, R.id.languageButton, R.id.downloadsButton))
             findViewById<View>(id)?.foreground = FireFocusDrawable(d, round = true)
         if (isTv && badge != null) sweepButton.foreground = FireFocusDrawable(d, round = true)
         for (id in intArrayOf(R.id.tvAutoButton)) {

@@ -138,7 +138,7 @@
     <string name="tv_setup_title">Ersteinrichtung</string>
     <string name="tv_setup_msg">App Closer kann bei jeder App für dich auf Stoppen erzwingen und OK drücken und von selbst zurückgehen.\n\nSchalte es einmal ein:\n1. Wähle unten \"Bedienungshilfen öffnen\".\n2. Scrolle ans Ende der Liste und wähle App Closer.\n3. Schalte es ein und wähle OK.\n4. Drücke auf der Fernbedienung Zurück, um hierher zurückzukehren.\n\nAm selben Ort kannst du es wieder ausschalten.</string>
     <string name="help_title">So funktioniert App Closer</string>
-    <string name="help_body">##GESTARTETE APPS\nDas sind Apps, die du geöffnet hast. Sie können im Hintergrund weiterlaufen, auch wenn du sie nicht siehst. Scrolle nach unten, um alle zu sehen. Tippe auf eine App, um mehr zu machen.\n\n##[closeall]\nDrück diesen großen Knopf zum Aufräumen. Er löscht den Datenmüll jeder App (den Cache) und schließt die App. Angepinnte Apps bleiben in Ruhe. Berühre den Bildschirm nicht, bis er fertig ist. Danach siehst du, wie viel Speicher und Platz du freigemacht hast.\n\n##FRÜHERE ERGEBNISSE\nTippe auf [history], um deine letzten 3 Aufräumrunden zu sehen: wann, wie viele Apps geschlossen wurden und wie viel Platz du freigemacht hast.\n\n##CACHE LEEREN UND SCHLIESSEN\nJede App in der Liste hat eigene Knöpfe. [cache] löscht ihren Datenmüll. [x] schließt sie.\n\n##NIE SCHLIESSEN\nTippe auf die Nadel [pin] neben einer App, die offen bleiben soll. App Closer schließt sie dann nie. Tippe nochmal auf die Nadel, wenn du es dir anders überlegst.\n\n##SCHALTER\n[toggle] System-Apps: Apps, die schon auf dem Gerät waren, wie Chrome.\n[toggle] Meine Apps: Apps, die du selbst aufs Gerät geladen hast.\nEin Schalter bleibt immer an, damit die Liste nie aus Versehen leer ist.\n\n##SONSTIGES\n[lang] wählt deine Sprache. [help] öffnet diese Anleitung. [exit] schließt App Closer.\n\n##APPS, DIE SICH SELBST STARTEN?\nManche Apps starten von allein wieder. Tippe auf den Link unter der Liste, um zu lernen, wie du sie in den Einstellungen stoppst. Mit [lock] {Pro} erledigt das ein Tipp für dich.\n\n##GRATIS UND [lock] {PRO}\nGratis: Du bekommst alle %1$d Tage ein [closeall]. Dazwischen schließt du Apps einzeln: erst [cache], dann [x].\n[lock] {Pro} (einmal zahlen, für immer behalten): [closeall] so oft du willst, und mit einem Tipp verhindern, dass Apps von allein starten.</string>
+    <string name="help_body">##GESTARTETE APPS\nDas sind Apps, die du geöffnet hast. Sie können im Hintergrund weiterlaufen, auch wenn du sie nicht siehst. Scrolle nach unten, um alle zu sehen. Tippe auf eine App, um mehr zu machen.\n\n##[closeall]\nDrück diesen großen Knopf zum Aufräumen. Er löscht den Datenmüll jeder App (den Cache) und schließt die App. Angepinnte Apps bleiben in Ruhe. Berühre den Bildschirm nicht, bis er fertig ist. Danach siehst du, wie viel Speicher und Platz du freigemacht hast.\n\n##FRÜHERE ERGEBNISSE\nTippe auf [history], um deine letzten 3 Aufräumrunden zu sehen: wann, wie viele Apps geschlossen wurden und wie viel Platz du freigemacht hast.\n\n##CACHE LEEREN UND SCHLIESSEN\nJede App in der Liste hat eigene Knöpfe. [cache] löscht ihren Datenmüll. [x] schließt sie.\n\n##NIE SCHLIESSEN\nTippe auf die Nadel [pin] neben einer App, die offen bleiben soll. App Closer schließt sie dann nie. Tippe nochmal auf die Nadel, wenn du es dir anders überlegst.\n\n##SCHALTER\n[toggle] System-Apps: Apps, die schon auf dem Gerät waren, wie Chrome.\n[toggle] Meine Apps: Apps, die du selbst aufs Gerät geladen hast.\nEin Schalter bleibt immer an, damit die Liste nie aus Versehen leer ist.\n\n##SONSTIGES\n[lang] wählt deine Sprache. [help] öffnet diese Anleitung. [exit] schließt App Closer.\nAuf dem Fernseher öffnet [files] Downloads, damit du unnötige Dateien löschen kannst.\n\n##APPS, DIE SICH SELBST STARTEN?\nManche Apps starten von allein wieder. Tippe auf den Link unter der Liste, um zu lernen, wie du sie in den Einstellungen stoppst. Mit [lock] {Pro} erledigt das ein Tipp für dich.\n\n##GRATIS UND [lock] {PRO}\nGratis: Du bekommst alle %1$d Tage ein [closeall]. Dazwischen schließt du Apps einzeln: erst [cache], dann [x].\n[lock] {Pro} (einmal zahlen, für immer behalten): [closeall] so oft du willst, und mit einem Tipp verhindern, dass Apps von allein starten.</string>
     <string name="history_title">Frühere Ergebnisse</string>
     <string name="no_cleans_yet">Noch keine Reinigungen. Drück [closeall], dann erscheinen deine letzten 3 Ergebnisse hier.</string>
     <string name="memory_before_after">Freier Speicher: %1$s vorher, %2$s nachher</string>
@@ -176,6 +176,13 @@
     <string name="tap_nudge_msg">Du hast %1$d Apps einzeln geschlossen. Das sind %2$d Tipps.\n\nMit [lock] {Pro} schließt und säubert [closeall] alle mit 1 Tipp, so oft du willst.</string>
     <string name="quick_close_pro_only">Schnell schließen im Schnellmenü und über das App-Symbol gehört zu Pro.</string>
     <string name="launch_price_normally">EINFÜHRUNGSPREIS · sonst %1$s</string>
+    <string name="downloads_button">Downloads</string>
+    <string name="no_file_picker">Dieses Gerät hat die Android-Dateiauswahl nicht, daher kann App Closer Downloads hier nicht öffnen. Eine Dateimanager-App aus dem Play Store kann sie löschen.</string>
+    <string name="delete_files_msg">%1$s\n\nGesamt: %2$s\n\nSie sind dann endgültig weg.</string>
+    <string name="and_n_more">…und %1$d weitere</string>
+    <string name="btn_delete">Löschen</string>
+    <string name="deleted_all_files">%1$d gelöscht · %2$s frei</string>
+    <string name="deleted_some_files">%1$d von %2$d gelöscht · %3$s frei. Manche Dateien lassen sich hier nicht löschen.</string>
     <string name="closed_with">Du hast mit App Closer %1$s geschlossen.</string>
     <string name="get_pro_for">PRO FÜR %1$s · EINMALIG</string>
     <string name="get_pro_oneoff">PRO HOLEN · EINMALIG</string>
@@ -190,6 +197,10 @@
     <string name="play_not_responding">Google Play antwortet nicht. Prüfe deine Verbindung und versuch es nochmal.</string>
     <string name="buy_needs_play">Kaufen geht, sobald App Closer aus dem Play Store installiert ist.</string>
     <string name="couldnt_open_play">Google Play ließ sich nicht öffnen (%1$s).</string>
+    <plurals name="delete_n_files">
+        <item quantity="one">%d Datei löschen?</item>
+        <item quantity="other">%d Dateien löschen?</item>
+    </plurals>
     <plurals name="cleared_cache_of_n">
         <item quantity="one">Cache von %d App geleert</item>
         <item quantity="other">Cache von %d Apps geleert</item>
