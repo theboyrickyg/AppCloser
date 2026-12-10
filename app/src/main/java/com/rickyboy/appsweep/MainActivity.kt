@@ -1411,7 +1411,8 @@ class MainActivity : AppCompatActivity() {
             val st = sb.length
             sb.append(fmt.format(java.util.Date(e.time)))
             sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, sb.length, 0)
-            sb.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, sb.length, 0)
+            // same light blue as the pop-up's border (bg_card stroke)
+            sb.setSpan(android.text.style.ForegroundColorSpan(androidx.core.content.ContextCompat.getColor(this, R.color.neon_cyan)), st, sb.length, 0)
             sb.append("\n").append(resources.getQuantityString(R.plurals.apps_closed_n, e.closed, e.closed))
             if (e.before > 0) sb.append("\n").append(
                 if (e.after > e.before) getString(R.string.memory_before_after, gb1(e.before), gb1(e.after))
