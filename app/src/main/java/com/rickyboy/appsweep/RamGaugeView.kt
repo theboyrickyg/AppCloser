@@ -262,8 +262,8 @@ class RamGaugeView @JvmOverloads constructor(
 
         // "51% USED" and "49% FREE" badges, in the same places as on Ricky's picture
         val used = shown.roundToInt()
-        drawBadge(canvas, RamArt.USED_BADGE, "$used%", "USED", blueText)
-        drawBadge(canvas, RamArt.FREE_BADGE, "${100 - used}%", "FREE", greenText)
+        drawBadge(canvas, RamArt.USED_BADGE, "$used%", context.getString(R.string.used_badge), blueText)
+        drawBadge(canvas, RamArt.FREE_BADGE, "${100 - used}%", context.getString(R.string.free_badge), greenText)
 
         canvas.restore()
 
@@ -286,6 +286,13 @@ class RamGaugeView @JvmOverloads constructor(
         badgeNum.textSize = if (num.length >= 4) 34f else 40f
         canvas.drawText(num, cx, rect.top + rect.height() * 0.52f, badgeNum)
         badgeWord.color = color
+        // longer words (BELEGT, UTILISÉ) are squeezed to fit inside the badge
+        val room = rect.width() - 16f
+        val w = badgeWord.measureText(word)
+        val sx = if (w > room) room / w else 1f
+        canvas.save()
+        canvas.scale(sx, 1f, cx, rect.bottom - 12f)
         canvas.drawText(word, cx, rect.bottom - 12f, badgeWord)
+        canvas.restore()
     }
 }

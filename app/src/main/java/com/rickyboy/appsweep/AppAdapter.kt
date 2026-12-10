@@ -80,26 +80,26 @@ class AppAdapter(
             row.findViewById<ImageView>(R.id.appIcon).setImageDrawable(app.icon)
             row.findViewById<TextView>(R.id.appName).text = app.label
             row.findViewById<TextView>(R.id.appDetail).text = when {
-                app.isProtected -> "Never close · Close All skips it"
-                app.isSystem -> "Built-in app"
-                else -> "Launched"
+                app.isProtected -> ctx.getString(R.string.row_never)
+                app.isSystem -> ctx.getString(R.string.row_builtin)
+                else -> ctx.getString(R.string.row_launched)
             }
             // the same gold pin and round ✕ as the hint line at the top of the pop-up
             val never = row.findViewById<ImageView>(R.id.appNever)
             never.alpha = if (app.isProtected) 1f else 0.55f
             never.setBackgroundResource(if (app.isProtected) R.drawable.bg_pinned else 0)
-            never.contentDescription = if (app.isProtected) "${app.label} is pinned to Never close. Tap to unpin."
-                else "Pin ${app.label} to Never close"
+            never.contentDescription = if (app.isProtected) ctx.getString(R.string.cd_pinned, app.label)
+                else ctx.getString(R.string.cd_pin, app.label)
             // free: broom first (it fades once done), then the ✕ lights up. Pro: just the ✕, which does both.
             val cache = row.findViewById<ImageView>(R.id.appCache)
             cache.visibility = if (pro) View.GONE else View.VISIBLE
             cache.alpha = if (app.isProtected || cleared) 0.3f else 1f
-            cache.contentDescription = if (cleared) "${app.label}'s cache is cleared"
-                else "Clear ${app.label}'s cache"
+            cache.contentDescription = if (cleared) ctx.getString(R.string.cd_cache_cleared, app.label)
+                else ctx.getString(R.string.cd_clear_cache, app.label)
             val close = row.findViewById<ImageView>(R.id.appAction)
             close.alpha = if (app.isProtected) 0.25f else if (!pro && !cleared) 0.45f else 1f
-            close.contentDescription = if (app.isProtected) "${app.label} is on Never close"
-                else "Close ${app.label}"
+            close.contentDescription = if (app.isProtected) ctx.getString(R.string.cd_on_never, app.label)
+                else ctx.getString(R.string.cd_close, app.label)
         }
 
         /** Draws a row as a cyan-edged folder with a tab (same look as the old front folder). */

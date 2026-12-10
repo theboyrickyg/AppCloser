@@ -123,6 +123,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         keepClearOfSystemBars()
+        // longer languages (German, French…) shrink to fit on one line instead of wrapping or cutting off
+        for (id in intArrayOf(R.id.sweepButton, R.id.resultsTab, R.id.cacheButton, R.id.switchYourApps,
+                R.id.switchBuiltIn, R.id.listHeader, R.id.autoStartLink)) {
+            findViewById<TextView>(id)?.let { fitOneLine(it) }
+        }
         sweeper = Sweeper(applicationContext)
 
         ramGauge = findViewById(R.id.ramGauge)
@@ -162,9 +167,13 @@ class MainActivity : AppCompatActivity() {
         // Header: ? help, title (7 taps = test unlock), red ✕
         findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }   // TV header
         findViewById<View>(R.id.guideButton)?.setOnClickListener { showHelp() }
+        findViewById<android.widget.ImageView>(R.id.languageButton)?.apply {
+            setImageDrawable(LangBadgeDrawable(this@MainActivity, Language.code(this@MainActivity)))
+            setOnClickListener { Language.showPicker(this@MainActivity) }
+        }
         findViewById<View>(R.id.resultsTab)?.setOnClickListener { showCleanHistory() }
         findViewById<TextView>(R.id.autoStartLink)?.apply {
-            text = iconText("[bell]  Annoyed by auto-starting apps?", 18f)
+            text = iconText("[bell]  " + getString(R.string.autostart_link), 18f)
             setOnClickListener { showAutoStartTips() }
         }
         // TV: ? Help sits on the bottom bar, on the left, with the auto-start link on the right (Ricky)
@@ -180,7 +189,7 @@ class MainActivity : AppCompatActivity() {
             // It still only shows until setup is done (tvGuided), then disappears (Ricky)
             findViewById<Button>(R.id.tvAutoButton)?.let { setup ->
                 (setup.parent as android.view.ViewGroup).removeView(setup)
-                setup.text = "Initial Setup"
+                setup.text = getString(R.string.initial_setup)
                 setup.minHeight = 0
                 setup.minWidth = 0
                 setup.setPadding(dp(16), 0, dp(16), 0)
@@ -241,9 +250,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.closeX)?.setOnClickListener {
             // ask first, so App Closer isn't shut by a stray tap
             AlertDialog.Builder(this)
-                .setTitle("Close App Closer?")
-                .setMessage("Are you sure you want to close App Closer?")
-                .setPositiveButton("Close") { _, _ ->
+                .setTitle(R.string.exit_title)
+                .setMessage(R.string.exit_msg)
+                .setPositiveButton(R.string.btn_close) { _, _ ->
                     // straight to the home screen, so nothing App Closer opened is left showing
                     try {
                         startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -251,7 +260,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     finishAndRemoveTask()
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.btn_cancel, null)
                 .show()
         }
         findViewById<View>(R.id.appTitle)?.setOnClickListener { titleTapped() }
@@ -302,7 +311,7 @@ class MainActivity : AppCompatActivity() {
         Unlock.onUnlocked = {
             unlockDialog?.dismiss()
             updateSweepLabel()
-            toast("App Closer Pro unlocked ✓ Thank you!")
+            toast(getString(R.string.pro_unlocked_thanks))
         }
         Unlock.connect(this)
         if (intent?.getBooleanExtra("show_unlock", false) == true) sweepButton.post { showUnlock() }
@@ -364,7 +373,7 @@ class MainActivity : AppCompatActivity() {
     private fun showSetupIntro() {
         if (setupDialog?.isShowing == true) return
         if (SweepAccessibilityService.isEnabledInSettings(this)) {
-            toast("App Closer is starting up. Try again in a moment.")
+            toast(getString(R.string.starting_up))
             return
         }
         showAccessibilityDisclosure { if (needsRestrictedUnlock()) showSetupStep(1) else openSwitch() }
@@ -380,19 +389,12 @@ class MainActivity : AppCompatActivity() {
     private fun showAccessibilityDisclosure(onAgree: () -> Unit) {
         setupDialog = AlertDialog.Builder(this)
             .setIcon(R.mipmap.ic_launcher)
-            .setTitle("App Closer uses Accessibility")
+            .setTitle(R.string.a11y_title)
             .setMessage(
-                "Android doesn't let one app close another directly, so App Closer uses Android's Accessibility service to do it for you.\n\n" +
-                    "WHAT IT DOES\n" +
-                    "Only when you tap Close All, an app's \u2715 or broom, or Stop it auto-starting, App Closer opens that app's page in your phone's Settings and presses Force stop, Clear cache, or the battery Restricted option for you, then goes back. It never acts on its own.\n\n" +
-                    "WHAT IT READS\n" +
-                    "While it's doing that, it reads the words and buttons on those Settings pages, so it can find the right button.\n\n" +
-                    "WHAT IT DOESN'T DO\n" +
-                    "It doesn't read your messages, passwords or anything in your other apps. Nothing it reads is saved, collected or shared with anyone.\n\n" +
-                    "You can switch it off at any time in Settings \u203a Accessibility."
+                getString(R.string.a11y_body)
             )
-            .setPositiveButton("Agree") { _, _ -> onAgree() }
-            .setNegativeButton("No thanks") { _, _ -> setupStep = 0 }
+            .setPositiveButton(R.string.btn_agree) { _, _ -> onAgree() }
+            .setNegativeButton(R.string.btn_no_thanks) { _, _ -> setupStep = 0 }
             .show()
     }
 
@@ -401,7 +403,7 @@ class MainActivity : AppCompatActivity() {
         setupStep = 9
         prefs.edit().putBoolean("setup_pending", true).apply()
         openAccessibilitySettings()
-        toast("Tap App Closer, then switch it on")
+        toast(getString(R.string.tap_switch_on))
     }
 
     /**
@@ -430,28 +432,23 @@ class MainActivity : AppCompatActivity() {
         val button: String
         when (step) {
             1 -> {
-                title = "Step 1 of 3"
-                button = "Open Accessibility"
-                say("On the next screen, find App Closer. It will look greyed out, like this:")
+                title = getString(R.string.step_of_3, 1)
+                button = getString(R.string.open_accessibility)
+                say(getString(R.string.setup1_a))
                 box.addView(greyedOutPicture(), LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { topMargin = (8 * d).toInt(); bottomMargin = (4 * d).toInt() })
-                say("Tap it anyway. A \"Restricted setting\" message will pop up: tap OK, then press Back to come back here.")
+                say(getString(R.string.setup1_b))
             }
             2 -> {
-                title = "Step 2 of 3"
-                button = "Open App info"
-                say("The next screen is App Closer's App info page.\n\n" +
-                    "1. Tap the 3 dots ⋮ in the top right corner.\n" +
-                    "2. Tap \"Allow restricted settings\".\n" +
-                    "3. Enter your PIN if asked.\n" +
-                    "4. Press Back to come back here.")
+                title = getString(R.string.step_of_3, 2)
+                button = getString(R.string.open_app_info)
+                say(getString(R.string.setup2))
             }
             else -> {
-                title = "Step 3 of 3"
-                button = "Open Accessibility"
-                say("Last step! Tap App Closer (it isn't greyed out any more), switch it on and tap Allow.\n\n" +
-                    "App Closer will come straight back when it's done.")
+                title = getString(R.string.step_of_3, 3)
+                button = getString(R.string.open_accessibility)
+                say(getString(R.string.setup3))
             }
         }
         setupDialog = AlertDialog.Builder(this)
@@ -471,7 +468,7 @@ class MainActivity : AppCompatActivity() {
                     else -> openSwitch()
                 }
             }
-            .setNegativeButton("Cancel") { _, _ -> setupStep = 0 }
+            .setNegativeButton(R.string.btn_cancel) { _, _ -> setupStep = 0 }
             .setCancelable(false)
             .show()
     }
@@ -497,7 +494,7 @@ class MainActivity : AppCompatActivity() {
                     setTextColor(0x80FFFFFF.toInt())
                 })
                 addView(TextView(this@MainActivity).apply {
-                    text = "Restricted setting"
+                    text = getString(R.string.restricted_setting)
                     textSize = 13f
                     typeface = android.graphics.Typeface.SANS_SERIF
                     setTextColor(0x66FFFFFF)
@@ -520,9 +517,9 @@ class MainActivity : AppCompatActivity() {
             setupDialog?.dismiss()
             AlertDialog.Builder(this)
                 .setIcon(R.mipmap.ic_launcher)
-                .setTitle("All set ✓")
-                .setMessage("App Closer can now close apps for you. Press CLOSE ALL whenever you like.")
-                .setPositiveButton("OK", null)
+                .setTitle(R.string.all_set_title)
+                .setMessage(R.string.all_set_msg)
+                .setPositiveButton(R.string.btn_ok, null)
                 .show()
             return
         }
@@ -536,15 +533,15 @@ class MainActivity : AppCompatActivity() {
                 prefs.edit().putBoolean("setup_pending", false).apply()
                 val b = AlertDialog.Builder(this)
                     .setIcon(R.mipmap.ic_launcher)
-                    .setTitle("Not switched on yet")
-                    .setNegativeButton("Cancel", null)
+                    .setTitle(R.string.not_on_title)
+                    .setNegativeButton(R.string.btn_cancel, null)
                 if (needsRestrictedUnlock()) {
-                    b.setMessage("If App Closer is still greyed out, do step 2 again: it allows restricted settings.")
-                        .setPositiveButton("Go to step 2") { _, _ -> showSetupStep(2) }
-                        .setNeutralButton("Try again") { _, _ -> openSwitch() }
+                    b.setMessage(R.string.not_on_greyed)
+                        .setPositiveButton(R.string.go_to_step2) { _, _ -> showSetupStep(2) }
+                        .setNeutralButton(R.string.btn_try_again) { _, _ -> openSwitch() }
                 } else {
-                    b.setMessage("Tap App Closer, switch it on and tap Allow.")
-                        .setPositiveButton("Try again") { _, _ -> openSwitch() }
+                    b.setMessage(R.string.not_on_msg)
+                        .setPositiveButton(R.string.btn_try_again) { _, _ -> openSwitch() }
                 }
                 setupDialog = b.show()
             }
@@ -594,16 +591,16 @@ class MainActivity : AppCompatActivity() {
     private fun showList(apps: List<RunningApp>) {
         currentApps = apps
         val closable = apps.count { !it.isProtected }
-        appsCountText.text = colored("LAUNCHED APPS: ", 0, "${apps.size}", Hud.CYAN)
-        listHeader.text = if (apps.isEmpty()) colored("LAUNCHED APPS ", 0, "[ 0 ]", Hud.CYAN)
-            else colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN)
+        appsCountText.text = colored(getString(R.string.launched_apps) + ": ", 0, "${apps.size}", Hud.CYAN)
+        listHeader.text = if (apps.isEmpty()) colored(getString(R.string.launched_apps) + " ", 0, "[ 0 ]", Hud.CYAN)
+            else colored(getString(R.string.launched_apps) + " ", 0, "[ ${apps.size} ]", Hud.CYAN)
         findViewById<TextView>(R.id.neverLink).text =
-            colored("NEVER CLOSE ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
+            colored(getString(R.string.never_close_caps) + " ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
         val hint = when {
             !sweeper.showYourApps && !sweeper.showBuiltIn ->
-                "Both switches are off. Switch on My apps or Built-in apps to see launched apps."
-            apps.isEmpty() -> "No launched apps right now. All clean!"
-            closable == 0 -> "Every app here is on your Never close list."
+                getString(R.string.empty_switches_off)
+            apps.isEmpty() -> getString(R.string.empty_none)
+            closable == 0 -> getString(R.string.empty_all_protected)
             else -> null
         }
         listHint.text = hint ?: ""
@@ -617,7 +614,7 @@ class MainActivity : AppCompatActivity() {
         }
         // keep the pop-up live while it's open
         allAppsAdapter?.items = apps
-        allAppsTitle?.text = colored("LAUNCHED APPS ", 0, "[ ${apps.size} ]", Hud.CYAN)
+        allAppsTitle?.text = colored(getString(R.string.launched_apps) + " ", 0, "[ ${apps.size} ]", Hud.CYAN)
         if (apps.isEmpty()) allAppsDialog?.dismiss()
     }
 
@@ -639,8 +636,8 @@ class MainActivity : AppCompatActivity() {
         box.addView(title)
         box.addView(TextView(this).apply {
             // the same round ✕ and gold pin pictures as on each row
-            text = iconText(if (Unlock.isUnlocked(this@MainActivity)) "[x] clears cache and closes · [pin] pins it (Never close)"
-                else "[cache] clears cache, then [x] closes · [pin] pins it (Never close)", 16f)
+            text = iconText(if (Unlock.isUnlocked(this@MainActivity)) getString(R.string.popup_hint_pro)
+                else getString(R.string.popup_hint_free), 16f)
             textSize = 13f
             setTextColor(getColor(R.color.text_dim))
             setPadding(0, (2 * d).toInt(), 0, (6 * d).toInt())
@@ -667,7 +664,7 @@ class MainActivity : AppCompatActivity() {
         }.apply { addView(list) }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         box.addView(Button(this).apply {
-            text = "Done"
+            text = getString(R.string.btn_done)
             isAllCaps = false
             textSize = 16f
             stateListAnimator = null
@@ -678,7 +675,7 @@ class MainActivity : AppCompatActivity() {
             topMargin = (10 * d).toInt()
         })
         box.addView(Button(this).apply {
-            text = colored("Never close list  ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
+            text = colored(getString(R.string.never_close_list) + "  ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
             isAllCaps = false
             textSize = 14f
             stateListAnimator = null
@@ -701,7 +698,7 @@ class MainActivity : AppCompatActivity() {
         allAppsAdapter = popAdapter
         allAppsTitle = title
         popAdapter.items = currentApps
-        title.text = colored("LAUNCHED APPS ", 0, "[ ${currentApps.size} ]", Hud.CYAN)
+        title.text = colored(getString(R.string.launched_apps) + " ", 0, "[ ${currentApps.size} ]", Hud.CYAN)
         dialog.show()
     }
 
@@ -733,13 +730,13 @@ class MainActivity : AppCompatActivity() {
             textSize = 19f
             letterSpacing = 0.06f
             setTextColor(getColor(R.color.text_main))
-            text = colored("NEVER CLOSE ", 0, "[ ${apps.size} ]", Hud.CYAN)
+            text = colored(getString(R.string.never_close_caps) + " ", 0, "[ ${apps.size} ]", Hud.CYAN)
         })
         box.addView(TextView(this).apply {
             text = if (apps.isEmpty()) {
-                "Apps on this list are never closed by Close All. To add one, tap the pin next to it in the launched apps list."
+                getString(R.string.never_close_empty)
             } else {
-                "Close All skips these apps."
+                getString(R.string.never_close_skips)
             }
             textSize = 13f
             setTextColor(getColor(R.color.text_dim))
@@ -768,13 +765,13 @@ class MainActivity : AppCompatActivity() {
                 setPadding((12 * d).toInt(), 0, (8 * d).toInt(), 0)
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(Button(this).apply {
-                text = "Remove"
+                text = getString(R.string.btn_remove)
                 isAllCaps = false
                 textSize = 14f
                 stateListAnimator = null
                 setTextColor(getColor(R.color.text_main))
                 background = Hud.button(this@MainActivity, Hud.CYAN)
-                contentDescription = "Remove ${app.label} from Never close"
+                contentDescription = getString(R.string.remove_from_never_desc, app.label)
                 setOnClickListener { setNeverClose(app, false) }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (46 * d).toInt()))
             rows.addView(row, LinearLayout.LayoutParams(
@@ -789,7 +786,7 @@ class MainActivity : AppCompatActivity() {
         }.apply { addView(rows) }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         box.addView(Button(this).apply {
-            text = "Done"
+            text = getString(R.string.btn_done)
             isAllCaps = false
             textSize = 16f
             stateListAnimator = null
@@ -817,7 +814,7 @@ class MainActivity : AppCompatActivity() {
         }
         val targets = currentApps.filter { !it.isProtected }
         if (targets.isEmpty()) {
-            toast("No launched apps to close. All clean!")
+            toast(getString(R.string.no_apps_to_close))
             return
         }
         if (tvGuided) {
@@ -840,8 +837,8 @@ class MainActivity : AppCompatActivity() {
     /** Just the words: no text under CLOSE ALL or CLEAR CACHE (Ricky). Free counts show as toasts. */
     private fun updateSweepLabel() {
         if (busy) return
-        sweepButton.text = "CLOSE ALL & CLEAN"
-        cacheButton.text = "CLEAR CACHE"
+        sweepButton.text = getString(R.string.close_all_clean)
+        cacheButton.text = getString(R.string.clear_cache_caps)
     }
 
     // The closing animation: the TV's right-hand ram, or the one combined ram on phones
@@ -865,7 +862,7 @@ class MainActivity : AppCompatActivity() {
         sweepButton.visibility = View.VISIBLE
         sweepButton.isEnabled = false
         sweepButton.background = Hud.button(this, Hud.GREEN)   // green while it closes
-        sweepButton.text = if (cacheOnly) "[ CLEARING CACHE… ]" else "[ CLOSING… ]"
+        sweepButton.text = if (cacheOnly) getString(R.string.progress_clearing) else getString(R.string.progress_closing)
         cacheButton.isEnabled = false
         resultText.visibility = View.GONE
         gaugeStart()
@@ -890,8 +887,8 @@ class MainActivity : AppCompatActivity() {
             val app = pendingCacheApp!!
             pendingCacheApp = null
             cacheCleared.add(app.packageName)
-            val freed = if (result.cacheFreed > 0) "${AppAdapter.formatBytes(result.cacheFreed)} freed" else "nothing much was stored"
-            toast("${app.label}: cache cleared, $freed. Now tap ✕ to close it.")
+            val freed = if (result.cacheFreed > 0) getString(R.string.freed_amount, AppAdapter.formatBytes(result.cacheFreed)) else getString(R.string.nothing_stored)
+            toast(getString(R.string.cache_cleared_tap_x, app.label, freed))
             allAppsAdapter?.notifyDataSetChanged()
             mainAdapter.notifyDataSetChanged()
             refresh()
@@ -902,15 +899,16 @@ class MainActivity : AppCompatActivity() {
             // the result pops in where the CLEAR CACHE button was, for 10 seconds
             val n = result.closed
             findViewById<TextView>(R.id.cacheLine1).text =
-                if (n > 0) "Cleared the cache of $n app${if (n == 1) "" else "s"}" else "Cache cleared"
+                if (n > 0) resources.getQuantityString(R.plurals.cleared_cache_of_n, n, n) else getString(R.string.cache_cleared)
             val line2 = android.text.SpannableStringBuilder()
             if (result.cacheFreed > 0) {
-                line2.append(AppAdapter.formatBytes(result.cacheFreed))
-                line2.setSpan(android.text.style.RelativeSizeSpan(1.2f), 0, line2.length, 0)
-                line2.setSpan(android.text.style.ForegroundColorSpan(Hud.PURPLE), 0, line2.length, 0)
-                line2.append(" freed!")
+                val amount = AppAdapter.formatBytes(result.cacheFreed)
+                line2.append(getString(R.string.freed_excl, amount))
+                val at = line2.indexOf(amount).coerceAtLeast(0)
+                line2.setSpan(android.text.style.RelativeSizeSpan(1.2f), at, at + amount.length, 0)
+                line2.setSpan(android.text.style.ForegroundColorSpan(Hud.PURPLE), at, at + amount.length, 0)
             } else {
-                line2.append("Nothing much was stored")
+                line2.append(getString(R.string.nothing_stored_cap))
             }
             findViewById<TextView>(R.id.cacheLine2).text = line2
             popInPlace(cacheButton, cacheDoneView)
@@ -928,10 +926,10 @@ class MainActivity : AppCompatActivity() {
                 System.currentTimeMillis(), result.closed, ramBeforeSweep, sweeper.availableRam(), result.cacheFreed))
         }
         // no text under the buttons: everything shows in place of the CLOSE ALL button
-        if (failed > 0) toast("$failed app${if (failed == 1) "" else "s"} couldn't be closed")
+        if (failed > 0) toast(resources.getQuantityString(R.plurals.couldnt_close_n, failed, failed))
         if (result.closed == 0 && failed == 0) {
-            findViewById<TextView>(R.id.beforeText).text = "All clean"
-            findViewById<TextView>(R.id.nowText).text = "Nothing needed closing"
+            findViewById<TextView>(R.id.beforeText).text = getString(R.string.all_clean)
+            findViewById<TextView>(R.id.nowText).text = getString(R.string.nothing_needed)
             findViewById<TextView>(R.id.cacheFreedText)?.visibility = View.GONE
             popInPlace(sweepButton, allCleanView)
             beforeNowJob = lifecycleScope.launch {
@@ -943,18 +941,17 @@ class MainActivity : AppCompatActivity() {
         if (result.closed > 0 && ramBeforeSweep > 0) {
             // Before / Now available memory pops in where the button was, for 10 seconds
             val now = sweeper.availableRam()
-            findViewById<TextView>(R.id.beforeText).text = "Before: ${gb1(ramBeforeSweep)} available"
-            val nowLine = android.text.SpannableStringBuilder("Now: ")
-            val st = nowLine.length
-            nowLine.append(gb1(now))
-            nowLine.setSpan(android.text.style.RelativeSizeSpan(1.2f), st, nowLine.length, 0)
-            nowLine.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, nowLine.length, 0)
-            nowLine.append(" available")
+            findViewById<TextView>(R.id.beforeText).text = getString(R.string.before_available, gb1(ramBeforeSweep))
+            val nowGb = gb1(now)
+            val nowLine = android.text.SpannableStringBuilder(getString(R.string.now_available, nowGb))
+            val st = nowLine.indexOf(nowGb).coerceAtLeast(0)
+            nowLine.setSpan(android.text.style.RelativeSizeSpan(1.2f), st, st + nowGb.length, 0)
+            nowLine.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, st + nowGb.length, 0)
             findViewById<TextView>(R.id.nowText).text = nowLine
             findViewById<TextView>(R.id.cacheFreedText)?.apply {
                 visibility = View.VISIBLE
-                text = if (result.cacheFreed > 0) "Cache cleared · ${AppAdapter.formatBytes(result.cacheFreed)} freed"
-                    else "Cache cleared"
+                text = if (result.cacheFreed > 0) getString(R.string.cache_cleared_freed, AppAdapter.formatBytes(result.cacheFreed))
+                    else getString(R.string.cache_cleared)
             }
             popInPlace(sweepButton, allCleanView)
             beforeNowJob = lifecycleScope.launch {
@@ -1003,17 +1000,16 @@ class MainActivity : AppCompatActivity() {
     /** App Closer couldn't press the buttons on this device: show what it saw so it can be fixed. */
     private fun showReport(report: String) {
         AlertDialog.Builder(this)
-            .setTitle("App Closer needs a tweak for this device")
+            .setTitle(R.string.tweak_title)
             .setMessage(
-                "It couldn't find or press the Force stop button on this device's Settings screens. " +
-                    "Copy this report and send it to the developer so it can be fixed:\n\n" + report.take(1500)
+                getString(R.string.tweak_msg) + "\n\n" + report.take(1500)
             )
-            .setPositiveButton("Copy report") { _, _ ->
+            .setPositiveButton(R.string.btn_copy_report) { _, _ ->
                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 cm.setPrimaryClip(android.content.ClipData.newPlainText("App Closer report", report))
-                toast("Report copied")
+                toast(getString(R.string.report_copied))
             }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(R.string.btn_close, null)
             .show()
     }
 
@@ -1022,23 +1018,23 @@ class MainActivity : AppCompatActivity() {
     private fun showOptions(app: RunningApp) {
         val actions = mutableListOf<Pair<String, () -> Unit>>()
         if (app.isProtected) {
-            actions.add("Remove from Never close" to { setNeverClose(app, false) })
+            actions.add(getString(R.string.remove_from_never) to { setNeverClose(app, false) })
         } else {
-            actions.add("Never close it" to { setNeverClose(app, true) })
+            actions.add(getString(R.string.never_close_it) to { setNeverClose(app, true) })
         }
-        actions.add("Clear its cache" to { clearCache(app) })
+        actions.add(getString(R.string.clear_its_cache) to { clearCache(app) })
         if (getSharedPreferences("auto_start", MODE_PRIVATE).getBoolean("blocked_" + app.packageName, false)) {
-            actions.add("Stop it auto-starting (not allowed for this app)" to {
-                toast("Your phone doesn't allow this for ${app.label}")
+            actions.add(getString(R.string.stop_autostart_not_allowed) to {
+                toast(getString(R.string.phone_doesnt_allow, app.label))
             })
         } else {
-            actions.add("Stop it auto-starting" to { stopAutoStart(app) })
+            actions.add(getString(R.string.stop_autostart) to { stopAutoStart(app) })
         }
-        actions.add("App info" to { openAppInfo(app) })
+        actions.add(getString(R.string.app_info) to { openAppInfo(app) })
         AlertDialog.Builder(this)
-            .setTitle(if (app.isSystem) "${app.label} · built-in app" else app.label)
+            .setTitle(if (app.isSystem) getString(R.string.app_builtin_title, app.label) else app.label)
             .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.btn_cancel, null)
             .show()
     }
 
@@ -1046,21 +1042,21 @@ class MainActivity : AppCompatActivity() {
     private fun closeOne(app: RunningApp) {
         if (busy) return
         if (app.isProtected) {
-            toast("${app.label} is on your Never close list")
+            toast(getString(R.string.on_never_close, app.label))
             return
         }
         val svc = SweepAccessibilityService.instance
         if (svc == null) {
             if (!isTv) { showSetupIntro(); return }
             // TV without the switch: open its page so the person can press Force stop
-            toast("Press Force stop, then OK, then come back")
+            toast(getString(R.string.press_force_stop))
             openAppInfo(app)
             return
         }
         val pro = Unlock.isUnlocked(this)
         if (!pro && app.packageName !in cacheCleared) {
             // free: two steps per app, cache first (Ricky's free / Pro plan)
-            toast("First clear ${app.label}'s cache with the purple broom, then tap ✕")
+            toast(getString(R.string.first_clear_cache, app.label))
             return
         }
         cacheCleared.remove(app.packageName)
@@ -1075,7 +1071,7 @@ class MainActivity : AppCompatActivity() {
         val svc = SweepAccessibilityService.instance
         if (svc == null) {
             if (!isTv) { showSetupIntro(); return }
-            toast("Select Clear cache, then OK, then come back")
+            toast(getString(R.string.select_clear_cache))
             openAppInfo(app)
             return
         }
@@ -1103,7 +1099,7 @@ class MainActivity : AppCompatActivity() {
         }
         val targets = currentApps.filter { !it.isProtected }
         if (targets.isEmpty()) {
-            toast("No launched apps to clear")
+            toast(getString(R.string.no_apps_to_clear))
             return
         }
         cacheOnly = true
@@ -1112,8 +1108,8 @@ class MainActivity : AppCompatActivity() {
             if (!Unlock.isUnlocked(this)) {
                 Unlock.useCacheClean(this)
                 val left = Unlock.freeCacheCleansLeft(this)
-                toast(if (left == 0) "That was your last free cache clean"
-                    else "Free cache clean ${Unlock.cacheCleansUsed(this)} of ${Unlock.FREE_CACHE_CLEANS}")
+                toast(if (left == 0) getString(R.string.last_free_cache)
+                    else getString(R.string.free_cache_n, Unlock.cacheCleansUsed(this), Unlock.FREE_CACHE_CLEANS))
             }
         } else {
             cacheOnly = false
@@ -1123,7 +1119,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setNeverClose(app: RunningApp, never: Boolean) {
         sweeper.setNeverClose(app.packageName, never)
-        toast(if (never) "${app.label} will never be closed by Close All" else "${app.label} removed from Never close")
+        toast(if (never) getString(R.string.will_never_close, app.label) else getString(R.string.removed_never, app.label))
         showList(currentApps.map { if (it.packageName == app.packageName) it.copy(isProtected = never) else it })
         showNeverClose()
     }
@@ -1143,7 +1139,7 @@ class MainActivity : AppCompatActivity() {
         guidedClosed = 0
         guidedRamBefore = sweeper.availableRam()
         sweepButton.isEnabled = true
-        sweepButton.text = "STOP"
+        sweepButton.text = getString(R.string.stop_caps)
         sweepButton.setOnClickListener { finishGuided() }
         openNextGuided()
     }
@@ -1157,9 +1153,9 @@ class MainActivity : AppCompatActivity() {
         guidedCurrent = app
         val n = guidedTotal - guidedQueue.size
         gaugeProgress(100f * (n - 1) / guidedTotal)
-        resultText.text = "Closing $n of $guidedTotal: ${app.label}"
+        resultText.text = getString(R.string.closing_n_of, n, guidedTotal, app.label)
         resultText.visibility = View.VISIBLE
-        Toast.makeText(this, "${app.label} ($n of $guidedTotal): press Force stop, OK, then Back", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, getString(R.string.tv_guided_toast, app.label, n, guidedTotal), Toast.LENGTH_LONG).show()
         try {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}")))
         } catch (_: ActivityNotFoundException) {
@@ -1182,7 +1178,7 @@ class MainActivity : AppCompatActivity() {
             finishGuided()
             return
         }
-        resultText.text = "Next: ${guidedQueue.first().label}  ·  press STOP to finish now"
+        resultText.text = getString(R.string.next_app, guidedQueue.first().label)
         resultText.visibility = View.VISIBLE
         sweepButton.requestFocus()
         guidedNextJob?.cancel()
@@ -1206,7 +1202,7 @@ class MainActivity : AppCompatActivity() {
         guidedQueue.clear()
         sweepButton.setOnClickListener { sweepAll() }
         sweepButton.isEnabled = false
-        sweepButton.text = "FINISHING…"
+        sweepButton.text = getString(R.string.finishing)
         lifecycleScope.launch {
             delay(2000)   // give Android a moment to reclaim the memory before the "after" reading
             val result = SweepResult(
@@ -1240,16 +1236,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun showSetupFirst() {
         AlertDialog.Builder(this)
-            .setTitle("Initial Setup needed")
-            .setMessage("Please complete Initial Setup first. It's a one-time step that lets App Closer close apps for you.")
-            .setPositiveButton("Start Initial Setup") { _, _ -> showTvAutoSteps() }
-            .setNegativeButton("Not now", null)
+            .setTitle(R.string.setup_needed_title)
+            .setMessage(R.string.setup_needed_msg)
+            .setPositiveButton(R.string.start_setup) { _, _ -> showTvAutoSteps() }
+            .setNegativeButton(R.string.btn_not_now, null)
             .show()
     }
 
     private fun showTvAutoSteps() {
         if (SweepAccessibilityService.isEnabledInSettings(this)) {
-            toast("App Closer is starting up. Try again in a moment.")
+            toast(getString(R.string.starting_up))
             return
         }
         showAccessibilityDisclosure { showTvSwitchSteps() }
@@ -1257,18 +1253,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun showTvSwitchSteps() {
         AlertDialog.Builder(this)
-            .setTitle("Initial setup")
+            .setTitle(R.string.tv_setup_title)
             .setMessage(
-                "App Closer can press Force stop and OK on each app for you, and go back by itself.\n\n" +
-                    "Switch it on once:\n" +
-                    "1. Select \"Open Accessibility\" below.\n" +
-                    "2. Scroll to the bottom of the list and select App Closer.\n" +
-                    "3. Switch it on and choose OK.\n" +
-                    "4. Press Back on the remote to return here.\n\n" +
-                    "You can switch it off again in the same place."
+                getString(R.string.tv_setup_msg)
             )
-            .setPositiveButton("Open Accessibility") { _, _ -> openAccessibilitySettings() }
-            .setNegativeButton("Not now", null)
+            .setPositiveButton(R.string.open_accessibility) { _, _ -> openAccessibilitySettings() }
+            .setNegativeButton(R.string.btn_not_now, null)
             .show()
     }
 
@@ -1293,7 +1283,7 @@ class MainActivity : AppCompatActivity() {
                 "[cache]" to R.drawable.ic_cache_round,
                 "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark,
                 "[closeall]" to R.drawable.close_all_mini, "[results]" to R.drawable.results_mini, "[lock]" to R.drawable.ic_padlock,
-                "[bell]" to R.drawable.ic_bell, "[toggle]" to R.drawable.ic_toggle)) {
+                "[bell]" to R.drawable.ic_bell, "[toggle]" to R.drawable.ic_toggle, "[lang]" to R.drawable.ic_lang_round)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
                 val icon = androidx.core.content.ContextCompat.getDrawable(this, res)!!
@@ -1320,38 +1310,13 @@ class MainActivity : AppCompatActivity() {
     private fun showHelp() {
         // headings start with ## : shown bold, in the blue of the ? button (Ricky)
         val text = iconText(
-            "##LAUNCHED APPS\n" +
-                "Apps you've opened that can still run in the background. Scroll the list to see them all, " +
-                "and tap an app for more options.\n\n" +
-                "##[closeall]\n" +
-                "Clears the cache of every app in the list and closes it, except pinned apps. " +
-                "Please don't touch the screen while the ram works. " +
-                "Afterwards you'll see the memory and space freed.\n\n" +
-                "##PREVIOUS CLEAN RESULTS\n" +
-                "[results]\n" +
-                "Tap the green tab above Close All & Clean to see your last 3 cleans: when, how many apps, memory and cache freed.\n\n" +
-                "##CLEAR CACHE AND CLOSE\n" +
-                "[cache] clears cache. [x] closes app.\n\n" +
-                "##NEVER CLOSE\n" +
-                "Pin [pin] an app so it's never closed. Tap the pin again to unpin. " +
-                "NEVER CLOSE at the top of the list shows your pinned apps.\n\n" +
-                "##SWITCHES\n" +
-                "[toggle] My apps: ones you installed.\n[toggle] Built-in apps: ones that came with your phone, like Chrome.\n\n" +
-                "##OTHER\n" +
-                "[help] opens this guide. [exit] closes App Closer (it asks first).\n\n" +
-                "##ANNOYED BY AUTO-STARTING APPS?\n" +
-                "Some apps start again by themselves. Tap the link under the list for tips on stopping them " +
-                "in your phone's own settings. With [lock]\u00A0{Pro}, one tap stops it auto-starting.\n\n" +
-                "##FREE AND [lock]\u00A0{PRO}\n" +
-                "Free: ${Unlock.FREE_CLEANS} uses of [closeall], then [cache] then [x] one app at a time.\n" +
-                "[lock]\u00A0{Pro} (pay once): unlimited [closeall], which clears the cache and closes every app in one tap, " +
-                "and one-tap Stop it auto-starting.", 18f
+            getString(R.string.help_body, Unlock.FREE_CLEANS), 18f
         )
         AlertDialog.Builder(this)
             .setIcon(R.drawable.ic_guide_book)
-            .setTitle("How App Closer works")
+            .setTitle(R.string.help_title)
             .setMessage(headings(text))
-            .setPositiveButton("Got it", null)
+            .setPositiveButton(R.string.btn_got_it, null)
             .show()
     }
 
@@ -1395,46 +1360,30 @@ class MainActivity : AppCompatActivity() {
     /** PREVIOUS CLEAN RESULTS: the last 3 CLOSE ALL & CLEAN runs. */
     private fun showCleanHistory() {
         val list = CleanHistory.load(this)
-        val fmt = java.text.SimpleDateFormat("EEE d MMM yyyy, HH:mm", java.util.Locale.UK)
+        val fmt = java.text.SimpleDateFormat("EEE d MMM yyyy, HH:mm", resources.configuration.locales[0])
         val sb = android.text.SpannableStringBuilder()
-        if (list.isEmpty()) sb.append("No cleans yet. Press CLOSE ALL & CLEAN and the results will show here.")
+        if (list.isEmpty()) sb.append(getString(R.string.no_cleans_yet))
         list.forEachIndexed { i, e ->
             if (i > 0) sb.append("\n\n")
             val st = sb.length
             sb.append(fmt.format(java.util.Date(e.time)))
             sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, sb.length, 0)
             sb.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, sb.length, 0)
-            sb.append("\n${e.closed} app${if (e.closed == 1) "" else "s"} closed")
-            if (e.before > 0) sb.append("\nMemory available: ${gb1(e.before)} before, ${gb1(e.after)} after")
-            sb.append("\nCache cleared: ${if (e.cacheFreed > 0) AppAdapter.formatBytes(e.cacheFreed) + " freed" else "nothing much was stored"}")
+            sb.append("\n").append(resources.getQuantityString(R.plurals.apps_closed_n, e.closed, e.closed))
+            if (e.before > 0) sb.append("\n").append(getString(R.string.memory_before_after, gb1(e.before), gb1(e.after)))
+            sb.append("\n").append(getString(R.string.cache_cleared_line, if (e.cacheFreed > 0) getString(R.string.freed_amount, AppAdapter.formatBytes(e.cacheFreed)) else getString(R.string.nothing_stored)))
         }
         AlertDialog.Builder(this)
-            .setTitle("Previous clean results")
+            .setTitle(R.string.history_title)
             .setMessage(sb)
-            .setPositiveButton("OK", null)
+            .setPositiveButton(R.string.btn_ok, null)
             .show()
     }
 
     /** "Annoyed by auto-starting apps?": tips done in the phone's own settings, with shortcuts there. */
     private fun showAutoStartTips() {
         val tips = headings(iconText(
-            "Some apps start again by themselves after they're closed. App Closer can't stop that, " +
-                "but your phone's own settings can.\n\n" +
-                "##SAMSUNG: PUT APPS TO SLEEP\n" +
-                "Settings > Battery (or Battery and device care > Battery) > Background usage limits > " +
-                "Deep sleeping apps > +. Pick apps you rarely use: they'll only run when you open them.\n\n" +
-                "##ONE APP AT A TIME\n" +
-                "Settings > Apps > tap the app > Battery (or App battery usage) > Restricted. " +
-                "On some Android phones, switch off Allow background usage instead.\n" +
-                "\n" +
-                "##[lock]\u00A0{PRO}: LET APP CLOSER DO IT\n" +
-                "Tap an app in App Closer's list and choose Stop it auto-starting. App Closer opens its Battery " +
-                "settings and sets it to Restricted for you. You can undo it any time.\n\n" +
-                "##BUILT-IN APPS YOU NEVER USE\n" +
-                "Settings > Apps > tap the app > Disable (or Turn off). You can turn it back on any time. " +
-                "Some apps can't be turned off.\n\n" +
-                "##LEAVE THESE ALONE\n" +
-                "Messages, alarms, email, maps, and health or watch apps need to run in the background to work properly.", 18f
+            getString(R.string.autostart_tips) + getString(R.string.autostart_tips_pro) + getString(R.string.autostart_tips_end), 18f
         ))
         // bottom row, in Ricky's order: Go to » Apps · Battery settings · Close
         val d = resources.displayMetrics.density
@@ -1464,27 +1413,27 @@ class MainActivity : AppCompatActivity() {
             gravity = android.view.Gravity.CENTER_VERTICAL
             setPadding((22 * d).toInt(), (4 * d).toInt(), (14 * d).toInt(), (14 * d).toInt())
             addView(TextView(this@MainActivity).apply {
-                text = "Go to »"
+                text = getString(R.string.go_to)
                 textSize = 16f
                 typeface = font
                 maxLines = 1
                 setTextColor(getColor(R.color.text_dim))
                 setPadding(0, 0, (8 * d).toInt(), 0)
             })
-            addView(link("Apps", 0xFF8FD0FF.toInt(), true) {
+            addView(link(getString(R.string.apps), 0xFF8FD0FF.toInt(), true) {
                 try {
                     startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
                 } catch (_: Exception) {
-                    toast("Open Settings, then Apps")
+                    toast(getString(R.string.open_settings_apps))
                 }
             })
             addView(gap())
-            addView(link("Battery settings", 0xFF8FD0FF.toInt(), true) { openBatterySettings() })
+            addView(link(getString(R.string.battery_settings), 0xFF8FD0FF.toInt(), true) { openBatterySettings() })
             addView(gap())
-            addView(link("Close", getColor(R.color.text_dim), false) { })
+            addView(link(getString(R.string.btn_close), getColor(R.color.text_dim), false) { })
         }
         dialog = AlertDialog.Builder(this)
-            .setTitle("Annoyed by auto-starting apps?")
+            .setTitle(R.string.autostart_title)
             .setMessage(tips)
             .setView(row)
             .create()
@@ -1541,7 +1490,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         openSettingsUri(Settings.ACTION_SETTINGS, null)
-        toast(if (isTv) "Select Accessibility, then App Closer at the bottom" else "Tap Accessibility, then App Closer")
+        toast(getString(if (isTv) R.string.select_accessibility_tv else R.string.tap_accessibility))
     }
 
     private fun openSettingsUri(action: String, uri: String?) {
@@ -1563,8 +1512,8 @@ class MainActivity : AppCompatActivity() {
         if (++titleTaps >= 7) {
             titleTaps = 0
             when (Unlock.toggleOwnerUnlock(this)) {
-                true -> toast("Unlocked (test mode)")
-                false -> toast("Locked: paywall test mode. Tap 7 times again to unlock.")
+                true -> toast(getString(R.string.unlocked_test))
+                false -> toast(getString(R.string.locked_test))
                 null -> Unit
             }
             updateSweepLabel()
@@ -1576,7 +1525,7 @@ class MainActivity : AppCompatActivity() {
         if (Unlock.isUnlocked(this)) return
         Unlock.useClean(this)
         val left = Unlock.freeCleansLeft(this)
-        toast(if (left == 0) "That was your last free clean" else "Free clean ${Unlock.cleansUsed(this)} of ${Unlock.FREE_CLEANS}")
+        toast(if (left == 0) getString(R.string.last_free_clean) else getString(R.string.free_clean_n, Unlock.cleansUsed(this), Unlock.FREE_CLEANS))
     }
 
     /** The App Closer Pro screen: their own results, what's included, one button. */
@@ -1589,60 +1538,53 @@ class MainActivity : AppCompatActivity() {
         val svc = SweepAccessibilityService.instance
         if (!Unlock.isUnlocked(this) || svc == null) {
             AlertDialog.Builder(this)
-                .setTitle("Stop ${app.label} auto-starting")
+                .setTitle(getString(R.string.stop_x_autostart, app.label))
                 .setMessage(gold(iconText(
-                    (if (svc == null) "" else "With [lock]\u00A0{Pro}, App Closer does this for you in one tap.\n\n") +
-                        "To do it yourself: tap Open App info, then Battery, then Restricted. " +
-                        "On some phones, switch off Allow background usage (or activity) instead.\n\n" +
-                        "${app.label} will then only run when you open it. Some apps may still start for alarms or messages.", 16f
+                    (if (svc == null) "" else getString(R.string.manual_pro_line)) +
+                        getString(R.string.manual_steps, app.label), 16f
                 )))
-                .setPositiveButton("Open App info") { _, _ -> openAppInfo(app) }
-                .apply { if (svc != null) setNeutralButton("Get Pro") { _, _ -> showUnlock(reason = "Stop auto-starting is part of Pro.") } }
-                .setNegativeButton("Cancel", null)
+                .setPositiveButton(R.string.open_app_info) { _, _ -> openAppInfo(app) }
+                .apply { if (svc != null) setNeutralButton(R.string.get_pro) { _, _ -> showUnlock(reason = getString(R.string.stop_autostart_is_pro)) } }
+                .setNegativeButton(R.string.btn_cancel, null)
                 .show()
             return
         }
         AlertDialog.Builder(this)
-            .setTitle("Stop ${app.label} auto-starting?")
-            .setMessage("App Closer will open ${app.label}'s Battery settings and set it to Restricted, " +
-                "so it only runs when you open it. Notifications from it may be late. " +
-                "You can undo this any time in Settings > Apps > ${app.label} > Battery.")
-            .setPositiveButton("Stop it") { _, _ ->
+            .setTitle(getString(R.string.stop_x_autostart_q, app.label))
+            .setMessage(getString(R.string.confirm_restrict_msg, app.label))
+            .setPositiveButton(R.string.stop_it) { _, _ ->
                 busy = true
                 val started = svc.restrictBackground(app.packageName, app.label) { result, report ->
                     busy = false
                     when (result) {
                         SweepAccessibilityService.Restrict.DONE ->
-                            toast("${app.label} is set to Restricted, so it shouldn't run in the background.")
+                            toast(getString(R.string.set_restricted, app.label))
                         SweepAccessibilityService.Restrict.BLOCKED -> {
                             // remember it, so the option shows as not available next time
                             getSharedPreferences("auto_start", MODE_PRIVATE).edit()
                                 .putBoolean("blocked_" + app.packageName, true).apply()
                             AlertDialog.Builder(this)
-                                .setTitle("Not allowed for ${app.label}")
-                                .setMessage("Your phone doesn't allow this for ${app.label}: the option is greyed out. " +
-                                    "It's a protected part of the phone, so it can't be stopped from starting.")
-                                .setPositiveButton("OK", null)
+                                .setTitle(getString(R.string.not_allowed_title, app.label))
+                                .setMessage(getString(R.string.not_allowed_msg, app.label))
+                                .setPositiveButton(R.string.btn_ok, null)
                                 .show()
                         }
                         SweepAccessibilityService.Restrict.FAILED -> AlertDialog.Builder(this)
-                            .setTitle("Couldn't finish it automatically")
-                            .setMessage("Your phone's battery page for ${app.label} looks different from the ones App Closer knows. " +
-                                "Tap Open App info, then the battery option, then Restricted (or switch off background usage).\n\n" +
-                                "Copy report helps fix this for your phone.")
-                            .setPositiveButton("Open App info") { _, _ -> openAppInfo(app) }
-                            .setNeutralButton("Copy report") { _, _ ->
+                            .setTitle(R.string.couldnt_finish_title)
+                            .setMessage(getString(R.string.couldnt_finish_msg, app.label))
+                            .setPositiveButton(R.string.open_app_info) { _, _ -> openAppInfo(app) }
+                            .setNeutralButton(R.string.btn_copy_report) { _, _ ->
                                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                 cm.setPrimaryClip(android.content.ClipData.newPlainText("App Closer report", report))
-                                toast("Report copied")
+                                toast(getString(R.string.report_copied))
                             }
-                            .setNegativeButton("Close", null)
+                            .setNegativeButton(R.string.btn_close, null)
                             .show()
                     }
                 }
                 if (!started) busy = false
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.btn_cancel, null)
             .show()
     }
 
@@ -1661,15 +1603,20 @@ class MainActivity : AppCompatActivity() {
             buy.setPadding((24 * resources.displayMetrics.density).toInt(), 0, (24 * resources.displayMetrics.density).toInt(), 0)
         }
         val closed = Unlock.totalClosed(this)
-        val used = reason ?: if (cache) "You've used your ${Unlock.FREE_CACHE_CLEANS} free cache cleans."
-            else "You've used your ${Unlock.FREE_CLEANS} free Close All cleans."
+        val used = reason ?: if (cache) getString(R.string.used_free_cache, Unlock.FREE_CACHE_CLEANS)
+            else getString(R.string.used_free_cleans, Unlock.FREE_CLEANS)
         stats.text = if (closed > 0) {
-            colored("You've closed ", 0, "$closed apps", Hud.RED, " with App Closer.\n$used", 0)
+            run {
+                val n = resources.getQuantityString(R.plurals.apps_n, closed, closed)
+                val line = getString(R.string.closed_with, n)
+                val at = line.indexOf(n).coerceAtLeast(0)
+                colored(line.substring(0, at), 0, n, Hud.RED, line.substring(at + n.length) + "\n" + used, 0)
+            }
         } else {
             used
         }
         fun setPrice() {
-            buy.text = Unlock.price()?.let { "GET PRO FOR $it · ONE-OFF" } ?: "GET PRO · ONE-OFF"
+            buy.text = Unlock.price()?.let { getString(R.string.get_pro_for, it) } ?: getString(R.string.get_pro_oneoff)
         }
         setPrice()
         Unlock.connect(this) { if (unlockDialog?.isShowing == true) setPrice() }
@@ -1678,9 +1625,9 @@ class MainActivity : AppCompatActivity() {
         buy.setOnClickListener { Unlock.buy(this)?.let { toast(it) } }
         view.findViewById<Button>(R.id.unlockLater).setOnClickListener { dialog.dismiss() }
         view.findViewById<Button>(R.id.unlockRestore).setOnClickListener {
-            toast("Checking Google Play…")
+            toast(getString(R.string.checking_play))
             Unlock.connect(this) {
-                if (!Unlock.isUnlocked(this)) toast("No purchase found on this Google account")
+                if (!Unlock.isUnlocked(this)) toast(getString(R.string.no_purchase))
             }
         }
         unlockDialog = dialog
@@ -1730,7 +1677,7 @@ class MainActivity : AppCompatActivity() {
         val used = info.totalMem - info.availMem
         ramGauge.setPercent(used * 100f / info.totalMem)
         ramUsedText.text = colored(gb(used), Hud.RED, " / ", 0xFF5C7F99.toInt(), gb(info.totalMem), Hud.GREEN)
-        ramFreeText.text = "${gb(info.availMem)} AVAILABLE"
+        ramFreeText.text = getString(R.string.gb_available, gb(info.availMem))
     }
 
     /** 2.8 GB style */
@@ -1740,6 +1687,14 @@ class MainActivity : AppCompatActivity() {
     private fun gb(bytes: Long): String {
         val v = bytes / 1024.0 / 1024.0 / 1024.0
         return String.format("%.2f", v).trimEnd('0').trimEnd('.') + " GB"
+    }
+
+    /** Keeps [v] on one line, shrinking its text (down to 10sp) when a translation is too long. */
+    private fun fitOneLine(v: TextView) {
+        val maxSp = (v.textSize / resources.displayMetrics.scaledDensity).toInt().coerceAtLeast(11)
+        v.maxLines = 1
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            v, 10, maxSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()

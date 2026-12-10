@@ -105,7 +105,21 @@ class SweepAccessibilityService : AccessibilityService() {
     }
     private var overlay: View? = null
     /** "Closing" or "Clearing cache" on the cover screen. */
-    private var verb = "Closing"
+    private var verb = ""
+
+    /**
+     * The service's words in the language picked in App Closer. Android 13+ does this by itself;
+     * older phones only switch activities, so the overlay asks for the chosen language here.
+     */
+    private fun tr(id: Int, vararg args: Any): String {
+        val locales = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
+        val ctx = if (android.os.Build.VERSION.SDK_INT < 33 && !locales.isEmpty) {
+            val conf = android.content.res.Configuration(resources.configuration)
+            conf.setLocale(locales[0])
+            createConfigurationContext(conf)
+        } else this
+        return ctx.getString(id, *args)
+    }
     private val isTv by lazy { packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) }
     private val tvRows = HashMap<String, View>()
     private var tvRemaining = 0
@@ -162,7 +176,7 @@ class SweepAccessibilityService : AccessibilityService() {
     ): Boolean {
         if (busy) return false
         busy = true
-        verb = if (forceStop) "Closing" else "Clearing cache"
+        verb = tr(if (forceStop) R.string.verb_closing else R.string.verb_clearing)
         scope.launch {
             val sweeper = Sweeper(applicationContext)
             val ramBefore = sweeper.availableRam()
@@ -239,7 +253,7 @@ class SweepAccessibilityService : AccessibilityService() {
     fun restrictBackground(pkg: String, label: String, done: (Restrict, String) -> Unit): Boolean {
         if (busy) return false
         busy = true
-        verb = "Stopping auto-start"
+        verb = tr(R.string.verb_stopping)
         scope.launch {
             var ok = Restrict.FAILED
             restrictLog.setLength(0)
@@ -658,7 +672,7 @@ class SweepAccessibilityService : AccessibilityService() {
         row.animate().alpha(0f).setDuration(250).withEndAction {
             (row.parent as? android.view.ViewGroup)?.removeView(row)
         }.start()
-        overlay?.findViewById<TextView>(R.id.overlayCount)?.text = "Apps left to clean: $tvRemaining"
+        overlay?.findViewById<TextView>(R.id.overlayCount)?.text = tr(R.string.apps_left, tvRemaining)
     }
 
     /** TV cover: one row per app (icon + name), like App Closer's own list. */
@@ -667,7 +681,7 @@ class SweepAccessibilityService : AccessibilityService() {
         val dp = resources.displayMetrics.density
         tvRows.clear()
         tvRemaining = apps.size
-        v.findViewById<TextView>(R.id.overlayCount)?.text = "Apps left to clean: $tvRemaining"
+        v.findViewById<TextView>(R.id.overlayCount)?.text = tr(R.string.apps_left, tvRemaining)
         for ((pkg, label) in apps) {
             val row = android.widget.LinearLayout(this).apply {
                 orientation = android.widget.LinearLayout.HORIZONTAL
@@ -723,7 +737,7 @@ class SweepAccessibilityService : AccessibilityService() {
         val v = overlay ?: return
         v.post {
             v.findViewById<TextView>(R.id.overlayStatus)?.text =
-                if (isTv) "$verb: $label ($index of $total)" else "$verb $index of $total"
+                if (isTv) tr(R.string.progress_tv, verb, label, index, total) else tr(R.string.progress_phone, verb, index, total)
             v.findViewById<TextView>(R.id.overlayApp)?.text = label
         }
     }

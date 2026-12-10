@@ -41,7 +41,7 @@
             android:gravity="center_horizontal"
             android:letterSpacing="0.06"
             android:paddingTop="6dp"
-            android:text="PREVIOUS CLEAN RESULTS"
+            android:text="@string/previous_clean_results"
             android:textColor="#FF2EE68A"
             android:textSize="15sp" />
 
@@ -59,7 +59,7 @@
             android:shadowColor="#AA35D7FF"
             android:shadowRadius="10"
             android:stateListAnimator="@null"
-            android:text="CLOSE ALL &amp; CLEAN"
+            android:text="@string/close_all_clean"
             android:textAllCaps="false"
             android:textColor="@color/text_main"
             android:textSize="24sp" />
@@ -128,7 +128,7 @@
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
             android:stateListAnimator="@null"
-            android:text="CLEAR CACHE"
+            android:text="@string/clear_cache_caps"
             android:textAllCaps="false"
             android:textColor="@color/text_main"
             android:textSize="24sp" />
@@ -184,7 +184,7 @@
         android:layout_marginTop="10dp"
         android:background="@drawable/bg_small_button"
         android:stateListAnimator="@null"
-        android:text="Make closing automatic"
+        android:text="@string/make_closing_automatic"
         android:textAllCaps="false"
         android:textColor="@color/text_main"
         android:textSize="15sp"
@@ -208,7 +208,7 @@
             android:layout_height="52dp"
             android:layout_marginEnd="20dp"
             android:layout_weight="1"
-            android:text="My apps"
+            android:text="@string/my_apps"
             android:textColor="@color/text_main"
             android:textSize="17sp" />
 
@@ -217,8 +217,8 @@
             android:layout_width="0dp"
             android:layout_height="52dp"
             android:layout_weight="1"
-            android:contentDescription="Built-in apps, like Chrome and YouTube"
-            android:text="Built-in apps"
+            android:contentDescription="@string/built_in_apps_desc"
+            android:text="@string/built_in_apps"
             android:textColor="@color/text_main"
             android:textSize="17sp" />
     </LinearLayout>
@@ -251,7 +251,7 @@
             android:fontFamily="@font/rajdhani_bold"
             android:letterSpacing="0.06"
             android:maxLines="1"
-            android:text="LAUNCHED APPS"
+            android:text="@string/launched_apps"
             android:textColor="@color/text_main"
             android:textSize="18sp" />
 
@@ -302,7 +302,7 @@
             android:gravity="center"
             android:paddingTop="8dp"
             android:paddingBottom="2dp"
-            android:text="Annoyed by auto-starting apps?"
+            android:text="@string/autostart_link"
             android:textColor="#FF35D7FF"
             android:textSize="16sp" />
     </LinearLayout>

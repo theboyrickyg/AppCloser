@@ -49,8 +49,8 @@ class QuickSweepActivity : AppCompatActivity() {
                 .filter { !it.isProtected }
                 .map { it.packageName to it.label }
             if (targets.isEmpty()) {
-                status.text = "All clean ✓"
-                result.text = "No launched apps to close."
+                status.text = getString(R.string.all_clean_check)
+                result.text = getString(R.string.no_apps_to_close_short)
                 result.visibility = View.VISIBLE
                 openButton.visibility = View.GONE
                 delay(2500)

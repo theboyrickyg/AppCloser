@@ -17,7 +17,7 @@
             android:layout_width="wrap_content"
             android:layout_height="34dp"
             android:adjustViewBounds="true"
-            android:contentDescription="App Closer"
+            android:contentDescription="@string/app_name"
             android:src="@drawable/app_title" />
 
         <com.rickyboy.appsweep.HeadbuttRamView
@@ -44,7 +44,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="Closing…"
+            android:text="@string/closing_ellipsis"
             android:textColor="@color/text_main"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -64,7 +64,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:gravity="center"
-            android:text="Please don't touch the screen until it's finished"
+            android:text="@string/dont_touch"
             android:textColor="@color/text_dim"
             android:textSize="13sp"
             android:textStyle="normal" />

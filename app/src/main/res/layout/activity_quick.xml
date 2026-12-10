@@ -21,7 +21,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.15"
-            android:text="QUICK CLOSE"
+            android:text="@string/quick_close_caps"
             android:textColor="@color/text_main"
             android:textSize="26sp"
             android:textStyle="bold" />
@@ -51,7 +51,7 @@
             android:id="@+id/quickOpen"
             style="@style/SmallNeonButton"
             android:layout_marginTop="16dp"
-            android:text="Open app"
+            android:text="@string/open_app"
             android:visibility="gone" />
     </LinearLayout>
 </FrameLayout>

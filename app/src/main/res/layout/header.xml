@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:adjustViewBounds="true"
-        android:contentDescription="App Closer"
+        android:contentDescription="@string/app_name"
         android:scaleType="fitCenter"
         android:src="@drawable/app_title" />
 
@@ -87,21 +87,34 @@
             android:layout_gravity="top|end"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:contentDescription="Close App Closer"
+            android:contentDescription="@string/close_app_closer_desc"
             android:focusable="true"
             android:padding="4dp"
             android:src="@drawable/ic_close_round_dark" />
 
-        <!-- USER GUIDE: Ricky's round blue ? button, under the ✕ and the same size (opens the guide) -->
+        <!-- LANGUAGE: Ricky's yellow speech-bubble button under the ✕, same size, with the
+             language letters (EN, ES…) on a small badge on its top-right corner (LangBadgeDrawable) -->
         <ImageView
-            android:id="@+id/guideButton"
+            android:id="@+id/languageButton"
             android:layout_width="34dp"
             android:layout_height="34dp"
             android:layout_gravity="top|end"
             android:layout_marginTop="40dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:contentDescription="User guide"
+            android:contentDescription="@string/language"
+            android:focusable="true" />
+
+        <!-- USER GUIDE: Ricky's round blue ? button, under the language button and the same size (opens the guide) -->
+        <ImageView
+            android:id="@+id/guideButton"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="80dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="@string/user_guide"
             android:focusable="true"
             android:padding="4.5dp"
             android:scaleType="fitCenter"

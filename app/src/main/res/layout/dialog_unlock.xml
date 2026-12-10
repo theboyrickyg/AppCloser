@@ -16,7 +16,7 @@
             android:layout_width="wrap_content"
             android:layout_height="130dp"
             android:adjustViewBounds="true"
-            android:contentDescription="App Closer ram"
+            android:contentDescription="@string/app_closer_ram"
             android:src="@drawable/all_clean_ram" />
 
         <TextView
@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:lineSpacingExtra="6dp"
-            android:text="✓  Unlimited Close All &amp; Clean\n✓  One-tap Stop it auto-starting\n🐏  Characters and themes (coming soon)\n✓  Home-screen widget (coming soon)\n✓  Battery extras (coming soon)\n✓  No ads\n✓  Works on your phone and Google TV\n✓  One payment. No subscription"
+            android:text="@string/unlock_features"
             android:textColor="@color/text_main"
             android:textSize="15sp" />
 
@@ -57,7 +57,7 @@
             android:background="@drawable/bg_sweep_button"
             android:letterSpacing="0.06"
             android:stateListAnimator="@null"
-            android:text="GET PRO · ONE-OFF"
+            android:text="@string/get_pro_oneoff"
             android:textColor="@color/text_main"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -68,7 +68,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="Free forever: the RAM panel and closing apps one at a time with ✕."
+            android:text="@string/free_forever"
             android:textColor="@color/text_dim"
             android:textSize="13sp" />
 
@@ -78,7 +78,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Not now"
+            android:text="@string/btn_not_now"
             android:textAllCaps="false"
             android:textColor="@color/text_dim"
             android:textSize="15sp" />
@@ -88,7 +88,7 @@
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Already bought it? Restore"
+            android:text="@string/restore_purchase"
             android:textAllCaps="false"
             android:textColor="@color/text_dim"
             android:textSize="13sp" />

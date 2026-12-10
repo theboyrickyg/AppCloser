@@ -166,8 +166,8 @@ object Unlock {
         val c = client
         val d = details
         if (c == null || !c.isReady || d == null) {
-            return if (installedFromPlay(activity)) "Google Play isn't responding. Check your connection and try again."
-            else "Buying works once App Closer is installed from the Play Store."
+            return if (installedFromPlay(activity)) activity.getString(R.string.play_not_responding)
+            else activity.getString(R.string.buy_needs_play)
         }
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(
@@ -177,6 +177,6 @@ object Unlock {
         val r = c.launchBillingFlow(activity, params)
         return if (r.responseCode == BillingClient.BillingResponseCode.OK ||
             r.responseCode == BillingClient.BillingResponseCode.USER_CANCELED
-        ) null else "Couldn't open Google Play (${r.debugMessage.ifBlank { "code ${r.responseCode}" }})."
+        ) null else activity.getString(R.string.couldnt_open_play, r.debugMessage.ifBlank { "code ${r.responseCode}" })
     }
 }
