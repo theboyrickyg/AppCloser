@@ -139,6 +139,7 @@ class MainActivity : AppCompatActivity() {
         sweepButton = findViewById(R.id.sweepButton)
         cacheButton = findViewById(R.id.cacheButton)
         allCleanView = findViewById(R.id.allCleanView)
+        if (findViewById<View>(R.id.historyButton) != null) useBadgeButton()
         resultText = findViewById(R.id.resultText)
         tvAutoButton = findViewById(R.id.tvAutoButton)
         switchYourApps = findViewById(R.id.switchYourApps)
@@ -867,7 +868,7 @@ class MainActivity : AppCompatActivity() {
         cacheButton.visibility = View.VISIBLE
         sweepButton.visibility = View.VISIBLE
         sweepButton.isEnabled = false
-        sweepButton.background = Hud.button(this, Hud.GREEN)   // green while it closes
+        setSweepLook(Hud.GREEN, working = true)   // green while it closes (phones: the badge stops bobbing)
         sweepButton.text = if (cacheOnly) getString(R.string.progress_clearing) else getString(R.string.progress_closing)
         cacheButton.isEnabled = false
         resultText.visibility = View.GONE
@@ -877,7 +878,7 @@ class MainActivity : AppCompatActivity() {
     private fun endSweepUi() {
         busy = false
         sweepButton.isEnabled = true
-        sweepButton.background = Hud.button(this, Hud.BLUE)
+        setSweepLook(Hud.BLUE)
         cacheButton.isEnabled = true
         updateSweepLabel()
         gaugeReset()
@@ -1288,7 +1289,7 @@ class MainActivity : AppCompatActivity() {
         for ((token, res) in listOf("[x]" to R.drawable.ic_close_round, "[pin]" to R.drawable.ic_pin,
                 "[cache]" to R.drawable.ic_cache_round,
                 "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark,
-                "[closeall]" to R.drawable.close_all_mini, "[results]" to R.drawable.results_mini, "[lock]" to R.drawable.ic_padlock,
+                "[closeall]" to (if (badge != null) R.drawable.close_all_badge_mini else R.drawable.close_all_mini), "[results]" to R.drawable.results_mini, "[lock]" to R.drawable.ic_padlock,
                 "[bell]" to R.drawable.ic_bell, "[history]" to R.drawable.ic_history_round, "[toggle]" to R.drawable.ic_toggle, "[lang]" to R.drawable.ic_lang_round)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
@@ -1298,6 +1299,7 @@ class MainActivity : AppCompatActivity() {
                 val h = when {
                     lock -> capPx
                     token == "[results]" -> (px * 2.0f).toInt()
+                    token == "[closeall]" && badge != null -> (px * 1.6f).toInt()   // phones: the round badge
                     icon.intrinsicWidth > icon.intrinsicHeight * 2 -> (px * 1.3f).toInt()
                     else -> px
                 }
@@ -1660,7 +1662,7 @@ class MainActivity : AppCompatActivity() {
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)
         findViewById<View>(R.id.helpButton)?.background =
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
-        sweepButton.background = Hud.button(this, Hud.BLUE)
+        setSweepLook(Hud.BLUE)
         cacheButton.background = Hud.button(this, Hud.PURPLE)
         // TV remote: the same glowing fire-orange outline on everything it can select (Ricky)
         for (id in intArrayOf(R.id.neverLink, R.id.autoStartLink))
@@ -1701,6 +1703,42 @@ class MainActivity : AppCompatActivity() {
         v.maxLines = 1
         androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
             v, 10, maxSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+    }
+
+    /** Phones: Ricky's round APP CLOSER badge (bobbing, glowing red button) is Close All & Clean. */
+    private var badge: CloseAllBadgeDrawable? = null
+
+    private fun useBadgeButton() {
+        val size = dp(140)
+        val b = CloseAllBadgeDrawable(this)
+        badge = b
+        sweepButton.apply {
+            (layoutParams as FrameLayout.LayoutParams).apply {
+                width = size; height = size; topMargin = 0
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+            }
+            minHeight = 0; minimumHeight = 0
+            setPadding(0, 0, 0, 0)
+            background = b
+            // the words stay for TalkBack, but the badge says it all on screen
+            setTextColor(android.graphics.Color.TRANSPARENT)
+            setShadowLayer(0f, 0f, 0f, 0)
+            contentDescription = getString(R.string.close_all_clean)
+        }
+        // the before / now results pop in where the badge was, taking the same space
+        (allCleanView.layoutParams as FrameLayout.LayoutParams).topMargin = 0
+        allCleanView.minimumHeight = size
+    }
+
+    /** The Close All button's look: the badge on phones (still while it works), a coloured HUD button on TV. */
+    private fun setSweepLook(color: Int, working: Boolean = false) {
+        val b = badge
+        if (b != null) {
+            sweepButton.background = b
+            b.setBobbing(!working)
+        } else {
+            sweepButton.background = Hud.button(this, color)
+        }
     }
 
     /** The green tab behind Close All, only on TV: phones use the graph button instead. */
