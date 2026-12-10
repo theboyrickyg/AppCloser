@@ -1867,24 +1867,47 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Phones (Ricky): the switches sit on the right of the LAUNCHED APPS heading, as
-     * "My apps [toggle] [toggle] Built-in", and the NEVER CLOSE link is gone (each row's pin still works).
-     * The heading shrinks its text if it needs room.
+     * Phones, TV and tablets (Ricky, 10 Dec): the switches get their own row under the Launched Apps
+     * heading, the same size as the heading: "Built-In Apps [toggle] [toggle] My Apps". The words are
+     * separate labels (tapping one flips its toggle). The NEVER CLOSE link is gone (each row's pin works).
      */
     private fun switchesIntoListHeader() {
-        val row = listHeader.parent as? LinearLayout ?: return
+        val headerRow = listHeader.parent as? LinearLayout ?: return
+        val box = headerRow.parent as? LinearLayout ?: return
         val panel = findViewById<LinearLayout>(R.id.switchPanel) ?: return
-        val label = findViewById<TextView>(R.id.builtInLabel) ?: return
+        val builtInLabel = findViewById<TextView>(R.id.builtInLabel) ?: return
         findViewById<View>(R.id.neverLink)?.visibility = View.GONE
-        label.text = getString(R.string.built_in_short)
-        for ((v, start) in listOf(switchYourApps to dp(6), switchBuiltIn to dp(4), label to dp(4))) {
-            panel.removeView(v)
-            row.addView(v, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginStart = start; gravity = android.view.Gravity.CENTER_VERTICAL })
-            (v as? TextView)?.textSize = 14f
+        val myAppsLabel = TextView(this).apply {
+            setOnClickListener { switchYourApps.toggle() }
         }
-        switchYourApps.switchPadding = dp(4)
+        builtInLabel.text = getString(R.string.built_in_apps)
+        myAppsLabel.text = getString(R.string.my_apps)
+        switchYourApps.text = ""
+        switchBuiltIn.text = ""
+        for (label in listOf(builtInLabel, myAppsLabel)) {
+            label.typeface = listHeader.typeface
+            label.letterSpacing = 0.06f
+            label.setTextColor(listHeader.currentTextColor)
+            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f)   // the heading's size
+            label.maxLines = 1
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        for (v in listOf(builtInLabel, switchBuiltIn, switchYourApps)) panel.removeView(v)
+        fun lp(start: Int) = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = start; gravity = android.view.Gravity.CENTER_VERTICAL }
+        row.addView(builtInLabel, lp(0))
+        row.addView(switchBuiltIn, lp(dp(8)))
+        row.addView(switchYourApps, lp(dp(4)))
+        row.addView(myAppsLabel, lp(dp(8)))
+        switchYourApps.switchPadding = 0
+        switchBuiltIn.switchPadding = 0
+        box.addView(row, box.indexOfChild(headerRow) + 1, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(4); bottomMargin = dp(2) })
         panel.visibility = View.GONE
     }
 
