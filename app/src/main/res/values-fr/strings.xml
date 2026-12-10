@@ -113,7 +113,7 @@
     <string name="tweak_msg">Il n\'a pas pu trouver ou appuyer sur le bouton Forcer l\'arrêt dans les Paramètres de cet appareil. Copiez ce rapport et envoyez-le au développeur pour qu\'il soit corrigé :</string>
     <string name="press_force_stop">Appuyez sur Forcer l\'arrêt, puis OK, puis revenez</string>
     <string name="cache_first_title">Videz d\'abord le cache</string>
-    <string name="cache_first_msg">Dans la version gratuite, chaque appli demande deux appuis :\n\n1. Appuyez sur [cache] pour vider le cache de %1$s.\n2. Puis appuyez sur [x] pour la fermer.\n\nAvec [lock] {Pro}, [x] fait les deux en un appui.</string>
+    <string name="cache_first_msg">Dans la version gratuite, chaque appli demande deux appuis :\n\n1. Appuyez sur [cache] pour vider le cache de %1$s.\n2. Puis appuyez sur [x] pour la fermer.\n\nAvec [lock] {Pro}, [closeall] ferme et nettoie toutes les applis en un appui, autant que vous voulez.</string>
     <string name="btn_clear_cache_now">Vider le cache</string>
     <string name="select_clear_cache">Sélectionnez Vider le cache, puis OK, puis revenez</string>
     <string name="last_free_cache">C\'était votre dernier vidage de cache gratuit</string>

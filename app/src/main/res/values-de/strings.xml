@@ -113,7 +113,7 @@
     <string name="tweak_msg">Es konnte die Schaltfläche Stoppen erzwingen in den Einstellungen dieses Geräts nicht finden oder drücken. Kopiere diesen Bericht und schick ihn dem Entwickler, damit es behoben werden kann:</string>
     <string name="press_force_stop">Tippe auf Stoppen erzwingen, dann OK, dann komm zurück</string>
     <string name="cache_first_title">Erst den Cache leeren</string>
-    <string name="cache_first_msg">In der Gratis-Version braucht jede App zwei Tipps:\n\n1. Tippe auf [cache], um den Cache von %1$s zu leeren.\n2. Tippe dann auf [x], um sie zu schließen.\n\nMit [lock] {Pro} erledigt [x] beides mit einem Tipp.</string>
+    <string name="cache_first_msg">In der Gratis-Version braucht jede App zwei Tipps:\n\n1. Tippe auf [cache], um den Cache von %1$s zu leeren.\n2. Tippe dann auf [x], um sie zu schließen.\n\nMit [lock] {Pro} schließt und säubert [closeall] alle Apps mit einem Tipp, so oft du willst.</string>
     <string name="btn_clear_cache_now">Cache jetzt leeren</string>
     <string name="select_clear_cache">Wähle Cache leeren, dann OK, dann komm zurück</string>
     <string name="last_free_cache">Das war deine letzte kostenlose Cache-Leerung</string>
