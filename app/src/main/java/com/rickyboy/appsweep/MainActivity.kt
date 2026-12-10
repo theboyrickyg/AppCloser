@@ -280,10 +280,19 @@ class MainActivity : AppCompatActivity() {
         cacheButton.setOnClickListener { clearAllCaches() }
         tvAutoButton.setOnClickListener { showTvAutoSteps() }
 
+        // At least one switch always stays on: with both off the list would be empty, and that could
+        // look like the phone is fully clean when it isn't (Ricky). An old setting with both off is fixed here.
+        if (!sweeper.showYourApps && !sweeper.showBuiltIn) sweeper.showYourApps = true
         switchYourApps.isChecked = sweeper.showYourApps
         switchBuiltIn.isChecked = sweeper.showBuiltIn
-        switchYourApps.setOnCheckedChangeListener { _, on -> sweeper.showYourApps = on; refresh() }
-        switchBuiltIn.setOnCheckedChangeListener { _, on -> sweeper.showBuiltIn = on; refresh() }
+        switchYourApps.setOnCheckedChangeListener { sw, on ->
+            if (!on && !switchBuiltIn.isChecked) { sw.isChecked = true; toast(getString(R.string.one_switch_on)); return@setOnCheckedChangeListener }
+            sweeper.showYourApps = on; refresh()
+        }
+        switchBuiltIn.setOnCheckedChangeListener { sw, on ->
+            if (!on && !switchYourApps.isChecked) { sw.isChecked = true; toast(getString(R.string.one_switch_on)); return@setOnCheckedChangeListener }
+            sweeper.showBuiltIn = on; refresh()
+        }
 
         applyHudTheme()
         SweepAccessibilityService.readyListeners.add(onCloserReady)

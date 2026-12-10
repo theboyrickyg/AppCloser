@@ -46,6 +46,7 @@ T("close_app_closer_desc", "Close App Closer", "Cerrar App Closer", "App Closer 
 T("gb_available", "%1$s AVAILABLE", "%1$s LIBRES", "%1$s FREI", "%1$s DISPONIBLES", "%1$s LIVRES")
 T("used_badge", "USED", "USADO", "BELEGT", "UTILISÉ", "USADO")
 T("free_badge", "FREE", "LIBRE", "FREI", "LIBRE", "LIVRE")
+T("one_switch_on", "One switch must stay on, so you can see your launched apps", "Un interruptor debe quedar activado para ver tus apps abiertas", "Ein Schalter muss an bleiben, damit du deine gestarteten Apps siehst", "Un interrupteur doit rester activé pour voir vos applis lancées", "Uma chave precisa ficar ligada para você ver seus apps abertos")
 T("empty_switches_off", "Both switches are off. Switch on My apps or Built-in apps to see launched apps.",
   "Los dos interruptores están apagados. Activa Mis apps o Apps del sistema para ver las apps abiertas.",
   "Beide Schalter sind aus. Schalte Meine Apps oder System-Apps ein, um gestartete Apps zu sehen.",

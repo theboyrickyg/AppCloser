@@ -26,6 +26,7 @@
     <string name="gb_available">%1$s LIVRES</string>
     <string name="used_badge">USADO</string>
     <string name="free_badge">LIVRE</string>
+    <string name="one_switch_on">Uma chave precisa ficar ligada para você ver seus apps abertos</string>
     <string name="empty_switches_off">As duas chaves estão desligadas. Ative Meus apps ou Apps do sistema para ver os apps abertos.</string>
     <string name="empty_none">Nenhum app aberto agora. Tudo limpo!</string>
     <string name="empty_all_protected">Todos estes apps estão na sua lista Nunca fechar.</string>

@@ -26,6 +26,7 @@
     <string name="gb_available">%1$s DISPONIBLES</string>
     <string name="used_badge">UTILISÉ</string>
     <string name="free_badge">LIBRE</string>
+    <string name="one_switch_on">Un interrupteur doit rester activé pour voir vos applis lancées</string>
     <string name="empty_switches_off">Les deux interrupteurs sont désactivés. Activez Mes applis ou Applis intégrées pour voir les applis lancées.</string>
     <string name="empty_none">Aucune appli lancée pour l\'instant. Tout est propre !</string>
     <string name="empty_all_protected">Toutes ces applis sont dans votre liste Ne jamais fermer.</string>

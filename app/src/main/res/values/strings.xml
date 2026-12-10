@@ -27,6 +27,7 @@
     <string name="gb_available">%1$s AVAILABLE</string>
     <string name="used_badge">USED</string>
     <string name="free_badge">FREE</string>
+    <string name="one_switch_on">One switch must stay on, so you can see your launched apps</string>
     <string name="empty_switches_off">Both switches are off. Switch on My apps or Built-in apps to see launched apps.</string>
     <string name="empty_none">No launched apps right now. All clean!</string>
     <string name="empty_all_protected">Every app here is on your Never close list.</string>

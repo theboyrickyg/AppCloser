@@ -26,6 +26,7 @@
     <string name="gb_available">%1$s FREI</string>
     <string name="used_badge">BELEGT</string>
     <string name="free_badge">FREI</string>
+    <string name="one_switch_on">Ein Schalter muss an bleiben, damit du deine gestarteten Apps siehst</string>
     <string name="empty_switches_off">Beide Schalter sind aus. Schalte Meine Apps oder System-Apps ein, um gestartete Apps zu sehen.</string>
     <string name="empty_none">Gerade keine gestarteten Apps. Alles sauber!</string>
     <string name="empty_all_protected">Alle Apps hier stehen auf deiner Nie-schließen-Liste.</string>
