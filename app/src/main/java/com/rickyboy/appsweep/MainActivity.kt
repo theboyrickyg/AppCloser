@@ -1963,7 +1963,7 @@ class MainActivity : AppCompatActivity() {
                 listHeader.getLocationInWindow(a); val headingTop = a[1]
                 // a little more room under the round button (Ricky)
                 val wide = findViewById<View>(R.id.tvHeaderLeft) != null
-                val extra = if (wide) dp(28) else dp(18)   // TV: matching the gap above was far too big (Ricky)
+                val extra = if (wide) dp(28) else dp(30)   // TV: matching the gap above was far too big (Ricky)
                 if (extra > 0) holder.layoutParams = (holder.layoutParams as android.view.ViewGroup.MarginLayoutParams).apply {
                     bottomMargin += extra
                 }
