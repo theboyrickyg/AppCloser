@@ -133,7 +133,7 @@ class MainActivity : AppCompatActivity() {
         sweeper = Sweeper(applicationContext)
 
         ramGauge = findViewById(R.id.ramGauge)
-        cleanGauge = findViewById(R.id.cleanGauge)
+        cleanGauge = null   // no layout has the second dial any more (TV has the phone look)
         if (cleanGauge == null) ramGauge.showBurst = true
         ramUsedText = findViewById(R.id.ramUsedText)
         ramFreeText = findViewById(R.id.ramFreeText)
