@@ -1,35 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV / tablet: the phone's look in landscape (Ricky, 10 Dec). Shimmering title centred on top;
-     figures, ? and the graph button top-left; language button and ✕ top-right. No ram dials: the
-     round APP CLOSER button below is the focus. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/ramPanel"
+<!-- TV / tablet: the phone's look in landscape (Ricky, 10 Dec). The shimmering title on its own row,
+     a little way down; under it, figures with ? and the graph button on the left, the language
+     button and ✕ on the right. No ram dials: the round APP CLOSER button below is the focus. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:orientation="vertical"
     android:paddingStart="46dp"
-    android:paddingTop="10dp"
     android:paddingEnd="46dp">
 
     <com.rickyboy.appsweep.ShimmerTitleView
         android:id="@+id/appTitle"
         android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="14dp"
+        android:layout_height="56dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="30dp"
         android:adjustViewBounds="true"
         android:contentDescription="@string/app_name"
         android:scaleType="fitCenter"
         android:src="@drawable/app_title" />
 
-    <!-- kept for the code that still drives them; hidden like on phones -->
-    <com.rickyboy.appsweep.RamGaugeView
+    <FrameLayout
+        android:id="@+id/ramPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp">
+
+
+        <!-- kept for the code that still drives them; hidden like on phones -->
+        <com.rickyboy.appsweep.RamGaugeView
         android:id="@+id/ramGauge"
         android:layout_width="160dp"
         android:layout_height="160dp"
         android:visibility="gone" />
 
-    <!-- Top-left: memory used / total, GB available, then ? and the graph button -->
-    <LinearLayout
+        <!-- Top-left: memory used / total, GB available, then ? and the graph button -->
+        <LinearLayout
         android:id="@+id/tvHeaderLeft"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -107,9 +113,9 @@
             android:layout_height="40dp"
             android:text="@string/help_button"
             android:visibility="gone" />
-    </LinearLayout>
+        </LinearLayout>
 
-    <ImageView
+        <ImageView
         android:id="@+id/closeX"
         android:layout_width="40dp"
         android:layout_height="40dp"
@@ -121,7 +127,7 @@
         android:padding="4dp"
         android:src="@drawable/ic_close_round_dark" />
 
-    <ImageView
+        <ImageView
         android:id="@+id/languageButton"
         android:layout_width="40dp"
         android:layout_height="40dp"
@@ -131,4 +137,5 @@
         android:clickable="true"
         android:contentDescription="@string/language"
         android:focusable="true" />
-</FrameLayout>
+    </FrameLayout>
+</LinearLayout>
