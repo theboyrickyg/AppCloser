@@ -992,8 +992,14 @@ class MainActivity : AppCompatActivity() {
             }
             findViewById<TextView>(R.id.cacheFreedText)?.apply {
                 visibility = View.VISIBLE
-                text = if (result.cacheFreed > 0) getString(R.string.cache_cleared_freed, AppAdapter.formatBytes(result.cacheFreed))
-                    else getString(R.string.cache_cleared)
+                text = if (result.cacheFreed > 0) {
+                    // the freed amount is a gain, so it's green like the history pop-up
+                    val mb = AppAdapter.formatBytes(result.cacheFreed)
+                    val line = android.text.SpannableStringBuilder(getString(R.string.cache_cleared_freed, mb))
+                    val i = line.indexOf(mb)
+                    if (i >= 0) line.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), i, i + mb.length, 0)
+                    line
+                } else getString(R.string.cache_cleared)
             }
             popInPlace(sweepButton, allCleanView)
             beforeNowJob = lifecycleScope.launch {
@@ -1413,11 +1419,34 @@ class MainActivity : AppCompatActivity() {
             sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, sb.length, 0)
             // same light blue as the pop-up's border (bg_card stroke)
             sb.setSpan(android.text.style.ForegroundColorSpan(androidx.core.content.ContextCompat.getColor(this, R.color.neon_cyan)), st, sb.length, 0)
-            sb.append("\n").append(resources.getQuantityString(R.plurals.apps_closed_n, e.closed, e.closed))
-            if (e.before > 0) sb.append("\n").append(
-                if (e.after > e.before) getString(R.string.memory_before_after, gb1(e.before), gb1(e.after))
-                else getString(R.string.memory_after_only, gb1(e.after)))
-            sb.append("\n").append(getString(R.string.cache_cleared_line, if (e.cacheFreed > 0) getString(R.string.freed_amount, AppAdapter.formatBytes(e.cacheFreed)) else getString(R.string.nothing_stored)))
+            // gains (apps closed, memory gained, cache freed) are green: the number and its unit
+            fun appendLine(line: String, vararg green: String) {
+                sb.append("\n")
+                val ls = sb.length
+                sb.append(line)
+                var from = 0
+                for (g in green) {
+                    val i = line.indexOf(g, from)
+                    if (i < 0) continue
+                    sb.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), ls + i, ls + i + g.length, 0)
+                    from = i + g.length
+                }
+            }
+            appendLine(resources.getQuantityString(R.plurals.apps_closed_n, e.closed, e.closed), e.closed.toString())
+            if (e.before > 0) {
+                if (e.after > e.before) {
+                    val b = gb1(e.before); val a = gb1(e.after)
+                    val line = getString(R.string.memory_before_after, b, a)
+                    // green only the "after" figure: search past the "before" one
+                    sb.append("\n"); val ls = sb.length; sb.append(line)
+                    val i = line.indexOf(a, line.indexOf(b) + b.length)
+                    if (i >= 0) sb.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), ls + i, ls + i + a.length, 0)
+                } else appendLine(getString(R.string.memory_after_only, gb1(e.after)))
+            }
+            if (e.cacheFreed > 0) {
+                val mb = AppAdapter.formatBytes(e.cacheFreed)
+                appendLine(getString(R.string.cache_cleared_line, getString(R.string.freed_amount, mb)), mb)
+            } else appendLine(getString(R.string.cache_cleared_line, getString(R.string.nothing_stored)))
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.history_title)
