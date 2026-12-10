@@ -1359,7 +1359,7 @@ class MainActivity : AppCompatActivity() {
     private fun showHelp() {
         // headings start with ## : shown bold, in the blue of the ? button (Ricky)
         val text = iconText(
-            getString(R.string.help_body, Unlock.FREE_CLEANS), 18f
+            getString(R.string.help_body, Unlock.FREE_EVERY_DAYS), 18f
         )
         AlertDialog.Builder(this)
             .setIcon(R.drawable.ic_guide_book)
@@ -1599,9 +1599,13 @@ class MainActivity : AppCompatActivity() {
     private fun countFreeClean() {
         if (Unlock.isUnlocked(this)) return
         Unlock.useClean(this)
-        val left = Unlock.freeCleansLeft(this)
-        toast(if (left == 0) getString(R.string.last_free_clean) else getString(R.string.free_clean_n, Unlock.cleansUsed(this), Unlock.FREE_CLEANS))
+        toast(getString(R.string.next_free_clean_on, nextFreeDay()))
     }
+
+    /** The day and time the next free Close All is ready, e.g. "Sun 13 Dec, 21:32". */
+    private fun nextFreeDay(): String =
+        java.text.SimpleDateFormat("EEE d MMM, HH:mm", resources.configuration.locales[0])
+            .format(java.util.Date(Unlock.nextFreeCleanAt(this)))
 
     /** The App Closer Pro screen: their own results, what's included, one button. */
     /**
@@ -1679,7 +1683,7 @@ class MainActivity : AppCompatActivity() {
         }
         val closed = Unlock.totalClosed(this)
         val used = reason ?: if (cache) getString(R.string.used_free_cache, Unlock.FREE_CACHE_CLEANS)
-            else getString(R.string.used_free_cleans, Unlock.FREE_CLEANS)
+            else getString(R.string.next_free_clean_on, nextFreeDay())
         stats.text = if (closed > 0) {
             run {
                 val n = resources.getQuantityString(R.plurals.apps_n, closed, closed)

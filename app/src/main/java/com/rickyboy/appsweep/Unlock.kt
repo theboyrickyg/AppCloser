@@ -17,12 +17,14 @@ import com.android.billingclient.api.QueryPurchasesParams
 /**
  * App Closer Pro: a one-off Google Play purchase.
  *
- * Free: [FREE_CLEANS] Close All cleans and [FREE_CACHE_CLEANS] Clear Cache cleans in total (no
- * daily top-up). After that apps are closed (or their cache cleared) one at a time.
+ * Free: one Close All every [FREE_EVERY_DAYS] days (Ricky, 10 Dec; reinstalling only gains that one),
+ * and [FREE_CACHE_CLEANS] Clear Cache cleans in total. In between, apps are closed one at a time.
  * Pro: unlimited Close All and Clear Cache, plus the extras still to come.
  */
 object Unlock {
-    const val FREE_CLEANS = 5
+    /** One free Close All every this many days. Change this one number to change the gap. */
+    const val FREE_EVERY_DAYS = 3
+    private const val DAY_MS = 24L * 60 * 60 * 1000
     const val FREE_CACHE_CLEANS = 5
     /** The in-app product ID. Create a one-time product with exactly this ID in Play Console. */
     const val PRODUCT_ID = "app_closer_pro"
@@ -35,9 +37,19 @@ object Unlock {
     fun isUnlocked(ctx: Context): Boolean =
         prefs(ctx).getBoolean("bought", false) || prefs(ctx).getBoolean("owner", BuildConfig.TEST_BUILD)
 
-    fun cleansUsed(ctx: Context): Int = prefs(ctx).getInt("cleans_used", 0)
-    fun freeCleansLeft(ctx: Context): Int = (FREE_CLEANS - cleansUsed(ctx)).coerceAtLeast(0)
-    fun canClean(ctx: Context): Boolean = isUnlocked(ctx) || freeCleansLeft(ctx) > 0
+    /** When the last free Close All started (0 = never). */
+    private fun lastFreeClean(ctx: Context): Long = prefs(ctx).getLong("last_free_clean", 0L)
+
+    /** When the next free Close All is ready (0 = ready now). */
+    fun nextFreeCleanAt(ctx: Context): Long {
+        val last = lastFreeClean(ctx)
+        if (last == 0L) return 0L
+        val next = last + FREE_EVERY_DAYS * DAY_MS
+        return if (System.currentTimeMillis() >= next) 0L else next
+    }
+
+    fun freeCleanReady(ctx: Context): Boolean = nextFreeCleanAt(ctx) == 0L
+    fun canClean(ctx: Context): Boolean = isUnlocked(ctx) || freeCleanReady(ctx)
 
     fun cacheCleansUsed(ctx: Context): Int = prefs(ctx).getInt("cache_cleans_used", 0)
     fun freeCacheCleansLeft(ctx: Context): Int = (FREE_CACHE_CLEANS - cacheCleansUsed(ctx)).coerceAtLeast(0)
@@ -52,7 +64,7 @@ object Unlock {
     /** Call when a Close All clean starts. */
     fun useClean(ctx: Context) {
         if (isUnlocked(ctx)) return
-        prefs(ctx).edit().putInt("cleans_used", cleansUsed(ctx) + 1).apply()
+        prefs(ctx).edit().putLong("last_free_clean", System.currentTimeMillis()).apply()
     }
 
     fun addTotals(ctx: Context, appsClosed: Int, cacheBytes: Long) {
