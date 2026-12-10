@@ -1422,7 +1422,7 @@ class MainActivity : AppCompatActivity() {
         val list = CleanHistory.load(this)
         val fmt = java.text.SimpleDateFormat("EEE d MMM yyyy, HH:mm", resources.configuration.locales[0])
         val sb = android.text.SpannableStringBuilder()
-        if (list.isEmpty()) sb.append(getString(R.string.no_cleans_yet))
+        if (list.isEmpty()) sb.append(iconText(getString(R.string.no_cleans_yet), 22f))  // [closeall] = the button picture
         list.forEachIndexed { i, e ->
             if (i > 0) sb.append("\n\n")
             val st = sb.length
