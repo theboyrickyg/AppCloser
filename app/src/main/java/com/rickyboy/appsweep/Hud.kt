@@ -98,7 +98,7 @@ class HudDrawable(
         }
 
         // TV remote focus: the border turns fire orange (Ricky)
-        val edge = if (focused) Hud.FIRE else edge
+        val edge = if (focused) Hud.FOCUS else edge
         // soft neon glow (always on when the TV remote selects it: Ricky likes the fire glow)
         if (glow || focused) {
             for (i in 3 downTo 1) {
@@ -162,7 +162,7 @@ class FireFocusDrawable(private val density: Float, private val round: Boolean =
         val inset = if (round) 2.5f * d else 5f * d
         rect.set(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
         val r = if (pill) rect.height() / 2 else 8 * d
-        val fire = Hud.FIRE
+        val fire = Hud.FOCUS
         for (i in 3 downTo 1) {
             line.strokeWidth = i * (if (round) 1.6f else 3.2f) * d
             line.color = Color.argb(80, Color.red(fire), Color.green(fire), Color.blue(fire))
@@ -189,6 +189,8 @@ object Hud {
     const val AMBER = 0xFFFFC640.toInt()
     const val RED = 0xFFFF4D5E.toInt()
     const val FIRE = 0xFFFF7A1A.toInt()   // orange fire outline of the RAM box
+    /** TV remote focus: neon pink (Ricky, 10 Dec; was fire orange) */
+    const val FOCUS = 0xFFFF2BD6.toInt()
 
     private fun d(ctx: Context) = ctx.resources.displayMetrics.density
 
@@ -261,7 +263,7 @@ class FolderDrawable(
         canvas.drawPath(path, fill)
         if (focused) {
             // TV remote: the folder's own outline turns glowing fire orange, like CLOSE ALL & CLEAN (Ricky)
-            val fire = Hud.FIRE
+            val fire = Hud.FOCUS
             val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
             for (i in 3 downTo 1) {
                 glow.strokeWidth = i * 3.2f * density

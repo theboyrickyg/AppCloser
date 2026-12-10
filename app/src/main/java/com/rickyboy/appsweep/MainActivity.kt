@@ -78,7 +78,10 @@ class MainActivity : AppCompatActivity() {
     private fun tvBackToTop() {
         val sc = tvScroller ?: return
         sc.post {
-            sweepButton.requestFocus()
+            // the button hides while results show, so focus something else at the top; otherwise
+            // the remote's focus jumps into the list and drags the page down (Ricky's TV photo)
+            if (sweepButton.visibility == View.VISIBLE) sweepButton.requestFocus()
+            else findViewById<View>(R.id.historyButton)?.requestFocus()
             sc.smoothScrollTo(0, 0)
         }
     }
@@ -1080,6 +1083,7 @@ class MainActivity : AppCompatActivity() {
         button.visibility = View.INVISIBLE
         // the green PREVIOUS CLEAN RESULTS button hides too while the results show (Ricky)
         if (button === sweepButton) resultsTab?.visibility = View.INVISIBLE
+        if (button === sweepButton) tvBackToTop()
         result.visibility = View.VISIBLE
         result.scaleX = 0.8f
         result.scaleY = 0.8f
@@ -1103,6 +1107,7 @@ class MainActivity : AppCompatActivity() {
                 sweepButton.visibility = View.VISIBLE
                 resultsTab?.visibility = View.VISIBLE
                 sweepButton.requestFocus()
+                tvBackToTop()
             }.start()
         } else {
             sweepButton.visibility = View.VISIBLE
@@ -1880,6 +1885,12 @@ class MainActivity : AppCompatActivity() {
         val myAppsLabel = TextView(this).apply {
             setOnClickListener { switchYourApps.toggle() }
         }
+        // TV / tablet: bigger words and toggles, easier to read across the room (Ricky)
+        val wide = findViewById<View>(R.id.tvHeaderLeft) != null
+        val headSp = if (wide) 26f else 18f
+        // the heading shrinks to fit (autosize), so its largest size is what changes
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            listHeader, 10, headSp.toInt(), 1, android.util.TypedValue.COMPLEX_UNIT_SP)
         builtInLabel.text = getString(R.string.built_in_apps)
         myAppsLabel.text = getString(R.string.my_apps)
         switchYourApps.text = ""
@@ -1888,7 +1899,7 @@ class MainActivity : AppCompatActivity() {
             label.typeface = listHeader.typeface
             label.letterSpacing = 0.06f
             label.setTextColor(listHeader.currentTextColor)
-            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f)   // the heading's size
+            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, headSp)   // the heading's size
             label.maxLines = 1
         }
         val row = LinearLayout(this).apply {
@@ -1899,10 +1910,14 @@ class MainActivity : AppCompatActivity() {
         fun lp(start: Int) = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { marginStart = start; gravity = android.view.Gravity.CENTER_VERTICAL }
+        // toggles drawn 1.5x on TV; the extra margins make room for the scaled size
+        val tog = if (wide) 1.5f else 1f
+        val m = if (wide) dp(16) else 0
+        for (sw in listOf(switchBuiltIn, switchYourApps)) { sw.scaleX = tog; sw.scaleY = tog }
         row.addView(builtInLabel, lp(0))
-        row.addView(switchBuiltIn, lp(dp(8)))
-        row.addView(switchYourApps, lp(dp(4)))
-        row.addView(myAppsLabel, lp(dp(8)))
+        row.addView(switchBuiltIn, lp(dp(8) + m))
+        row.addView(switchYourApps, lp(dp(4) + 2 * m))
+        row.addView(myAppsLabel, lp(dp(8) + m))
         switchYourApps.switchPadding = 0
         switchBuiltIn.switchPadding = 0
         box.addView(row, box.indexOfChild(headerRow) + 1, LinearLayout.LayoutParams(
@@ -1946,9 +1961,9 @@ class MainActivity : AppCompatActivity() {
                 title.getLocationInWindow(a); val titleBottom = a[1] + title.height
                 sweepButton.getLocationInWindow(a); val buttonTop = a[1]; val buttonBottom = a[1] + sweepButton.height
                 listHeader.getLocationInWindow(a); val headingTop = a[1]
-                // TV / tablet: match the gap above. Phones: Ricky found that too much, so just a little more (18dp)
+                // a little more room under the round button (Ricky)
                 val wide = findViewById<View>(R.id.tvHeaderLeft) != null
-                val extra = if (wide) (buttonTop - titleBottom) - (headingTop - buttonBottom) else dp(18)
+                val extra = if (wide) dp(28) else dp(18)   // TV: matching the gap above was far too big (Ricky)
                 if (extra > 0) holder.layoutParams = (holder.layoutParams as android.view.ViewGroup.MarginLayoutParams).apply {
                     bottomMargin += extra
                 }
