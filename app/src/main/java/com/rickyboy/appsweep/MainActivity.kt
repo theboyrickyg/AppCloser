@@ -146,6 +146,7 @@ class MainActivity : AppCompatActivity() {
         switchBuiltIn = findViewById(R.id.switchBuiltIn)
         findViewById<View>(R.id.builtInLabel)?.setOnClickListener { switchBuiltIn.toggle() }
         listHeader = findViewById(R.id.listHeader)
+        if (findViewById<View>(R.id.historyButton) != null) switchesIntoListHeader()
         listHint = findViewById(R.id.listHint)
         appList = findViewById(R.id.appList)
         cacheDoneView = findViewById(R.id.cacheDoneView)
@@ -1716,6 +1717,28 @@ class MainActivity : AppCompatActivity() {
         v.maxLines = 1
         androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
             v, 10, maxSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+    }
+
+    /**
+     * Phones (Ricky): the switches sit on the right of the LAUNCHED APPS heading, as
+     * "My apps [toggle] [toggle] Built-in", and the NEVER CLOSE link is gone (each row's pin still works).
+     * The heading shrinks its text if it needs room.
+     */
+    private fun switchesIntoListHeader() {
+        val row = listHeader.parent as? LinearLayout ?: return
+        val panel = findViewById<LinearLayout>(R.id.switchPanel) ?: return
+        val label = findViewById<TextView>(R.id.builtInLabel) ?: return
+        findViewById<View>(R.id.neverLink)?.visibility = View.GONE
+        label.text = getString(R.string.built_in_short)
+        for ((v, start) in listOf(switchYourApps to dp(6), switchBuiltIn to dp(4), label to dp(4))) {
+            panel.removeView(v)
+            row.addView(v, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = start; gravity = android.view.Gravity.CENTER_VERTICAL })
+            (v as? TextView)?.textSize = 14f
+        }
+        switchYourApps.switchPadding = dp(4)
+        panel.visibility = View.GONE
     }
 
     /** Phones: Ricky's round APP CLOSER badge (bobbing, glowing red button) is Close All & Clean. */

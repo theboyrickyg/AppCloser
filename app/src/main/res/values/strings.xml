@@ -13,6 +13,7 @@
     <string name="make_closing_automatic">Make closing automatic</string>
     <string name="my_apps">My apps</string>
     <string name="built_in_apps">Built-in apps</string>
+    <string name="built_in_short">Built-in</string>
     <string name="built_in_apps_desc">Built-in apps, like Chrome and YouTube</string>
     <string name="launched_apps">LAUNCHED APPS</string>
     <string name="launched_apps_dash">Launched apps: –</string>

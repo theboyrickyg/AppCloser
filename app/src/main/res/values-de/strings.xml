@@ -12,6 +12,7 @@
     <string name="make_closing_automatic">Schließen automatisieren</string>
     <string name="my_apps">Meine Apps</string>
     <string name="built_in_apps">System-Apps</string>
+    <string name="built_in_short">System</string>
     <string name="built_in_apps_desc">System-Apps wie Chrome und YouTube</string>
     <string name="launched_apps">GESTARTETE APPS</string>
     <string name="launched_apps_dash">Gestartete Apps: –</string>

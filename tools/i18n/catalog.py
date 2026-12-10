@@ -32,6 +32,7 @@ T("previous_clean_results", "PREVIOUS CLEAN RESULTS", "RESULTADOS ANTERIORES", "
 T("make_closing_automatic", "Make closing automatic", "Cerrar automáticamente", "Schließen automatisieren", "Fermer automatiquement", "Fechar automaticamente")
 T("my_apps", "My apps", "Mis apps", "Meine Apps", "Mes applis", "Meus apps")
 T("built_in_apps", "Built-in apps", "Apps del sistema", "System-Apps", "Applis intégrées", "Apps do sistema")
+T("built_in_short", "Built-in", "Sistema", "System", "Intégrées", "Sistema")
 T("built_in_apps_desc", "Built-in apps, like Chrome and YouTube", "Apps del sistema, como Chrome y YouTube", "System-Apps wie Chrome und YouTube", "Applis intégrées, comme Chrome et YouTube", "Apps do sistema, como Chrome e YouTube")
 T("launched_apps", "LAUNCHED APPS", "APPS ABIERTAS", "GESTARTETE APPS", "APPLIS LANCÉES", "APPS ABERTOS")
 T("launched_apps_dash", "Launched apps: –", "Apps abiertas: –", "Gestartete Apps: –", "Applis lancées\u00A0: –", "Apps abertos: –")

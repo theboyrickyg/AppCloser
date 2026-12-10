@@ -12,6 +12,7 @@
     <string name="make_closing_automatic">Fermer automatiquement</string>
     <string name="my_apps">Mes applis</string>
     <string name="built_in_apps">Applis intégrées</string>
+    <string name="built_in_short">Intégrées</string>
     <string name="built_in_apps_desc">Applis intégrées, comme Chrome et YouTube</string>
     <string name="launched_apps">APPLIS LANCÉES</string>
     <string name="launched_apps_dash">Applis lancées : –</string>
