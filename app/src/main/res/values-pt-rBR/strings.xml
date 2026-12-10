@@ -112,7 +112,9 @@
     <string name="tweak_title">O App Closer precisa de um ajuste para este aparelho</string>
     <string name="tweak_msg">Ele não conseguiu encontrar ou tocar no botão Forçar parada nas Configurações deste aparelho. Copie este relatório e envie ao desenvolvedor para que seja corrigido:</string>
     <string name="press_force_stop">Toque em Forçar parada, depois OK, e volte</string>
-    <string name="first_clear_cache">Primeiro limpe o cache de %1$s com a vassoura roxa e depois toque em ✕</string>
+    <string name="cache_first_title">Limpe o cache primeiro</string>
+    <string name="cache_first_msg">Na versão grátis, cada app precisa de dois toques:\n\n1. Toque em [cache] para limpar o cache de %1$s.\n2. Depois toque em [x] para fechá-lo.\n\nCom [lock] {Pro}, o [x] faz as duas coisas com um toque.</string>
+    <string name="btn_clear_cache_now">Limpar cache agora</string>
     <string name="select_clear_cache">Selecione Limpar cache, depois OK, e volte</string>
     <string name="last_free_cache">Essa foi sua última limpeza de cache grátis</string>
     <string name="free_cache_n">Limpeza de cache grátis %1$d de %2$d</string>

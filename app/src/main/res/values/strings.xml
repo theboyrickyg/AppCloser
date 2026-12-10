@@ -113,7 +113,9 @@
     <string name="tweak_title">App Closer needs a tweak for this device</string>
     <string name="tweak_msg">It couldn\'t find or press the Force stop button on this device\'s Settings screens. Copy this report and send it to the developer so it can be fixed:</string>
     <string name="press_force_stop">Press Force stop, then OK, then come back</string>
-    <string name="first_clear_cache">First clear the cache of %1$s with the purple broom, then tap ✕</string>
+    <string name="cache_first_title">Clear the cache first</string>
+    <string name="cache_first_msg">In the free version, every app takes two taps:\n\n1. Tap [cache] to clear the cache of %1$s.\n2. Then tap [x] to close it.\n\nWith [lock] {Pro}, [x] does both in one tap.</string>
+    <string name="btn_clear_cache_now">Clear cache now</string>
     <string name="select_clear_cache">Select Clear cache, then OK, then come back</string>
     <string name="last_free_cache">That was your last free cache clean</string>
     <string name="free_cache_n">Free cache clean %1$d of %2$d</string>

@@ -112,7 +112,9 @@
     <string name="tweak_title">App Closer necesita un ajuste para este dispositivo</string>
     <string name="tweak_msg">No pudo encontrar o pulsar el botón Forzar detención en los Ajustes de este dispositivo. Copia este informe y envíaselo al desarrollador para que lo arregle:</string>
     <string name="press_force_stop">Pulsa Forzar detención, luego Aceptar y vuelve</string>
-    <string name="first_clear_cache">Primero borra la caché de %1$s con la escoba morada y luego toca ✕</string>
+    <string name="cache_first_title">Primero borra la caché</string>
+    <string name="cache_first_msg">En la versión gratis, cada app necesita dos toques:\n\n1. Toca [cache] para borrar la caché de %1$s.\n2. Luego toca [x] para cerrarla.\n\nCon [lock] {Pro}, [x] hace las dos cosas con un toque.</string>
+    <string name="btn_clear_cache_now">Borrar caché ahora</string>
     <string name="select_clear_cache">Selecciona Borrar caché, luego Aceptar y vuelve</string>
     <string name="last_free_cache">Esa era tu última limpieza de caché gratis</string>
     <string name="free_cache_n">Limpieza de caché gratis %1$d de %2$d</string>

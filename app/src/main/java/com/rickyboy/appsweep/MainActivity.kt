@@ -1087,6 +1087,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** The ✕ on a row: closes just that app (free, unlimited). */
+    /** Free users tapped ✕ before the broom: say they must clear the cache first. */
+    private fun showCacheFirst(app: RunningApp) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.cache_first_title)
+            .setMessage(gold(iconText(getString(R.string.cache_first_msg, app.label), 22f)))
+            .setPositiveButton(R.string.btn_clear_cache_now) { _, _ -> clearCache(app) }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
+    }
+
     private fun closeOne(app: RunningApp) {
         if (busy) return
         if (app.isProtected) {
@@ -1103,8 +1113,9 @@ class MainActivity : AppCompatActivity() {
         }
         val pro = Unlock.isUnlocked(this)
         if (!pro && app.packageName !in cacheCleared) {
-            // free: two steps per app, cache first (Ricky's free / Pro plan)
-            toast(getString(R.string.first_clear_cache, app.label))
+            // free: two steps per app, cache first (Ricky's free / Pro plan). A clear warning, not a
+            // toast that's easy to miss, with a button that does the broom step for them.
+            showCacheFirst(app)
             return
         }
         cacheCleared.remove(app.packageName)
