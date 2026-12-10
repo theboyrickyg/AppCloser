@@ -122,6 +122,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        keepClearOfSystemBars()
         sweeper = Sweeper(applicationContext)
 
         ramGauge = findViewById(R.id.ramGauge)
@@ -366,18 +367,32 @@ class MainActivity : AppCompatActivity() {
             toast("App Closer is starting up. Try again in a moment.")
             return
         }
+        showAccessibilityDisclosure { if (needsRestrictedUnlock()) showSetupStep(1) else openSwitch() }
+    }
+
+    /**
+     * Google Play's "prominent disclosure" for the Accessibility service (phone and TV). Play requires it
+     * to be shown in the app before the switch, on its own (not mixed with other privacy text), to say
+     * what the service reads and what is done with it, and to need a tap to agree.
+     * Saying no just closes it; it's shown again next time closing is tried. Keep it in step with the
+     * Play Console Accessibility declaration and the privacy policy (docs/PRIVACY.md).
+     */
+    private fun showAccessibilityDisclosure(onAgree: () -> Unit) {
         setupDialog = AlertDialog.Builder(this)
             .setIcon(R.mipmap.ic_launcher)
-            .setTitle("Allow App Closer to close apps")
+            .setTitle("App Closer uses Accessibility")
             .setMessage(
-                "Android doesn't let apps close other apps directly, so App Closer uses the Accessibility permission.\n\n" +
-                    "It opens each app's settings page and presses Force stop for you, just as you would.\n\n" +
-                    "No data is collected."
+                "Android doesn't let one app close another directly, so App Closer uses Android's Accessibility service to do it for you.\n\n" +
+                    "WHAT IT DOES\n" +
+                    "Only when you tap Close All, an app's \u2715 or broom, or Stop it auto-starting, App Closer opens that app's page in your phone's Settings and presses Force stop, Clear cache, or the battery Restricted option for you, then goes back. It never acts on its own.\n\n" +
+                    "WHAT IT READS\n" +
+                    "While it's doing that, it reads the words and buttons on those Settings pages, so it can find the right button.\n\n" +
+                    "WHAT IT DOESN'T DO\n" +
+                    "It doesn't read your messages, passwords or anything in your other apps. Nothing it reads is saved, collected or shared with anyone.\n\n" +
+                    "You can switch it off at any time in Settings \u203a Accessibility."
             )
-            .setPositiveButton("Agree and continue") { _, _ ->
-                if (needsRestrictedUnlock()) showSetupStep(1) else openSwitch()
-            }
-            .setNegativeButton("Cancel") { _, _ -> setupStep = 0 }
+            .setPositiveButton("Agree") { _, _ -> onAgree() }
+            .setNegativeButton("No thanks") { _, _ -> setupStep = 0 }
             .show()
     }
 
@@ -1233,6 +1248,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showTvAutoSteps() {
+        if (SweepAccessibilityService.isEnabledInSettings(this)) {
+            toast("App Closer is starting up. Try again in a moment.")
+            return
+        }
+        showAccessibilityDisclosure { showTvSwitchSteps() }
+    }
+
+    private fun showTvSwitchSteps() {
         AlertDialog.Builder(this)
             .setTitle("Initial setup")
             .setMessage(

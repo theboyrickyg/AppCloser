@@ -10,12 +10,12 @@ val keystorePath: String? = System.getenv("KEYSTORE_FILE")
 
 android {
     namespace = "com.rickyboy.appsweep"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.rickyboy.appsweep"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = buildNumber
         versionName = "1.0.$buildNumber"
         // GitHub test builds come fully unlocked. Build with -PplayStore=true for the Play Store,
@@ -78,5 +78,5 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     // One-off "App Closer Unlimited" purchase
-    implementation("com.android.billingclient:billing:7.1.1")
+    implementation("com.android.billingclient:billing:8.0.0")
 }

@@ -155,8 +155,8 @@ object Unlock {
             .build()
         c.queryProductDetailsAsync(
             QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()
-        ) { _, list ->
-            details = list.firstOrNull()
+        ) { _, result ->
+            details = result.productDetailsList.firstOrNull()
             then?.let { android.os.Handler(android.os.Looper.getMainLooper()).post(it) }
         }
     }

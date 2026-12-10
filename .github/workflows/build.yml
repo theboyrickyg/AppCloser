@@ -22,7 +22,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.13'
 
       - name: Load signing key
         env:
@@ -44,15 +44,33 @@ jobs:
           gradle assembleRelease --no-daemon
                    cp app/build/outputs/apk/release/app-release.apk AppCloser.apk
 
+      # The Play Store upload file: paywall on (-PplayStore=true), signed with the upload key.
+      # Only built when the signing key secret is set, because Play refuses a temporary key.
+      - name: Build Play Store bundle (.aab)
+        if: env.KEYSTORE_FILE != ''
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          gradle bundleRelease -PplayStore=true --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab AppCloser-play.aab
+
       - uses: actions/upload-artifact@v4
         with:
           name: AppCloser
-          path: AppCloser.apk
+          path: |
+            AppCloser.apk
+            AppCloser-play.aab
+          if-no-files-found: ignore
 
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: App Closer 1.0.${{ github.run_number }}
-          files: AppCloser.apk
+          files: |
+            AppCloser.apk
+            AppCloser-play.aab
+          fail_on_unmatched_files: false
           make_latest: true
