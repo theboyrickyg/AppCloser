@@ -66,6 +66,8 @@ class MainActivity : AppCompatActivity() {
     private var busy = false
     /** Available memory when the last close started, for "Before: … Now: …". */
     private var ramBeforeSweep = -1L
+    /** How long to wait after a clean before reading memory, so the phone has settled. */
+    private val SETTLE_MS = 3_000L
     /** The running sweep is a CLOSE ALL & CLEAN (saved to PREVIOUS CLEAN RESULTS), not one app. */
     private var sweepIsCloseAll = false
     /** What the launched apps list last showed, so it's only redrawn when something changed. */
@@ -943,13 +945,22 @@ class MainActivity : AppCompatActivity() {
         Unlock.addTotals(this, result.closed, 0)
         if (sweepIsCloseAll) {
             sweepIsCloseAll = false
-            if (result.closed > 0) CleanHistory.add(this, CleanHistory.Entry(
-                System.currentTimeMillis(), result.closed, ramBeforeSweep, sweeper.availableRam(), result.cacheFreed))
+            if (result.closed > 0) {
+                val before = ramBeforeSweep
+                val closed = result.closed
+                val freed = result.cacheFreed
+                val time = System.currentTimeMillis()
+                // read "after" once the phone has settled (Settings screens unloaded, restarts done)
+                lifecycleScope.launch {
+                    delay(SETTLE_MS)
+                    CleanHistory.add(this@MainActivity, CleanHistory.Entry(time, closed, before, sweeper.availableRam(), freed))
+                }
+            }
         }
         // no text under the buttons: everything shows in place of the CLOSE ALL button
         if (failed > 0) toast(resources.getQuantityString(R.plurals.couldnt_close_n, failed, failed))
         if (result.closed == 0 && failed == 0) {
-            findViewById<TextView>(R.id.beforeText).text = getString(R.string.all_clean)
+            findViewById<TextView>(R.id.beforeText).apply { visibility = View.VISIBLE; text = getString(R.string.all_clean) }
             findViewById<TextView>(R.id.nowText).text = getString(R.string.nothing_needed)
             findViewById<TextView>(R.id.cacheFreedText)?.visibility = View.GONE
             popInPlace(sweepButton, allCleanView)
@@ -961,14 +972,24 @@ class MainActivity : AppCompatActivity() {
 
         if (result.closed > 0 && ramBeforeSweep > 0) {
             // Before / Now available memory pops in where the button was, for 10 seconds
-            val now = sweeper.availableRam()
-            findViewById<TextView>(R.id.beforeText).text = getString(R.string.before_available, gb1(ramBeforeSweep))
-            val nowGb = gb1(now)
-            val nowLine = android.text.SpannableStringBuilder(getString(R.string.now_available, nowGb))
-            val st = nowLine.indexOf(nowGb).coerceAtLeast(0)
-            nowLine.setSpan(android.text.style.RelativeSizeSpan(1.2f), st, st + nowGb.length, 0)
-            nowLine.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, st + nowGb.length, 0)
-            findViewById<TextView>(R.id.nowText).text = nowLine
+            val beforeView = findViewById<TextView>(R.id.beforeText)
+            val nowView = findViewById<TextView>(R.id.nowText)
+            beforeView.visibility = View.VISIBLE
+            beforeView.text = getString(R.string.before_available, gb1(ramBeforeSweep))
+            nowView.text = ""
+            val ramBefore = ramBeforeSweep
+            // fill in "Now" once the phone has settled; if memory is still lower, show only "Now"
+            lifecycleScope.launch {
+                delay(SETTLE_MS)
+                val now = sweeper.availableRam()
+                if (now <= ramBefore) beforeView.visibility = View.GONE
+                val nowGb = gb1(now)
+                val nowLine = android.text.SpannableStringBuilder(getString(R.string.now_available, nowGb))
+                val st = nowLine.indexOf(nowGb).coerceAtLeast(0)
+                nowLine.setSpan(android.text.style.RelativeSizeSpan(1.2f), st, st + nowGb.length, 0)
+                nowLine.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, st + nowGb.length, 0)
+                nowView.text = nowLine
+            }
             findViewById<TextView>(R.id.cacheFreedText)?.apply {
                 visibility = View.VISIBLE
                 text = if (result.cacheFreed > 0) getString(R.string.cache_cleared_freed, AppAdapter.formatBytes(result.cacheFreed))
@@ -1392,7 +1413,9 @@ class MainActivity : AppCompatActivity() {
             sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, sb.length, 0)
             sb.setSpan(android.text.style.ForegroundColorSpan(Hud.GREEN), st, sb.length, 0)
             sb.append("\n").append(resources.getQuantityString(R.plurals.apps_closed_n, e.closed, e.closed))
-            if (e.before > 0) sb.append("\n").append(getString(R.string.memory_before_after, gb1(e.before), gb1(e.after)))
+            if (e.before > 0) sb.append("\n").append(
+                if (e.after > e.before) getString(R.string.memory_before_after, gb1(e.before), gb1(e.after))
+                else getString(R.string.memory_after_only, gb1(e.after)))
             sb.append("\n").append(getString(R.string.cache_cleared_line, if (e.cacheFreed > 0) getString(R.string.freed_amount, AppAdapter.formatBytes(e.cacheFreed)) else getString(R.string.nothing_stored)))
         }
         AlertDialog.Builder(this)

@@ -142,6 +142,7 @@
     <string name="history_title">Resultados anteriores</string>
     <string name="no_cleans_yet">Aún no hay limpiezas. Pulsa CERRAR TODO Y LIMPIAR y los resultados aparecerán aquí.</string>
     <string name="memory_before_after">Memoria libre: %1$s antes, %2$s después</string>
+    <string name="memory_after_only">Memoria libre después: %1$s</string>
     <string name="cache_cleared_line">Caché borrada: %1$s</string>
     <string name="autostart_title">¿Te molestan las apps que se abren solas?</string>
     <string name="autostart_tips">Algunas apps se vuelven a abrir solas después de cerrarlas. App Closer no puede evitarlo, pero los ajustes de tu teléfono sí.\n\n##SAMSUNG: PONER APPS EN SUSPENSIÓN\nAjustes &gt; Batería (o Mantenimiento del dispositivo &gt; Batería) &gt; Límites de uso en segundo plano &gt; Aplicaciones en suspensión profunda &gt; +. Elige apps que uses poco: solo funcionarán cuando las abras.\n\n##APP POR APP\nAjustes &gt; Aplicaciones &gt; toca la app &gt; Batería (o Uso de batería de la app) &gt; Restringido. En algunos teléfonos Android, desactiva Permitir uso en segundo plano.\n\n</string>

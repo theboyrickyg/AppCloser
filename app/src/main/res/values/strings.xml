@@ -143,6 +143,7 @@
     <string name="history_title">Previous clean results</string>
     <string name="no_cleans_yet">No cleans yet. Press CLOSE ALL &amp; CLEAN and the results will show here.</string>
     <string name="memory_before_after">Memory available: %1$s before, %2$s after</string>
+    <string name="memory_after_only">Memory available after: %1$s</string>
     <string name="cache_cleared_line">Cache cleared: %1$s</string>
     <string name="autostart_title">Annoyed by auto-starting apps?</string>
     <string name="autostart_tips">Some apps start again by themselves after they\'re closed. App Closer can\'t stop that, but your phone\'s own settings can.\n\n##SAMSUNG: PUT APPS TO SLEEP\nSettings &gt; Battery (or Battery and device care &gt; Battery) &gt; Background usage limits &gt; Deep sleeping apps &gt; +. Pick apps you rarely use: they\'ll only run when you open them.\n\n##ONE APP AT A TIME\nSettings &gt; Apps &gt; tap the app &gt; Battery (or App battery usage) &gt; Restricted. On some Android phones, switch off Allow background usage instead.\n\n</string>

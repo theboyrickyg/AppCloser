@@ -142,6 +142,7 @@
     <string name="history_title">Resultados anteriores</string>
     <string name="no_cleans_yet">Nenhuma limpeza ainda. Toque em FECHAR TUDO E LIMPAR e os resultados aparecem aqui.</string>
     <string name="memory_before_after">Memória livre: %1$s antes, %2$s depois</string>
+    <string name="memory_after_only">Memória livre depois: %1$s</string>
     <string name="cache_cleared_line">Cache limpo: %1$s</string>
     <string name="autostart_title">Apps que abrem sozinhos te incomodam?</string>
     <string name="autostart_tips">Alguns apps abrem de novo sozinhos depois de fechados. O App Closer não consegue impedir isso, mas as configurações do seu celular conseguem.\n\n##SAMSUNG: COLOCAR APPS PARA DORMIR\nConfigurações &gt; Bateria (ou Assistência do aparelho &gt; Bateria) &gt; Limites de uso em segundo plano &gt; Apps em suspensão profunda &gt; +. Escolha apps que você usa pouco: eles só vão rodar quando você abrir.\n\n##UM APP POR VEZ\nConfigurações &gt; Apps &gt; toque no app &gt; Bateria (ou Uso da bateria do app) &gt; Restrito. Em alguns celulares Android, desative Permitir uso em segundo plano.\n\n</string>

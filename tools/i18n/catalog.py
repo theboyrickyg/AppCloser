@@ -268,6 +268,7 @@ T("help_body",
 T("history_title", "Previous clean results", "Resultados anteriores", "Frühere Ergebnisse", "Résultats précédents", "Resultados anteriores")
 T("no_cleans_yet", "No cleans yet. Press CLOSE ALL & CLEAN and the results will show here.", "Aún no hay limpiezas. Pulsa CERRAR TODO Y LIMPIAR y los resultados aparecerán aquí.", "Noch keine Reinigungen. Tippe auf ALLE SCHLIESSEN & SÄUBERN, dann erscheinen die Ergebnisse hier.", "Aucun nettoyage pour l'instant. Appuyez sur TOUT FERMER ET NETTOYER et les résultats s'afficheront ici.", "Nenhuma limpeza ainda. Toque em FECHAR TUDO E LIMPAR e os resultados aparecem aqui.")
 T("memory_before_after", "Memory available: %1$s before, %2$s after", "Memoria libre: %1$s antes, %2$s después", "Freier Speicher: %1$s vorher, %2$s nachher", "Mémoire disponible\u00A0: %1$s avant, %2$s après", "Memória livre: %1$s antes, %2$s depois")
+T("memory_after_only", "Memory available after: %1$s", "Memoria libre después: %1$s", "Freier Speicher nachher: %1$s", "Mémoire disponible après\u00A0: %1$s", "Memória livre depois: %1$s")
 T("cache_cleared_line", "Cache cleared: %1$s", "Caché borrada: %1$s", "Cache geleert: %1$s", "Cache vidé\u00A0: %1$s", "Cache limpo: %1$s")
 
 # ---------- auto-start tips ----------

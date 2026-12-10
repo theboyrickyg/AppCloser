@@ -142,6 +142,7 @@
     <string name="history_title">Frühere Ergebnisse</string>
     <string name="no_cleans_yet">Noch keine Reinigungen. Tippe auf ALLE SCHLIESSEN &amp; SÄUBERN, dann erscheinen die Ergebnisse hier.</string>
     <string name="memory_before_after">Freier Speicher: %1$s vorher, %2$s nachher</string>
+    <string name="memory_after_only">Freier Speicher nachher: %1$s</string>
     <string name="cache_cleared_line">Cache geleert: %1$s</string>
     <string name="autostart_title">Nerven dich Apps, die sich selbst starten?</string>
     <string name="autostart_tips">Manche Apps starten nach dem Schließen von selbst wieder. App Closer kann das nicht verhindern, die Einstellungen deines Handys aber schon.\n\n##SAMSUNG: APPS SCHLAFEN LEGEN\nEinstellungen &gt; Akku (oder Gerätewartung &gt; Akku) &gt; Hintergrundnutzungsgrenzen &gt; Apps im Tiefschlaf &gt; +. Wähle Apps, die du selten nutzt: Sie laufen nur noch, wenn du sie öffnest.\n\n##APP FÜR APP\nEinstellungen &gt; Apps &gt; App antippen &gt; Akku (oder Akkunutzung der App) &gt; Eingeschränkt. Auf manchen Android-Handys schaltest du stattdessen Hintergrundnutzung zulassen aus.\n\n</string>

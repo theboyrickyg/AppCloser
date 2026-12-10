@@ -142,6 +142,7 @@
     <string name="history_title">Résultats précédents</string>
     <string name="no_cleans_yet">Aucun nettoyage pour l\'instant. Appuyez sur TOUT FERMER ET NETTOYER et les résultats s\'afficheront ici.</string>
     <string name="memory_before_after">Mémoire disponible : %1$s avant, %2$s après</string>
+    <string name="memory_after_only">Mémoire disponible après : %1$s</string>
     <string name="cache_cleared_line">Cache vidé : %1$s</string>
     <string name="autostart_title">Des applis qui se relancent seules ?</string>
     <string name="autostart_tips">Certaines applis redémarrent toutes seules après avoir été fermées. App Closer ne peut pas l\'empêcher, mais les paramètres de votre téléphone le peuvent.\n\n##SAMSUNG : METTRE LES APPLIS EN VEILLE\nParamètres &gt; Batterie (ou Maintenance de l\'appareil &gt; Batterie) &gt; Limites d\'utilisation en arrière-plan &gt; Applis en veille prolongée &gt; +. Choisissez des applis que vous utilisez rarement : elles ne tourneront que quand vous les ouvrez.\n\n##UNE APPLI À LA FOIS\nParamètres &gt; Applis &gt; appuyez sur l\'appli &gt; Batterie (ou Utilisation de la batterie) &gt; Restreinte. Sur certains téléphones Android, désactivez plutôt Autoriser l\'utilisation en arrière-plan.\n\n</string>
