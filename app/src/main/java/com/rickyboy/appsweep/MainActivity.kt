@@ -1946,7 +1946,9 @@ class MainActivity : AppCompatActivity() {
                 title.getLocationInWindow(a); val titleBottom = a[1] + title.height
                 sweepButton.getLocationInWindow(a); val buttonTop = a[1]; val buttonBottom = a[1] + sweepButton.height
                 listHeader.getLocationInWindow(a); val headingTop = a[1]
-                val extra = (buttonTop - titleBottom) - (headingTop - buttonBottom)
+                // TV / tablet: match the gap above. Phones: Ricky found that too much, so just a little more (18dp)
+                val wide = findViewById<View>(R.id.tvHeaderLeft) != null
+                val extra = if (wide) (buttonTop - titleBottom) - (headingTop - buttonBottom) else dp(18)
                 if (extra > 0) holder.layoutParams = (holder.layoutParams as android.view.ViewGroup.MarginLayoutParams).apply {
                     bottomMargin += extra
                 }
