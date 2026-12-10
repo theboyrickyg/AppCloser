@@ -8,10 +8,12 @@
 
     <!-- Title: the metal APP CLOSER title is the star, the full width of the screen.
          The ✕ (close App Closer) lives in the RAM box's top-right corner. -->
-    <ImageView
+    <!-- The title sits a little lower, with a light sweeping across it (ShimmerTitleView) -->
+    <com.rickyboy.appsweep.ShimmerTitleView
         android:id="@+id/appTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
         android:adjustViewBounds="true"
         android:contentDescription="@string/app_name"
         android:scaleType="fitCenter"
@@ -22,18 +24,19 @@
         android:id="@+id/ramPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="22dp"
+        android:layout_marginTop="12dp"
         android:paddingStart="14dp"
         android:paddingTop="12dp"
         android:paddingEnd="14dp"
         android:paddingBottom="12dp">
 
-        <!-- One combined ram: the RAM horn gauge with the apps bursting out of its head.
-             It sits below the figures in the top-left corner. -->
+        <!-- The ram gauge is hidden on phones (Ricky, 10 Dec): the APP CLOSER button is the focus.
+             It stays in the layout because the code still drives it (and TV uses it). -->
         <com.rickyboy.appsweep.RamGaugeView
             android:id="@+id/ramGauge"
             android:layout_width="165dp"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp" />
 
