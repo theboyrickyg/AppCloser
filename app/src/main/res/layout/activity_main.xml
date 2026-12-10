@@ -200,12 +200,13 @@
         android:gravity="center"
         android:orientation="horizontal">
 
-        <!-- the two switches sit close together in the middle (Ricky) -->
+        <!-- the two toggles side by side in the middle, their words on the outside edges (Ricky):
+             My apps [toggle] [toggle] Built-in apps -->
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switchYourApps"
             android:layout_width="wrap_content"
             android:layout_height="52dp"
-            android:layout_marginEnd="32dp"
+            android:layout_marginEnd="14dp"
             android:switchPadding="10dp"
             android:text="@string/my_apps"
             android:textColor="@color/text_main"
@@ -215,8 +216,16 @@
             android:id="@+id/switchBuiltIn"
             android:layout_width="wrap_content"
             android:layout_height="52dp"
-            android:switchPadding="10dp"
-            android:contentDescription="@string/built_in_apps_desc"
+            android:contentDescription="@string/built_in_apps_desc" />
+
+        <!-- the Built-in apps words, to the right of its toggle; tapping them flips the toggle -->
+        <TextView
+            android:id="@+id/builtInLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:layout_marginStart="10dp"
+            android:gravity="center_vertical"
+            android:importantForAccessibility="no"
             android:text="@string/built_in_apps"
             android:textColor="@color/text_main"
             android:textSize="17sp" />

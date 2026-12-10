@@ -144,6 +144,7 @@ class MainActivity : AppCompatActivity() {
         tvAutoButton = findViewById(R.id.tvAutoButton)
         switchYourApps = findViewById(R.id.switchYourApps)
         switchBuiltIn = findViewById(R.id.switchBuiltIn)
+        findViewById<View>(R.id.builtInLabel)?.setOnClickListener { switchBuiltIn.toggle() }
         listHeader = findViewById(R.id.listHeader)
         listHint = findViewById(R.id.listHint)
         appList = findViewById(R.id.appList)
@@ -240,6 +241,9 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             appList.isNestedScrollingEnabled = false
+            // TV keeps the words before each toggle (the remote's fire outline goes round words and toggle)
+            switchBuiltIn.text = getString(R.string.built_in_apps)
+            findViewById<View>(R.id.builtInLabel)?.visibility = View.GONE
             // TV: My apps and Built-in apps close together in the middle, not stretched across the screen (Ricky)
             (findViewById<View>(R.id.switchYourApps).parent as? android.widget.LinearLayout)?.gravity =
                 android.view.Gravity.CENTER
