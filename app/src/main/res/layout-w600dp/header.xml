@@ -144,10 +144,12 @@
 
         <ImageView
         android:id="@+id/languageButton"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="76dp"
+        android:layout_height="76dp"
         android:layout_gravity="top|end"
-        android:layout_marginEnd="74dp"
+        android:layout_marginEnd="66dp"
+            android:layout_marginTop="-8dp"
+            android:padding="8dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:clickable="true"
         android:contentDescription="@string/language"
