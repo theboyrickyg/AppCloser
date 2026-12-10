@@ -13,9 +13,9 @@
     <com.rickyboy.appsweep.ShimmerTitleView
         android:id="@+id/appTitle"
         android:layout_width="wrap_content"
-        android:layout_height="64dp"
+        android:layout_height="48dp"
         android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="14dp"
         android:adjustViewBounds="true"
         android:contentDescription="@string/app_name"
         android:scaleType="fitCenter"
