@@ -107,8 +107,28 @@ object Unlock {
     /** Called on the main thread when the purchase goes through (or a past purchase is found). */
     var onUnlocked: (() -> Unit)? = null
 
+    /**
+     * The offer to sell: the cheapest one Play gives us. If Ricky sets a launch discount on the
+     * product in Play Console, that's the discounted offer (Billing 8: several offers per product).
+     */
+    private fun bestOffer(): ProductDetails.OneTimePurchaseOfferDetails? =
+        details?.oneTimePurchaseOfferDetailsList?.minByOrNull { it.priceAmountMicros }
+            ?: details?.oneTimePurchaseOfferDetails
+
     /** The price as Play shows it, e.g. "£2.99", once known. */
-    fun price(): String? = details?.oneTimePurchaseOfferDetails?.formattedPrice
+    fun price(): String? = bestOffer()?.formattedPrice
+
+    /** The normal price while a launch discount is on (e.g. "£3.99"), otherwise null. */
+    fun fullPrice(): String? {
+        val o = bestOffer() ?: return null
+        val full = o.fullPriceMicros ?: return null
+        if (full <= o.priceAmountMicros) return null
+        return try {
+            java.text.NumberFormat.getCurrencyInstance().apply {
+                currency = java.util.Currency.getInstance(o.priceCurrencyCode)
+            }.format(full / 1_000_000.0)
+        } catch (_: Exception) { null }
+    }
 
     private fun handle(ctx: Context, purchases: List<Purchase>?) {
         val mine = purchases.orEmpty().filter {
@@ -183,7 +203,9 @@ object Unlock {
         }
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(
-                listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).build())
+                listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d)
+                    .apply { bestOffer()?.offerToken?.let { setOfferToken(it) } }   // the launch price, if any
+                    .build())
             )
             .build()
         val r = c.launchBillingFlow(activity, params)

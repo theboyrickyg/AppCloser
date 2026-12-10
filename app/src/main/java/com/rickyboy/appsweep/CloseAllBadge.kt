@@ -24,6 +24,25 @@ import kotlin.math.sin
  * button sits) and the red button itself.
  */
 class CloseAllBadgeDrawable(ctx: Context) : Drawable() {
+    private val padlock: Bitmap = BitmapFactory.decodeResource(ctx.resources, R.drawable.ic_padlock)
+    private val font = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.rajdhani_bold)
+    private val greyed = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0.15f) })
+    private val pillFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(235, 10, 20, 32) }
+    private val pillEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = GOLD }
+    private val pillText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD; typeface = font; textAlign = Paint.Align.LEFT }
+
+    /**
+     * Free users who've used their free Close All: the badge is greyed and still, with a gold
+     * padlock pill over its bottom edge counting down ("Free again in 2d 14h"). Null = normal.
+     */
+    var lockedLabel: String? = null
+        set(v) {
+            if (v == field) return
+            field = v
+            bmp.colorFilter = if (v != null) greyed else null
+            setBobbing(v == null)
+        }
+
     private val ring: Bitmap = BitmapFactory.decodeResource(ctx.resources, R.drawable.close_all_ring)
     private val red: Bitmap = BitmapFactory.decodeResource(ctx.resources, R.drawable.close_all_red)
     private val bmp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -73,6 +92,38 @@ class CloseAllBadgeDrawable(ctx: Context) : Drawable() {
 
         canvas.drawBitmap(red, null, RectF(dst.left, dst.top + lift, dst.right, dst.bottom + lift), bmp)
         if (pressed) canvas.drawCircle(cx, cy + lift, r, dim)
+        lockedLabel?.let { drawPill(canvas, dst, it) }
+    }
+
+    private fun drawPill(canvas: Canvas, dst: RectF, text: String) {
+        val s = dst.width()
+        pillText.textSize = s * 0.095f
+        val fm = pillText.fontMetrics
+        val lockH = (fm.descent - fm.ascent) * 0.62f
+        val lockW = lockH * padlock.width / padlock.height.coerceAtLeast(1)
+        val gap = s * 0.025f
+        val padX = s * 0.05f
+        val textW = pillText.measureText(text)
+        // never wider than the badge: squeeze the words if a language makes them long
+        val maxText = s * 1.0f - lockW - gap - 2 * padX
+        pillText.textScaleX = if (textW > maxText) maxText / textW else 1f
+        val w = lockW + gap + textW * pillText.textScaleX + 2 * padX
+        val h = (fm.descent - fm.ascent) * 1.15f
+        val cx = dst.centerX()
+        val bottom = dst.bottom - s * 0.02f
+        val pill = RectF(cx - w / 2, bottom - h, cx + w / 2, bottom)
+        pillEdge.strokeWidth = s * 0.012f
+        canvas.drawRoundRect(pill, h / 2, h / 2, pillFill)
+        canvas.drawRoundRect(pill, h / 2, h / 2, pillEdge)
+        val lockTop = pill.centerY() - lockH / 2
+        canvas.drawBitmap(padlock, null, RectF(pill.left + padX, lockTop, pill.left + padX + lockW, lockTop + lockH), null)
+        val baseline = pill.centerY() - (fm.ascent + fm.descent) / 2
+        canvas.drawText(text, pill.left + padX + lockW + gap, baseline, pillText)
+    }
+
+    companion object {
+        /** The gold used for Pro everywhere (MainActivity.PRO_GOLD). */
+        val GOLD = Color.rgb(242, 184, 37)
     }
 
     override fun isStateful() = true
@@ -83,7 +134,7 @@ class CloseAllBadgeDrawable(ctx: Context) : Drawable() {
     }
 
     override fun setVisible(visible: Boolean, restart: Boolean): Boolean {
-        if (visible && running && !anim.isStarted) anim.start()
+        if (visible && running && lockedLabel == null && !anim.isStarted) anim.start()
         if (!visible) anim.cancel()
         return super.setVisible(visible, restart)
     }

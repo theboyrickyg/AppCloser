@@ -30,9 +30,10 @@ class QuickSweepActivity : AppCompatActivity() {
             finish()
         }
 
-        // Free cleans used up: open App Closer on its Pro screen instead
-        if (!Unlock.canClean(this)) {
-            startActivity(Intent(this, MainActivity::class.java).putExtra("show_unlock", true))
+        // The Quick Close tile and the icon shortcut are Pro only (Ricky): free users get the Pro screen
+        if (!Unlock.isUnlocked(this)) {
+            startActivity(Intent(this, MainActivity::class.java).putExtra("show_unlock", true)
+                .putExtra("unlock_reason", getString(R.string.quick_close_pro_only)))
             finishAndRemoveTask()
             return
         }

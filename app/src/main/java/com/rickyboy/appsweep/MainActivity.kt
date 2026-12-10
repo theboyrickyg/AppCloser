@@ -337,14 +337,14 @@ class MainActivity : AppCompatActivity() {
             toast(getString(R.string.pro_unlocked_thanks))
         }
         Unlock.connect(this)
-        if (intent?.getBooleanExtra("show_unlock", false) == true) sweepButton.post { showUnlock() }
+        if (intent?.getBooleanExtra("show_unlock", false) == true) sweepButton.post { showUnlock(reason = intent?.getStringExtra("unlock_reason")) }
         sweepButton.requestFocus() // TV remote starts on the big button
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra("show_unlock", false)) showUnlock()
+        if (intent.getBooleanExtra("show_unlock", false)) showUnlock(reason = intent.getStringExtra("unlock_reason"))
         if (intent.getBooleanExtra("auto_sweep", false)) {
             autoSweepPending = true
             refresh()
@@ -862,6 +862,61 @@ class MainActivity : AppCompatActivity() {
         if (busy) return
         sweepButton.text = getString(R.string.close_all_clean)
         cacheButton.text = getString(R.string.clear_cache_caps)
+        updateFreeCountdown()
+    }
+
+    private var countdownJob: Job? = null
+
+    /**
+     * Free users who've used their free Close All: the badge goes grey and still, with a gold padlock
+     * pill counting down to the next free one (Ricky: make free annoying enough to buy Pro). Tapping
+     * it opens the Pro screen. Updates every minute.
+     */
+    private fun updateFreeCountdown() {
+        countdownJob?.cancel()
+        val b = badge ?: return   // phones only; TV keeps its wide button
+        val next = if (Unlock.isUnlocked(this)) 0L else Unlock.nextFreeCleanAt(this)
+        b.lockedLabel = if (next > 0) getString(R.string.free_again_in, timeLeft(next - System.currentTimeMillis())) else null
+        sweepButton.invalidate()
+        if (next > 0) countdownJob = lifecycleScope.launch {
+            delay(60_000)
+            if (!busy) updateFreeCountdown()
+        }
+    }
+
+    /** "2d 14h", "5h 20m" or "12m", rounded up so it never says 0. */
+    private fun timeLeft(ms: Long): String {
+        val mins = ((ms + 59_999) / 60_000).coerceAtLeast(1)
+        val d = mins / (24 * 60)
+        val h = (mins / 60) % 24
+        val m = mins % 60
+        return when {
+            d > 0 -> getString(R.string.time_dh, d.toInt(), h.toInt())
+            h > 0 -> getString(R.string.time_hm, h.toInt(), m.toInt())
+            else -> getString(R.string.time_m, m.toInt())
+        }
+    }
+
+    /**
+     * Free users closing apps one at a time (broom, then ✕): once a day, after 3 or more, a gentle
+     * "that's a lot of taps" with Get Pro. Never blocks anything.
+     */
+    private fun maybeTapNudge(closed: Int) {
+        if (Unlock.isUnlocked(this) || closed <= 0) return
+        val n = prefs.getInt("manual_closed", 0) + closed
+        prefs.edit().putInt("manual_closed", n).apply()
+        val last = prefs.getLong("last_tap_nudge", 0L)
+        if (n < 3 || System.currentTimeMillis() - last < 20L * 60 * 60 * 1000) return
+        prefs.edit().putInt("manual_closed", 0).putLong("last_tap_nudge", System.currentTimeMillis()).apply()
+        sweepButton.postDelayed({
+            if (isFinishing || busy) return@postDelayed
+            AlertDialog.Builder(this)
+                .setTitle(R.string.tap_nudge_title)
+                .setMessage(gold(iconText(getString(R.string.tap_nudge_msg, n, n * 2), 22f)))
+                .setPositiveButton(R.string.get_pro) { _, _ -> showUnlock() }
+                .setNegativeButton(R.string.btn_not_now, null)
+                .show()
+        }, 1200)
     }
 
     // The closing animation: the TV's right-hand ram, or the one combined ram on phones
@@ -943,6 +998,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         Unlock.addTotals(this, result.closed, 0)
+        if (!sweepIsCloseAll) maybeTapNudge(result.closed)   // closed one at a time (free: broom then ✕)
         if (sweepIsCloseAll) {
             sweepIsCloseAll = false
             if (result.closed > 0) {
@@ -1705,8 +1761,18 @@ class MainActivity : AppCompatActivity() {
         } else {
             used
         }
+        val launch = view.findViewById<TextView>(R.id.unlockLaunch)
         fun setPrice() {
             buy.text = Unlock.price()?.let { getString(R.string.get_pro_for, it) } ?: getString(R.string.get_pro_oneoff)
+            // a launch discount set in Play Console: "LAUNCH PRICE · normally £3.99" with the old price struck out
+            val full = Unlock.fullPrice()
+            launch?.visibility = if (full != null) View.VISIBLE else View.GONE
+            if (full != null && launch != null) {
+                val line = android.text.SpannableStringBuilder(getString(R.string.launch_price_normally, full))
+                val i = line.indexOf(full)
+                if (i >= 0) line.setSpan(android.text.style.StrikethroughSpan(), i, i + full.length, 0)
+                launch.text = line
+            }
         }
         setPrice()
         Unlock.connect(this) { if (unlockDialog?.isShowing == true) setPrice() }
@@ -1839,7 +1905,7 @@ class MainActivity : AppCompatActivity() {
         val b = badge
         if (b != null) {
             sweepButton.background = b
-            b.setBobbing(!working)
+            b.setBobbing(!working && b.lockedLabel == null)
         } else {
             sweepButton.background = Hud.button(this, color)
         }

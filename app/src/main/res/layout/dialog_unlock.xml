@@ -49,6 +49,18 @@
             android:textColor="@color/text_main"
             android:textSize="15sp" />
 
+        <!-- Only while a launch discount is set in Play Console: "LAUNCH PRICE · normally £3.99" -->
+        <TextView
+            android:id="@+id/unlockLaunch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/rajdhani_bold"
+            android:gravity="center"
+            android:textColor="#FFF2B825"
+            android:textSize="17sp"
+            android:visibility="gone" />
+
         <Button
             android:id="@+id/unlockBuy"
             android:layout_width="match_parent"
