@@ -1934,6 +1934,24 @@ class MainActivity : AppCompatActivity() {
         // the before / now results pop in where the badge was, taking the same space
         (allCleanView.layoutParams as FrameLayout.LayoutParams).topMargin = 0
         allCleanView.minimumHeight = size
+        // Ricky: the same space below the button as between the title and the top of the button.
+        // Measured once the screen is laid out, then the gap under the button is grown to match.
+        val title = findViewById<View>(R.id.appTitle)
+        val holder = sweepButton.parent as View
+        sweepButton.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                if (title == null || sweepButton.height == 0 || listHeader.height == 0) return
+                sweepButton.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                val a = IntArray(2)
+                title.getLocationInWindow(a); val titleBottom = a[1] + title.height
+                sweepButton.getLocationInWindow(a); val buttonTop = a[1]; val buttonBottom = a[1] + sweepButton.height
+                listHeader.getLocationInWindow(a); val headingTop = a[1]
+                val extra = (buttonTop - titleBottom) - (headingTop - buttonBottom)
+                if (extra > 0) holder.layoutParams = (holder.layoutParams as android.view.ViewGroup.MarginLayoutParams).apply {
+                    bottomMargin += extra
+                }
+            }
+        })
     }
 
     /** The Close All button's look: the badge on phones (still while it works), a coloured HUD button on TV. */
