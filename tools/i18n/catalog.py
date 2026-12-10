@@ -218,7 +218,7 @@ T("help_title", "How App Closer works", "Cómo funciona App Closer", "So funktio
 T("help_body",
   "##LAUNCHED APPS\nApps you've opened that can still run in the background. Scroll the list to see them all, and tap an app for more options.\n\n"
   "##[closeall]\nClears the cache of every app in the list and closes it, except pinned apps. Please don't touch the screen while the ram works. Afterwards you'll see the memory and space freed.\n\n"
-  "##PREVIOUS CLEAN RESULTS\n[results]\nTap the green tab above Close All & Clean to see your last 3 cleans: when, how many apps, memory and cache freed.\n\n"
+  "##PREVIOUS CLEAN RESULTS\nTap [history] under the memory figures to see your last 3 cleans: when, how many apps, memory and cache freed.\n\n"
   "##CLEAR CACHE AND CLOSE\n[cache] clears cache. [x] closes app.\n\n"
   "##NEVER CLOSE\nPin [pin] an app so it's never closed. Tap the pin again to unpin. NEVER CLOSE at the top of the list shows your pinned apps.\n\n"
   "##SWITCHES\n[toggle] My apps: ones you installed.\n[toggle] Built-in apps: ones that came with your phone, like Chrome.\n\n"
@@ -227,7 +227,7 @@ T("help_body",
   "##FREE AND [lock]\u00A0{PRO}\nFree: %1$d uses of [closeall], then [cache] then [x] one app at a time.\n[lock]\u00A0{Pro} (pay once): unlimited [closeall], which clears the cache and closes every app in one tap, and one-tap Stop it auto-starting.",
   "##APPS ABIERTAS\nApps que has abierto y que aún pueden funcionar en segundo plano. Desplaza la lista para verlas todas y toca una app para ver más opciones.\n\n"
   "##[closeall]\nBorra la caché de todas las apps de la lista y las cierra, menos las fijadas. No toques la pantalla mientras trabaja el carnero. Después verás la memoria y el espacio liberados.\n\n"
-  "##RESULTADOS ANTERIORES\n[results]\nToca la pestaña verde sobre Cerrar todo y limpiar para ver tus 3 últimas limpiezas: cuándo, cuántas apps, memoria y caché liberadas.\n\n"
+  "##RESULTADOS ANTERIORES\nToca [history] bajo las cifras de memoria para ver tus 3 últimas limpiezas: cuándo, cuántas apps, memoria y caché liberadas.\n\n"
   "##BORRAR CACHÉ Y CERRAR\n[cache] borra la caché. [x] cierra la app.\n\n"
   "##NO CERRAR\nFija [pin] una app para que nunca se cierre. Toca la chincheta otra vez para soltarla. NO CERRAR, arriba de la lista, muestra tus apps fijadas.\n\n"
   "##INTERRUPTORES\n[toggle] Mis apps: las que instalaste tú.\n[toggle] Apps del sistema: las que venían con el teléfono, como Chrome.\n\n"
@@ -236,7 +236,7 @@ T("help_body",
   "##GRATIS Y [lock]\u00A0{PRO}\nGratis: %1$d usos de [closeall], y luego [cache] y [x] app por app.\n[lock]\u00A0{Pro} (un solo pago): [closeall] ilimitado, que borra la caché y cierra todas las apps con un toque, y Evitar que se inicie solo con un toque.",
   "##GESTARTETE APPS\nApps, die du geöffnet hast und die noch im Hintergrund laufen können. Scrolle durch die Liste, um alle zu sehen, und tippe auf eine App für mehr Optionen.\n\n"
   "##[closeall]\nLeert den Cache jeder App in der Liste und schließt sie, außer angepinnte Apps. Bitte berühre den Bildschirm nicht, während der Widder arbeitet. Danach siehst du, wie viel Speicher und Platz frei wurde.\n\n"
-  "##FRÜHERE ERGEBNISSE\n[results]\nTippe auf den grünen Reiter über Alle schließen & säubern, um deine letzten 3 Reinigungen zu sehen: wann, wie viele Apps, freigewordener Speicher und Cache.\n\n"
+  "##FRÜHERE ERGEBNISSE\nTippe auf [history] unter den Speicherwerten, um deine letzten 3 Reinigungen zu sehen: wann, wie viele Apps, freigewordener Speicher und Cache.\n\n"
   "##CACHE LEEREN UND SCHLIESSEN\n[cache] leert den Cache. [x] schließt die App.\n\n"
   "##NIE SCHLIESSEN\nPinne [pin] eine App an, damit sie nie geschlossen wird. Tippe nochmal auf die Nadel zum Lösen. NIE SCHLIESSEN oben in der Liste zeigt deine angepinnten Apps.\n\n"
   "##SCHALTER\n[toggle] Meine Apps: die du installiert hast.\n[toggle] System-Apps: die schon auf dem Handy waren, wie Chrome.\n\n"
@@ -245,7 +245,7 @@ T("help_body",
   "##GRATIS UND [lock]\u00A0{PRO}\nGratis: %1$d-mal [closeall], danach [cache] und [x] App für App.\n[lock]\u00A0{Pro} (einmal zahlen): unbegrenzt [closeall], das mit einem Tipp den Cache leert und alle Apps schließt, und Autostart stoppen mit einem Tipp.",
   "##APPLIS LANCÉES\nLes applis que vous avez ouvertes et qui peuvent encore tourner en arrière-plan. Faites défiler la liste pour toutes les voir, et appuyez sur une appli pour plus d'options.\n\n"
   "##[closeall]\nVide le cache de chaque appli de la liste et la ferme, sauf les applis épinglées. Ne touchez pas l'écran pendant que le bélier travaille. Ensuite, vous verrez la mémoire et l'espace libérés.\n\n"
-  "##RÉSULTATS PRÉCÉDENTS\n[results]\nAppuyez sur l'onglet vert au-dessus de Tout fermer et nettoyer pour voir vos 3 derniers nettoyages\u00A0: quand, combien d'applis, mémoire et cache libérés.\n\n"
+  "##RÉSULTATS PRÉCÉDENTS\nAppuyez sur [history] sous les chiffres de mémoire pour voir vos 3 derniers nettoyages\u00A0: quand, combien d'applis, mémoire et cache libérés.\n\n"
   "##VIDER LE CACHE ET FERMER\n[cache] vide le cache. [x] ferme l'appli.\n\n"
   "##NE JAMAIS FERMER\nÉpinglez [pin] une appli pour qu'elle ne soit jamais fermée. Appuyez à nouveau sur l'épingle pour la détacher. NE JAMAIS FERMER, en haut de la liste, montre vos applis épinglées.\n\n"
   "##INTERRUPTEURS\n[toggle] Mes applis\u00A0: celles que vous avez installées.\n[toggle] Applis intégrées\u00A0: celles fournies avec le téléphone, comme Chrome.\n\n"
@@ -254,7 +254,7 @@ T("help_body",
   "##GRATUIT ET [lock]\u00A0{PRO}\nGratuit\u00A0: %1$d utilisations de [closeall], puis [cache] et [x] une appli à la fois.\n[lock]\u00A0{Pro} (paiement unique)\u00A0: [closeall] illimité, qui vide le cache et ferme toutes les applis en un appui, et Empêcher le démarrage auto en un appui.",
   "##APPS ABERTOS\nApps que você abriu e que ainda podem rodar em segundo plano. Role a lista para ver todos e toque em um app para mais opções.\n\n"
   "##[closeall]\nLimpa o cache de todos os apps da lista e fecha cada um, menos os fixados. Não toque na tela enquanto o carneiro trabalha. Depois você vê a memória e o espaço liberados.\n\n"
-  "##RESULTADOS ANTERIORES\n[results]\nToque na aba verde acima de Fechar tudo e limpar para ver suas 3 últimas limpezas: quando, quantos apps, memória e cache liberados.\n\n"
+  "##RESULTADOS ANTERIORES\nToque em [history] abaixo dos números de memória para ver suas 3 últimas limpezas: quando, quantos apps, memória e cache liberados.\n\n"
   "##LIMPAR CACHE E FECHAR\n[cache] limpa o cache. [x] fecha o app.\n\n"
   "##NUNCA FECHAR\nFixe [pin] um app para que ele nunca seja fechado. Toque no alfinete de novo para soltar. NUNCA FECHAR, no topo da lista, mostra seus apps fixados.\n\n"
   "##CHAVES\n[toggle] Meus apps: os que você instalou.\n[toggle] Apps do sistema: os que vieram com o celular, como o Chrome.\n\n"

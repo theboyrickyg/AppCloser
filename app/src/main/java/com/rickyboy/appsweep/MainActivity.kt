@@ -172,6 +172,12 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { Language.showPicker(this@MainActivity) }
         }
         findViewById<View>(R.id.resultsTab)?.setOnClickListener { showCleanHistory() }
+        // phones: the green graph button under the GB box replaces the green tab behind Close All (Ricky).
+        // TV keeps the tab (its header has no graph button).
+        findViewById<View>(R.id.historyButton)?.let {
+            it.setOnClickListener { showCleanHistory() }
+            findViewById<View>(R.id.resultsTab)?.visibility = View.GONE
+        }
         findViewById<TextView>(R.id.autoStartLink)?.apply {
             text = iconText("[bell]  " + getString(R.string.autostart_link), 18f)
             setOnClickListener { showAutoStartTips() }
@@ -966,7 +972,7 @@ class MainActivity : AppCompatActivity() {
     private fun popInPlace(button: View, result: View) {
         button.visibility = View.INVISIBLE
         // the green PREVIOUS CLEAN RESULTS button hides too while the results show (Ricky)
-        if (button === sweepButton) findViewById<View>(R.id.resultsTab)?.visibility = View.INVISIBLE
+        if (button === sweepButton) resultsTab?.visibility = View.INVISIBLE
         result.visibility = View.VISIBLE
         result.scaleX = 0.8f
         result.scaleY = 0.8f
@@ -988,12 +994,12 @@ class MainActivity : AppCompatActivity() {
             allCleanView.animate().alpha(0f).setDuration(250).withEndAction {
                 allCleanView.visibility = View.GONE
                 sweepButton.visibility = View.VISIBLE
-                findViewById<View>(R.id.resultsTab)?.visibility = View.VISIBLE
+                resultsTab?.visibility = View.VISIBLE
                 sweepButton.requestFocus()
             }.start()
         } else {
             sweepButton.visibility = View.VISIBLE
-            findViewById<View>(R.id.resultsTab)?.visibility = View.VISIBLE
+            resultsTab?.visibility = View.VISIBLE
         }
     }
 
@@ -1283,7 +1289,7 @@ class MainActivity : AppCompatActivity() {
                 "[cache]" to R.drawable.ic_cache_round,
                 "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark,
                 "[closeall]" to R.drawable.close_all_mini, "[results]" to R.drawable.results_mini, "[lock]" to R.drawable.ic_padlock,
-                "[bell]" to R.drawable.ic_bell, "[toggle]" to R.drawable.ic_toggle, "[lang]" to R.drawable.ic_lang_round)) {
+                "[bell]" to R.drawable.ic_bell, "[history]" to R.drawable.ic_history_round, "[toggle]" to R.drawable.ic_toggle, "[lang]" to R.drawable.ic_lang_round)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
                 val icon = androidx.core.content.ContextCompat.getDrawable(this, res)!!
@@ -1696,6 +1702,10 @@ class MainActivity : AppCompatActivity() {
         androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
             v, 10, maxSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
     }
+
+    /** The green tab behind Close All, only on TV: phones use the graph button instead. */
+    private val resultsTab: View?
+        get() = if (findViewById<View>(R.id.historyButton) != null) null else findViewById(R.id.resultsTab)
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 }

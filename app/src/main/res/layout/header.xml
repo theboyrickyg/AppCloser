@@ -71,6 +71,20 @@
                 android:textColor="@color/accent_green"
                 android:textSize="13sp" />
 
+            <!-- PREVIOUS CLEAN RESULTS: Ricky's green graph button with the blue ↩ badge, under the
+                 GB available box (replaces the green tab behind Close All on phones) -->
+            <ImageView
+                android:id="@+id/historyButton"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginTop="8dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/previous_clean_results"
+                android:focusable="true"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_history_round" />
+
             <!-- not shown: the launched apps count is in the list box below -->
             <TextView
                 android:id="@+id/appsCountText"
