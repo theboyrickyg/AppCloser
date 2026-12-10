@@ -124,8 +124,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         keepClearOfSystemBars()
         // longer languages (German, French…) shrink to fit on one line instead of wrapping or cutting off
-        for (id in intArrayOf(R.id.sweepButton, R.id.resultsTab, R.id.cacheButton, R.id.switchYourApps,
-                R.id.switchBuiltIn, R.id.listHeader, R.id.autoStartLink)) {
+        for (id in intArrayOf(R.id.sweepButton, R.id.resultsTab, R.id.cacheButton,
+                R.id.listHeader, R.id.autoStartLink)) {
             findViewById<TextView>(id)?.let { fitOneLine(it) }
         }
         sweeper = Sweeper(applicationContext)

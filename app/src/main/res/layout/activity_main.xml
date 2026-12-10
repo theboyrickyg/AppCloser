@@ -197,26 +197,25 @@
         android:layout_height="60dp"
         android:layout_marginTop="10dp"
         android:layout_marginBottom="6dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="18dp"
-        android:paddingEnd="14dp">
+        android:gravity="center"
+        android:orientation="horizontal">
 
+        <!-- the two switches sit close together in the middle (Ricky) -->
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switchYourApps"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="52dp"
-            android:layout_marginEnd="20dp"
-            android:layout_weight="1"
+            android:layout_marginEnd="32dp"
+            android:switchPadding="10dp"
             android:text="@string/my_apps"
             android:textColor="@color/text_main"
             android:textSize="17sp" />
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switchBuiltIn"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="52dp"
-            android:layout_weight="1"
+            android:switchPadding="10dp"
             android:contentDescription="@string/built_in_apps_desc"
             android:text="@string/built_in_apps"
             android:textColor="@color/text_main"
