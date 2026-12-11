@@ -107,6 +107,8 @@ class AppAdapter(
          * blue-grey edge. On TV the remote's pink focus outline goes round the card.
          */
         fun folderize(row: View) {
+            // Ricky (11 Dec): phones keep the cyan folder rows; TV / tablets (layout-w600dp) get the tidy cards
+            if (row.resources.configuration.screenWidthDp < 600) { folderizePhone(row); return }
             val d = row.resources.displayMetrics.density
             if (row.getTag(R.id.appIcon) == null) {
                 row.setTag(R.id.appIcon, true)
@@ -128,6 +130,24 @@ class AppAdapter(
                 (row.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin = (5 * d).toInt(); it.bottomMargin = (5 * d).toInt() }
             }
             row.setPadding((12 * d).toInt(), (12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt())
+        }
+
+        /** Phones: a cyan-edged folder with a tab (same look as the old front folder). */
+        private fun folderizePhone(row: View) {
+            val d = row.resources.displayMetrics.density
+            val tab = 9f
+            if (row.background !is FolderDrawable) {
+                row.background = FolderDrawable(d, Hud.CYAN, 0xF20C1A27.toInt(), tab)
+                val a = row.context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+                // tap ripple on touch screens only; on TV its grey square would hide the folder shape,
+                // and the folder's own edge glows fire orange when the remote selects it (Ricky)
+                if (row.context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN))
+                    row.foreground = a.getDrawable(0)
+                for (id in intArrayOf(R.id.appNever, R.id.appCache, R.id.appAction))
+                    row.findViewById<View>(id)?.foreground = FireFocusDrawable(d, round = true)
+                a.recycle()
+            }
+            row.setPadding((12 * d).toInt(), ((10 + tab) * d).toInt(), (6 * d).toInt(), (10 * d).toInt())
         }
 
         /** A preview row for the main screen: looks the same, but nothing in it can be tapped. */

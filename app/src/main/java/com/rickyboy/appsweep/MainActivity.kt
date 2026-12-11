@@ -191,8 +191,12 @@ class MainActivity : AppCompatActivity() {
             it.visibility = if (isTv) View.VISIBLE else View.GONE
             it.setOnClickListener { openDownloads() }
         }
-        findViewById<TextView>(R.id.autoStartLink)?.apply {
-            // a padded banner at the bottom (tidy look, Ricky 11 Dec): "🔔 Annoyed by auto-starting apps? Fix it ›"
+        if (findViewById<View>(R.id.tvHeaderLeft) == null) findViewById<TextView>(R.id.autoStartLink)?.apply {
+            // phones keep the previous look (Ricky, 11 Dec): just the bell and the words
+            text = iconText("[bell]  " + getString(R.string.autostart_link), 18f)
+            setOnClickListener { showAutoStartTips() }
+        } else findViewById<TextView>(R.id.autoStartLink)?.apply {
+            // TV: a padded banner at the bottom (tidy look, Ricky 11 Dec): "🔔 Annoyed by auto-starting apps? Fix it ›"
             val fix = getString(R.string.autostart_fix) + " ›"
             text = android.text.SpannableStringBuilder(iconText("[bell]  " + getString(R.string.autostart_link) + "  ", 18f)).apply {
                 val at = length
@@ -1579,7 +1583,9 @@ class MainActivity : AppCompatActivity() {
         val text = iconText(
             getString(R.string.help_body,
                 if (Unlock.tvPlan(this)) getString(R.string.help_free_tv, Unlock.TV_FREE_CLEANS)
-                else getString(R.string.help_free_days, Unlock.FREE_EVERY_DAYS)), 18f
+                else getString(R.string.help_free_days, Unlock.FREE_EVERY_DAYS),
+                // phones: two toggles; TV: two buttons (chips) beside the heading
+                getString(if (findViewById<View>(R.id.tvHeaderLeft) != null) R.string.help_switches_tv else R.string.help_switches_phone)), 18f
         )
         AlertDialog.Builder(this)
             .setIcon(R.drawable.ic_guide_book)
@@ -2038,6 +2044,8 @@ class MainActivity : AppCompatActivity() {
      * the (hidden) switch behind it, so the rule "at least one on" still holds.
      */
     private fun switchesIntoListHeader() {
+        // Ricky (11 Dec): phones keep the previous look, the toggle row under the heading
+        if (findViewById<View>(R.id.tvHeaderLeft) == null) { switchesRowPhone(); return }
         val headerRow = listHeader.parent as? LinearLayout ?: return
         val panel = findViewById<LinearLayout>(R.id.switchPanel) ?: return
         findViewById<View>(R.id.neverLink)?.visibility = View.GONE
@@ -2080,6 +2088,60 @@ class MainActivity : AppCompatActivity() {
         paintChips()
     }
 
+    /**
+     * Phones (the look Ricky kept, 10 Dec): the switches get their own row under the Launched Apps
+     * heading, the same size as the heading: "Built-In Apps [toggle] [toggle] My Apps".
+     */
+    private fun switchesRowPhone() {
+        val headerRow = listHeader.parent as? LinearLayout ?: return
+        val box = headerRow.parent as? LinearLayout ?: return
+        val panel = findViewById<LinearLayout>(R.id.switchPanel) ?: return
+        val builtInLabel = findViewById<TextView>(R.id.builtInLabel) ?: return
+        findViewById<View>(R.id.neverLink)?.visibility = View.GONE
+        val myAppsLabel = TextView(this).apply {
+            setOnClickListener { switchYourApps.toggle() }
+        }
+        // TV / tablet: bigger words and toggles, easier to read across the room (Ricky)
+        val wide = findViewById<View>(R.id.tvHeaderLeft) != null
+        val headSp = if (wide) 26f else 18f
+        // the heading shrinks to fit (autosize), so its largest size is what changes
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            listHeader, 10, headSp.toInt(), 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+        builtInLabel.text = getString(R.string.built_in_apps)
+        myAppsLabel.text = getString(R.string.my_apps)
+        switchYourApps.text = ""
+        switchBuiltIn.text = ""
+        for (label in listOf(builtInLabel, myAppsLabel)) {
+            label.typeface = listHeader.typeface
+            label.letterSpacing = 0.06f
+            label.setTextColor(listHeader.currentTextColor)
+            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, headSp)   // the heading's size
+            label.maxLines = 1
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        for (v in listOf(builtInLabel, switchBuiltIn, switchYourApps)) panel.removeView(v)
+        fun lp(start: Int) = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = start; gravity = android.view.Gravity.CENTER_VERTICAL }
+        // toggles drawn 1.5x on TV; the extra margins make room for the scaled size
+        val tog = if (wide) 1.5f else 1f
+        val m = if (wide) dp(16) else 0
+        for (sw in listOf(switchBuiltIn, switchYourApps)) { sw.scaleX = tog; sw.scaleY = tog }
+        row.addView(builtInLabel, lp(0))
+        row.addView(switchBuiltIn, lp(dp(8) + m))
+        row.addView(switchYourApps, lp(dp(4) + 2 * m))
+        row.addView(myAppsLabel, lp(dp(8) + m))
+        switchYourApps.switchPadding = 0
+        switchBuiltIn.switchPadding = 0
+        box.addView(row, box.indexOfChild(headerRow) + 1, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(4); bottomMargin = dp(2) })
+        panel.visibility = View.GONE
+    }
+
     private var builtInChip: TextView? = null
     private var myAppsChip: TextView? = null
 
@@ -2114,8 +2176,7 @@ class MainActivity : AppCompatActivity() {
     private var badgePill = 0
 
     private fun useBadgeButton() {
-        // phones: bigger, the hero of the screen (tidy look, Ricky 11 Dec); TV keeps 140dp
-        val size = if (findViewById<View>(R.id.tvHeaderLeft) != null) dp(140) else dp(176)
+        val size = dp(140)
         badgeSize = size
         val b = CloseAllBadgeDrawable(this)
         badge = b
