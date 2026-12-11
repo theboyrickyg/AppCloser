@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # Closed testing (Ricky, 11 Dec): testers get Pro fully unlocked, so nothing to buy.
+  # Set to "false" before the production release, so the Play Store copy has the real paywall.
+  TESTERS_GET_PRO: "true"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -44,7 +49,8 @@ jobs:
           gradle assembleRelease --no-daemon
                    cp app/build/outputs/apk/release/app-release.apk AppCloser.apk
 
-      # The Play Store upload file: paywall on (-PplayStore=true), signed with the upload key.
+      # The Play Store upload file, signed with the upload key. While TESTERS_GET_PRO is "true" it comes
+      # fully unlocked (closed testing); otherwise the paywall is on (-PplayStore=true).
       # Only built when the signing key secret is set, because Play refuses a temporary key.
       - name: Build Play Store bundle (.aab)
         if: env.KEYSTORE_FILE != ''
@@ -53,7 +59,9 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          gradle bundleRelease -PplayStore=true --no-daemon
+          PAYWALL=true
+          if [ "$TESTERS_GET_PRO" = "true" ]; then PAYWALL=false; fi
+          gradle bundleRelease -PplayStore=$PAYWALL --no-daemon
           cp app/build/outputs/bundle/release/app-release.aab AppCloser-play.aab
 
       - uses: actions/upload-artifact@v4
