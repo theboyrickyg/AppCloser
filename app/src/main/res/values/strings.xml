@@ -54,6 +54,7 @@
     <string name="a11y_body">Android doesn\'t let one app close another directly, so App Closer uses Android\'s Accessibility service to do it for you.\n\nWHAT IT DOES\nOnly when you tap Close All, an app\'s ✕ or broom, or Stop it auto-starting, App Closer opens that app\'s page in your device\'s Settings and presses Force stop, Clear cache, or the battery Restricted option for you, then goes back. It never acts on its own.\n\nWHAT IT READS\nWhile it\'s doing that, it reads the words and buttons on those Settings pages, so it can find the right button.\n\nWHAT IT DOESN\'T DO\nIt doesn\'t read your messages, passwords or anything in your other apps. Nothing it reads is saved, collected or shared with anyone.\n\nYou can switch it off at any time in Settings › Accessibility.</string>
     <string name="btn_agree">Agree</string>
     <string name="btn_no_thanks">No thanks</string>
+    <string name="service_stuck_msg">App Closer is switched on in Accessibility, but it isn\'t running. This can happen after an update.\n\n1. Select \"Open Accessibility\" below.\n2. Select App Closer and switch it OFF.\n3. Switch it ON again and choose OK.\n4. Press Back on the remote to return here.</string>
     <string name="starting_up">App Closer is starting up. Try again in a moment.</string>
     <string name="tap_switch_on">Tap App Closer, then switch it on</string>
     <string name="step_of_3">Step %1$d of 3</string>

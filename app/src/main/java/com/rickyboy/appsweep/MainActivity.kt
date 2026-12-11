@@ -1498,7 +1498,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun showTvAutoSteps() {
         if (SweepAccessibilityService.isEnabledInSettings(this)) {
-            toast(getString(R.string.starting_up))
+            // switched on in Settings but not running (often after an update): before, this only said
+            // "starting up" and setup could never finish. Now it says how to switch it off and on again.
+            if (closerOn) { toast(getString(R.string.starting_up)); return }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.tv_setup_title)
+                .setMessage(R.string.service_stuck_msg)
+                .setPositiveButton(R.string.open_accessibility) { _, _ -> openAccessibilitySettings() }
+                .setNegativeButton(R.string.btn_not_now, null)
+                .show()
             return
         }
         showAccessibilityDisclosure { showTvSwitchSteps() }
