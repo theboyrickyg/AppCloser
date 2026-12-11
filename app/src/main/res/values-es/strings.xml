@@ -2,11 +2,11 @@
 <!-- Made by tools/i18n/make_strings.py from tools/i18n/catalog.py. Edit the catalog, not this file. -->
 <resources>
     <string name="quick_sweep">Cierre rápido</string>
-    <string name="quick_sweep_long">Cerrar todas las apps abiertas</string>
-    <string name="sweep_button">CERRAR TODO</string>
-    <string name="accessibility_summary">Cierra las apps abiertas por ti cuando pulsas Cerrar todo</string>
+    <string name="quick_sweep_long">Cerrar tus apps abiertas</string>
+    <string name="sweep_button">APP CLOSER</string>
+    <string name="accessibility_summary">Cierra tus apps abiertas por ti cuando pulsas el botón App Closer</string>
     <string name="accessibility_description">Android no permite que una app cierre otras directamente. Con este interruptor activado, App Closer abre la página de Ajustes de cada app y pulsa Forzar detención (o Borrar caché, si lo pides) por ti, igual que lo harías tú. Solo mira la pantalla mientras cierra apps y no lee, recopila ni envía nada más.</string>
-    <string name="close_all_clean">CERRAR TODO Y LIMPIAR</string>
+    <string name="close_all_clean">APP CLOSER</string>
     <string name="clear_cache_caps">BORRAR CACHÉ</string>
     <string name="previous_clean_results">RESULTADOS ANTERIORES</string>
     <string name="make_closing_automatic">Cerrar automáticamente</string>
@@ -50,7 +50,7 @@
     <string name="app_info">Información de la app</string>
     <string name="open_app">Abrir app</string>
     <string name="a11y_title">App Closer usa Accesibilidad</string>
-    <string name="a11y_body">Android no permite que una app cierre otra directamente, así que App Closer usa el servicio de Accesibilidad de Android para hacerlo por ti.\n\nQUÉ HACE\nSolo cuando tocas Cerrar todo, la ✕ o la escoba de una app, o Evitar que se inicie solo, App Closer abre la página de esa app en los Ajustes del dispositivo y pulsa Forzar detención, Borrar caché o la opción de batería Restringido por ti, y luego vuelve. Nunca actúa por su cuenta.\n\nQUÉ LEE\nMientras lo hace, lee las palabras y los botones de esas páginas de Ajustes para encontrar el botón correcto.\n\nQUÉ NO HACE\nNo lee tus mensajes, contraseñas ni nada de tus otras apps. Nada de lo que lee se guarda, se recopila ni se comparte con nadie.\n\nPuedes desactivarlo cuando quieras en Ajustes › Accesibilidad.</string>
+    <string name="a11y_body">Android no permite que una app cierre otra directamente, así que App Closer usa el servicio de Accesibilidad de Android para hacerlo por ti.\n\nQUÉ HACE\nSolo cuando tocas el botón App Closer, la ✕ o la escoba de una app, o Evitar que se inicie solo, App Closer abre la página de esa app en los Ajustes del dispositivo y pulsa Forzar detención, Borrar caché o la opción de batería Restringido por ti, y luego vuelve. Nunca actúa por su cuenta.\n\nQUÉ LEE\nMientras lo hace, lee las palabras y los botones de esas páginas de Ajustes para encontrar el botón correcto.\n\nQUÉ NO HACE\nNo lee tus mensajes, contraseñas ni nada de tus otras apps. Nada de lo que lee se guarda, se recopila ni se comparte con nadie.\n\nPuedes desactivarlo cuando quieras en Ajustes › Accesibilidad.</string>
     <string name="btn_agree">Acepto</string>
     <string name="btn_no_thanks">No, gracias</string>
     <string name="switch_off_on">App Closer no está funcionando. Elige App Closer, DESACTÍVALO y vuelve a ACTIVARLO.</string>
@@ -64,7 +64,7 @@
     <string name="setup2">La siguiente pantalla es la página de Información de la app de App Closer.\n\n1. Toca los 3 puntos ⋮ de la esquina superior derecha.\n2. Toca \"Permitir ajustes restringidos\".\n3. Introduce tu PIN si te lo pide.\n4. Pulsa Atrás para volver aquí.</string>
     <string name="setup3">¡Último paso! Toca App Closer (ya no está en gris), actívalo y toca Permitir.\n\nApp Closer volverá solo cuando termine.</string>
     <string name="all_set_title">Todo listo ✓</string>
-    <string name="all_set_msg">App Closer ya puede cerrar apps por ti. Pulsa CERRAR TODO cuando quieras.</string>
+    <string name="all_set_msg">App Closer ya puede cerrar apps por ti. Pulsa el botón App Closer cuando quieras.</string>
     <string name="not_on_title">Aún no está activado</string>
     <string name="not_on_greyed">Si App Closer sigue en gris, repite el paso 2: permite los ajustes restringidos.</string>
     <string name="go_to_step2">Ir al paso 2</string>
@@ -74,8 +74,8 @@
     <string name="popup_hint_pro">[x] borra la caché y cierra · [pin] la fija (No cerrar)</string>
     <string name="popup_hint_free">[cache] borra la caché, luego [x] cierra · [pin] la fija (No cerrar)</string>
     <string name="never_close_list">Lista No cerrar</string>
-    <string name="never_close_empty">Cerrar todo nunca cierra las apps de esta lista. Para añadir una, toca la chincheta junto a ella en la lista de apps abiertas.</string>
-    <string name="never_close_skips">Cerrar todo se salta estas apps.</string>
+    <string name="never_close_empty">App Closer nunca cierra las apps de esta lista. Para añadir una, toca la chincheta junto a ella en la lista de apps abiertas.</string>
+    <string name="never_close_skips">App Closer se salta estas apps.</string>
     <string name="remove_from_never_desc">Quitar %1$s de No cerrar</string>
     <string name="remove_from_never">Quitar de No cerrar</string>
     <string name="never_close_it">No cerrarla nunca</string>
@@ -85,9 +85,9 @@
     <string name="phone_doesnt_allow">Tu dispositivo no lo permite para %1$s</string>
     <string name="app_builtin_title">%1$s · app del sistema</string>
     <string name="on_never_close">%1$s está en tu lista No cerrar</string>
-    <string name="will_never_close">Cerrar todo nunca cerrará %1$s</string>
+    <string name="will_never_close">App Closer nunca cerrará %1$s</string>
     <string name="removed_never">%1$s quitada de No cerrar</string>
-    <string name="row_never">No cerrar · Cerrar todo la salta</string>
+    <string name="row_never">No cerrar · App Closer la salta</string>
     <string name="row_builtin">App del sistema</string>
     <string name="row_launched">Abierta</string>
     <string name="cd_pinned">%1$s está fijada en No cerrar. Toca para soltarla.</string>
@@ -171,13 +171,13 @@
     <string name="couldnt_finish_msg">La página de batería de %1$s en tu dispositivo es distinta de las que conoce App Closer. Toca Abrir Información de la app, luego la opción de batería y luego Restringido (o desactiva el uso en segundo plano).\n\nCopiar informe ayuda a arreglarlo para tu dispositivo.</string>
     <string name="pro_unlocked_thanks">App Closer Pro desbloqueado ✓ ¡Gracias!</string>
     <string name="used_free_cache">Has usado tus %1$d limpiezas de caché gratis.</string>
-    <string name="next_free_clean_on">Tu próxima limpieza gratis con Cerrar todo estará lista el %1$s.</string>
+    <string name="next_free_clean_on">Tu próxima limpieza gratis estará lista el %1$s.</string>
     <string name="help_switches_phone">##INTERRUPTORES\n[toggle] Apps del Sistema: apps que ya venían en el dispositivo, como Chrome.\n[toggle] Mis Apps: apps que pusiste tú en el dispositivo.\nUn interruptor siempre queda encendido, para que la lista nunca quede vacía por error.</string>
     <string name="help_switches_tv">##APPS DEL SISTEMA Y MIS APPS\nToca un botón junto a Apps Abiertas para mostrar u ocultar ese tipo de apps. Un botón iluminado está activado.\nApps del Sistema: apps que ya venían en el dispositivo, como Chrome.\nMis Apps: apps que pusiste tú en el dispositivo.\nUn botón siempre queda activado, para que la lista nunca quede vacía por error.</string>
     <string name="help_free_days">Gratis: tienes un [closeall] cada %1$d días.</string>
     <string name="help_free_tv">Gratis: tienes %1$d [closeall] gratis en total. Después, [closeall] necesita {Pro}.</string>
-    <string name="free_closeall_left">Limpiezas gratis con Cerrar todo restantes: %1$d</string>
-    <string name="free_closeall_used_up">Has usado tus %1$d limpiezas gratis con Cerrar todo. Consigue Pro para seguir usándolo.</string>
+    <string name="free_closeall_left">Limpiezas gratis restantes: %1$d</string>
+    <string name="free_closeall_used_up">Has usado tus %1$d limpiezas gratis. Consigue Pro para seguir usando App Closer.</string>
     <string name="pro_only_pill">Solo Pro</string>
     <string name="free_again_in">Gratis otra vez en %1$s</string>
     <string name="time_dh">%1$dd %2$dh</string>
@@ -199,7 +199,7 @@
     <string name="get_pro_oneoff">CONSIGUE PRO · PAGO ÚNICO</string>
     <string name="checking_play">Comprobando Google Play…</string>
     <string name="no_purchase">No hay ninguna compra en esta cuenta de Google</string>
-    <string name="unlock_features">✓  Cerrar todo y limpiar ilimitado\n✓  Evitar que se inicie solo con un toque\n✓  Cierre rápido desde el panel y el icono\n🐏  Personajes y temas (muy pronto)\n✓  Widget para la pantalla de inicio (muy pronto)\n✓  Extras de batería (muy pronto)\n✓  Sin anuncios\n✓  Funciona en móviles, tablets y Google TV\n✓  Un solo pago. Sin suscripción</string>
+    <string name="unlock_features">✓  Limpiezas ilimitadas\n✓  Evitar que se inicie solo con un toque\n✓  Cierre rápido desde el panel y el icono\n🐏  Personajes y temas (muy pronto)\n✓  Widget para la pantalla de inicio (muy pronto)\n✓  Extras de batería (muy pronto)\n✓  Sin anuncios\n✓  Funciona en móviles, tablets y Google TV\n✓  Un solo pago. Sin suscripción</string>
     <string name="free_forever">Gratis para siempre: el panel de RAM y cerrar apps de una en una con ✕.</string>
     <string name="restore_purchase">¿Ya lo compraste? Restaurar</string>
     <string name="app_closer_ram">Carnero de App Closer</string>

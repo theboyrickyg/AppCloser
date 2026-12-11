@@ -3,11 +3,11 @@
 <resources>
     <string name="app_name" translatable="false">App Closer</string>
     <string name="quick_sweep">Quick Close</string>
-    <string name="quick_sweep_long">Close all launched apps</string>
-    <string name="sweep_button">CLOSE ALL</string>
-    <string name="accessibility_summary">Closes launched apps for you when you press Close All</string>
+    <string name="quick_sweep_long">Close your launched apps</string>
+    <string name="sweep_button">APP CLOSER</string>
+    <string name="accessibility_summary">Closes your launched apps for you when you press the App Closer button</string>
     <string name="accessibility_description">Android doesn\'t let apps close other apps directly. With this switch on, App Closer opens each app\'s Settings page and presses Force stop (or Clear cache, if you ask) for you, exactly as you would yourself. It only looks at the screen while it\'s closing apps, and doesn\'t read, collect or send anything else.</string>
-    <string name="close_all_clean">CLOSE ALL &amp; CLEAN</string>
+    <string name="close_all_clean">APP CLOSER</string>
     <string name="clear_cache_caps">CLEAR CACHE</string>
     <string name="previous_clean_results">PREVIOUS CLEAN RESULTS</string>
     <string name="make_closing_automatic">Make closing automatic</string>
@@ -51,7 +51,7 @@
     <string name="app_info">App info</string>
     <string name="open_app">Open app</string>
     <string name="a11y_title">App Closer uses Accessibility</string>
-    <string name="a11y_body">Android doesn\'t let one app close another directly, so App Closer uses Android\'s Accessibility service to do it for you.\n\nWHAT IT DOES\nOnly when you tap Close All, an app\'s ✕ or broom, or Stop it auto-starting, App Closer opens that app\'s page in your device\'s Settings and presses Force stop, Clear cache, or the battery Restricted option for you, then goes back. It never acts on its own.\n\nWHAT IT READS\nWhile it\'s doing that, it reads the words and buttons on those Settings pages, so it can find the right button.\n\nWHAT IT DOESN\'T DO\nIt doesn\'t read your messages, passwords or anything in your other apps. Nothing it reads is saved, collected or shared with anyone.\n\nYou can switch it off at any time in Settings › Accessibility.</string>
+    <string name="a11y_body">Android doesn\'t let one app close another directly, so App Closer uses Android\'s Accessibility service to do it for you.\n\nWHAT IT DOES\nOnly when you tap the App Closer button, an app\'s ✕ or broom, or Stop it auto-starting, App Closer opens that app\'s page in your device\'s Settings and presses Force stop, Clear cache, or the battery Restricted option for you, then goes back. It never acts on its own.\n\nWHAT IT READS\nWhile it\'s doing that, it reads the words and buttons on those Settings pages, so it can find the right button.\n\nWHAT IT DOESN\'T DO\nIt doesn\'t read your messages, passwords or anything in your other apps. Nothing it reads is saved, collected or shared with anyone.\n\nYou can switch it off at any time in Settings › Accessibility.</string>
     <string name="btn_agree">Agree</string>
     <string name="btn_no_thanks">No thanks</string>
     <string name="switch_off_on">App Closer isn\'t running. Select App Closer, switch it OFF, then ON again.</string>
@@ -65,7 +65,7 @@
     <string name="setup2">The next screen is App Closer\'s App info page.\n\n1. Tap the 3 dots ⋮ in the top right corner.\n2. Tap \"Allow restricted settings\".\n3. Enter your PIN if asked.\n4. Press Back to come back here.</string>
     <string name="setup3">Last step! Tap App Closer (it isn\'t greyed out any more), switch it on and tap Allow.\n\nApp Closer will come straight back when it\'s done.</string>
     <string name="all_set_title">All set ✓</string>
-    <string name="all_set_msg">App Closer can now close apps for you. Press CLOSE ALL whenever you like.</string>
+    <string name="all_set_msg">App Closer can now close apps for you. Press the App Closer button whenever you like.</string>
     <string name="not_on_title">Not switched on yet</string>
     <string name="not_on_greyed">If App Closer is still greyed out, do step 2 again: it allows restricted settings.</string>
     <string name="go_to_step2">Go to step 2</string>
@@ -75,8 +75,8 @@
     <string name="popup_hint_pro">[x] clears cache and closes · [pin] pins it (Never close)</string>
     <string name="popup_hint_free">[cache] clears cache, then [x] closes · [pin] pins it (Never close)</string>
     <string name="never_close_list">Never close list</string>
-    <string name="never_close_empty">Apps on this list are never closed by Close All. To add one, tap the pin next to it in the launched apps list.</string>
-    <string name="never_close_skips">Close All skips these apps.</string>
+    <string name="never_close_empty">App Closer never closes the apps on this list. To add one, tap the pin next to it in the launched apps list.</string>
+    <string name="never_close_skips">App Closer skips these apps.</string>
     <string name="remove_from_never_desc">Remove %1$s from Never close</string>
     <string name="remove_from_never">Remove from Never close</string>
     <string name="never_close_it">Never close it</string>
@@ -86,9 +86,9 @@
     <string name="phone_doesnt_allow">Your device doesn\'t allow this for %1$s</string>
     <string name="app_builtin_title">%1$s · built-in app</string>
     <string name="on_never_close">%1$s is on your Never close list</string>
-    <string name="will_never_close">%1$s will never be closed by Close All</string>
+    <string name="will_never_close">App Closer will never close %1$s</string>
     <string name="removed_never">%1$s removed from Never close</string>
-    <string name="row_never">Never close · Close All skips it</string>
+    <string name="row_never">Never close · App Closer skips it</string>
     <string name="row_builtin">Built-in app</string>
     <string name="row_launched">Launched</string>
     <string name="cd_pinned">%1$s is pinned to Never close. Tap to unpin.</string>
@@ -172,13 +172,13 @@
     <string name="couldnt_finish_msg">Your device\'s battery page for %1$s looks different from the ones App Closer knows. Tap Open App info, then the battery option, then Restricted (or switch off background usage).\n\nCopy report helps fix this for your device.</string>
     <string name="pro_unlocked_thanks">App Closer Pro unlocked ✓ Thank you!</string>
     <string name="used_free_cache">You\'ve used your %1$d free cache cleans.</string>
-    <string name="next_free_clean_on">Your next free Close All is ready on %1$s.</string>
+    <string name="next_free_clean_on">Your next free clean is ready on %1$s.</string>
     <string name="help_switches_phone">##SWITCHES\n[toggle] Built-In Apps: apps that were already on your device, like Chrome.\n[toggle] My Apps: apps you added to your device yourself.\nOne switch always stays on, so the list is never empty by mistake.</string>
     <string name="help_switches_tv">##BUILT-IN APPS AND MY APPS\nTap a button next to Launched Apps to show or hide that kind of app. A lit button is on.\nBuilt-In Apps: apps that were already on your device, like Chrome.\nMy Apps: apps you added to your device yourself.\nOne button always stays on, so the list is never empty by mistake.</string>
     <string name="help_free_days">Free: you get one [closeall] every %1$d days.</string>
     <string name="help_free_tv">Free: you get %1$d free [closeall] in total. After that, [closeall] needs {Pro}.</string>
-    <string name="free_closeall_left">Free Close All runs left: %1$d</string>
-    <string name="free_closeall_used_up">You\'ve used your %1$d free Close All runs. Get Pro to keep using it.</string>
+    <string name="free_closeall_left">Free cleans left: %1$d</string>
+    <string name="free_closeall_used_up">You\'ve used your %1$d free cleans. Get Pro to keep using App Closer.</string>
     <string name="pro_only_pill">Pro only</string>
     <string name="free_again_in">Free again in %1$s</string>
     <string name="time_dh">%1$dd %2$dh</string>
@@ -200,7 +200,7 @@
     <string name="get_pro_oneoff">GET PRO · ONE-OFF</string>
     <string name="checking_play">Checking Google Play…</string>
     <string name="no_purchase">No purchase found on this Google account</string>
-    <string name="unlock_features">✓  Unlimited Close All &amp; Clean\n✓  One-tap Stop it auto-starting\n✓  Quick Close from the pull-down panel and the icon\n🐏  Characters and themes (coming soon)\n✓  Home-screen widget (coming soon)\n✓  Battery extras (coming soon)\n✓  No ads\n✓  Works on phones, tablets and Google TV\n✓  One payment. No subscription</string>
+    <string name="unlock_features">✓  Unlimited cleans\n✓  One-tap Stop it auto-starting\n✓  Quick Close from the pull-down panel and the icon\n🐏  Characters and themes (coming soon)\n✓  Home-screen widget (coming soon)\n✓  Battery extras (coming soon)\n✓  No ads\n✓  Works on phones, tablets and Google TV\n✓  One payment. No subscription</string>
     <string name="free_forever">Free forever: the RAM panel and closing apps one at a time with ✕.</string>
     <string name="restore_purchase">Already bought it? Restore</string>
     <string name="app_closer_ram">App Closer ram</string>
