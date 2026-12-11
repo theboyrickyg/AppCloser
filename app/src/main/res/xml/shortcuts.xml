@@ -9,6 +9,6 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetClass="com.rickyboy.appsweep.QuickSweepActivity"
-            android:targetPackage="com.rickyboy.appsweep" />
+            android:targetPackage="com.endurancearts.appcloser" />
     </shortcut>
 </shortcuts>

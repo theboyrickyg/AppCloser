@@ -13,7 +13,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.rickyboy.appsweep"
+        applicationId = "com.endurancearts.appcloser"   // the Play Store ID (code stays in com.rickyboy.appsweep)
         minSdk = 24
         targetSdk = 36
         versionCode = buildNumber

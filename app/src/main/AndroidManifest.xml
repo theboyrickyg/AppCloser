@@ -58,7 +58,7 @@
             android:exported="true"
             android:label="@string/quick_sweep"
             android:launchMode="singleTask"
-            android:taskAffinity="com.rickyboy.appsweep.quick"
+            android:taskAffinity="com.endurancearts.appcloser.quick"
             android:theme="@style/Theme.AppSweep.Quick">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
