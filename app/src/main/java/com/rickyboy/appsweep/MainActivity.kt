@@ -39,6 +39,7 @@ import kotlinx.coroutines.withContext
  */
 class MainActivity : AppCompatActivity() {
 
+
     private lateinit var sweeper: Sweeper
     private lateinit var ramGauge: RamGaugeView
     private var cleanGauge: CleanGaugeView? = null   // TV only; phones use the one combined ram
@@ -644,6 +645,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** The Play Store ID test copies had before 11 Dec 2026 */
+        private const val OLD_PACKAGE = "com.rickyboy.appsweep"
         /** Most folders drawn behind the front one; the "+ N" label always gives the real count. */
         const val MAX_STACK = 8
         /** User guide headings: the blue of the ? button. */
@@ -1776,7 +1779,38 @@ class MainActivity : AppCompatActivity() {
         return best?.let { Intent().setClassName(it.packageName, it.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
     }
 
+    /**
+     * Test copies from before the Play Store ID changed are a separate app, also called App Closer.
+     * Accessibility then lists two "App Closer"s and the switch often gets turned on for the old one,
+     * so setup goes round in circles. Spot it and get it uninstalled first.
+     */
+    private fun oldVersionInstalled(): Boolean = try {
+        packageManager.getPackageInfo(OLD_PACKAGE, 0)
+        true
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun showRemoveOldVersion() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.old_version_title)
+            .setMessage(R.string.old_version_msg)
+            .setPositiveButton(R.string.old_version_button) { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$OLD_PACKAGE")))
+                } catch (_: Exception) {
+                    openSettingsUri(Settings.ACTION_SETTINGS, null)
+                }
+            }
+            .setNegativeButton(R.string.btn_not_now, null)
+            .show()
+    }
+
     private fun openAccessibilitySettings() {
+        if (oldVersionInstalled()) {
+            showRemoveOldVersion()
+            return
+        }
         val standard = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
         val direct = findAccessibilityScreen()
         // TVs: go straight to the real screen first. Phones: the standard request works fine.

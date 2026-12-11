@@ -228,4 +228,7 @@
         <item quantity="one">%d App</item>
         <item quantity="other">%d Apps</item>
     </plurals>
+    <string name="old_version_title">Zuerst das alte App Closer entfernen</string>
+    <string name="old_version_msg">Eine ältere Testversion von App Closer ist noch installiert. Android zeigt beide unter Bedienungshilfen als \"App Closer\" an, daher wird der Schalter evtl. für die alte eingeschaltet und die Einrichtung dreht sich im Kreis.\n\nDeinstalliere die alte Version (auf dem nächsten Bildschirm auf Deinstallieren tippen), komm dann zurück und führe die Ersteinrichtung erneut durch.</string>
+    <string name="old_version_button">Alte Version deinstallieren</string>
 </resources>

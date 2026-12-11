@@ -228,4 +228,7 @@
         <item quantity="one">%d appli</item>
         <item quantity="other">%d applis</item>
     </plurals>
+    <string name="old_version_title">Supprimez d\'abord l\'ancien App Closer</string>
+    <string name="old_version_msg">Une ancienne copie de test d\'App Closer est encore installée. Android affiche les deux sous le nom \"App Closer\" dans Accessibilité, donc l\'interrupteur peut être activé pour l\'ancienne et la configuration tourne en rond.\n\nDésinstallez l\'ancienne copie (appuyez sur Désinstaller sur l\'écran suivant), puis revenez et refaites la configuration initiale.</string>
+    <string name="old_version_button">Désinstaller l\'ancienne copie</string>
 </resources>

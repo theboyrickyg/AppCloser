@@ -228,4 +228,7 @@
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
     </plurals>
+    <string name="old_version_title">Remova primeiro o App Closer antigo</string>
+    <string name="old_version_msg">Uma cópia de teste antiga do App Closer ainda está instalada. O Android mostra as duas como \"App Closer\" em Acessibilidade, então a chave pode ser ligada na antiga e a configuração fica rodando em círculos.\n\nDesinstale a cópia antiga (toque em Desinstalar na próxima tela), depois volte e faça a configuração inicial de novo.</string>
+    <string name="old_version_button">Desinstalar cópia antiga</string>
 </resources>
