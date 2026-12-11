@@ -53,7 +53,8 @@
     <string name="a11y_body">Android ne permet pas à une appli d\'en fermer une autre directement. App Closer utilise donc le service d\'Accessibilité d\'Android pour le faire à votre place.\n\nCE QU\'IL FAIT\nUniquement quand vous appuyez sur Tout fermer, sur le ✕ ou le balai d\'une appli, ou sur Empêcher le démarrage auto, App Closer ouvre la page de cette appli dans les Paramètres de l\'appareil, appuie pour vous sur Forcer l\'arrêt, Vider le cache ou l\'option de batterie Restreinte, puis revient. Il n\'agit jamais de lui-même.\n\nCE QU\'IL LIT\nPendant ce temps, il lit les mots et les boutons de ces pages des Paramètres pour trouver le bon bouton.\n\nCE QU\'IL NE FAIT PAS\nIl ne lit pas vos messages, vos mots de passe ni rien dans vos autres applis. Rien de ce qu\'il lit n\'est enregistré, collecté ni partagé avec qui que ce soit.\n\nVous pouvez le désactiver à tout moment dans Paramètres › Accessibilité.</string>
     <string name="btn_agree">J\'accepte</string>
     <string name="btn_no_thanks">Non merci</string>
-    <string name="service_stuck_msg">App Closer est activé dans Accessibilité, mais ne fonctionne pas. Cela peut arriver après une mise à jour.\n\n1. Choisissez \"Ouvrir Accessibilité\" ci-dessous.\n2. Choisissez App Closer et DÉSACTIVEZ-le.\n3. RÉACTIVEZ-le et choisissez OK.\n4. Appuyez sur Retour sur la télécommande pour revenir ici.</string>
+    <string name="switch_off_on">App Closer ne fonctionne pas. Choisissez App Closer, DÉSACTIVEZ-le puis RÉACTIVEZ-le.</string>
+    <string name="tv_switch_toast">Descendez, choisissez App Closer, ACTIVEZ-le puis appuyez sur Retour.</string>
     <string name="starting_up">App Closer démarre. Réessayez dans un instant.</string>
     <string name="tap_switch_on">Appuyez sur App Closer, puis activez-le</string>
     <string name="step_of_3">Étape %1$d sur 3</string>

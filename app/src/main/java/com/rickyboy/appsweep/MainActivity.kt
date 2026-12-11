@@ -423,11 +423,20 @@ class MainActivity : AppCompatActivity() {
     /** Like KillApps: one short box explaining why, then straight to the switch. */
     private fun showSetupIntro() {
         if (setupDialog?.isShowing == true) return
-        if (SweepAccessibilityService.isEnabledInSettings(this)) {
-            toast(getString(R.string.starting_up))
-            return
-        }
+        // Ricky (11 Dec): Android can list App Closer as on while it isn't running (and Settings shows it
+        // off). Never just say "starting up": take them straight back to Accessibility to switch it on.
+        if (SweepAccessibilityService.isEnabledInSettings(this)) { reopenSwitch(); return }
         showAccessibilityDisclosure { if (needsRestrictedUnlock()) showSetupStep(1) else openSwitch() }
+    }
+
+    /** They agreed before but the service isn't running: straight to Accessibility to switch it off and on. */
+    private fun reopenSwitch() {
+        if (!isTv) {
+            setupStep = 9
+            prefs.edit().putBoolean("setup_pending", true).apply()
+        }
+        openAccessibilitySettings()
+        Toast.makeText(this, getString(R.string.switch_off_on), Toast.LENGTH_LONG).show()
     }
 
     /**
@@ -1497,19 +1506,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showTvAutoSteps() {
-        if (SweepAccessibilityService.isEnabledInSettings(this)) {
-            // switched on in Settings but not running (often after an update): before, this only said
-            // "starting up" and setup could never finish. Now it says how to switch it off and on again.
-            if (closerOn) { toast(getString(R.string.starting_up)); return }
-            AlertDialog.Builder(this)
-                .setTitle(R.string.tv_setup_title)
-                .setMessage(R.string.service_stuck_msg)
-                .setPositiveButton(R.string.open_accessibility) { _, _ -> openAccessibilitySettings() }
-                .setNegativeButton(R.string.btn_not_now, null)
-                .show()
-            return
+        if (closerOn) return
+        // on in Settings but not running (often after an update): straight back to Accessibility (Ricky)
+        if (SweepAccessibilityService.isEnabledInSettings(this)) { reopenSwitch(); return }
+        // after agreeing, straight to Accessibility (Ricky: take them there automatically)
+        showAccessibilityDisclosure {
+            openAccessibilitySettings()
+            Toast.makeText(this, getString(R.string.tv_switch_toast), Toast.LENGTH_LONG).show()
         }
-        showAccessibilityDisclosure { showTvSwitchSteps() }
     }
 
     private fun showTvSwitchSteps() {

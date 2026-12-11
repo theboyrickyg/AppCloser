@@ -53,7 +53,8 @@
     <string name="a11y_body">Android no permite que una app cierre otra directamente, así que App Closer usa el servicio de Accesibilidad de Android para hacerlo por ti.\n\nQUÉ HACE\nSolo cuando tocas Cerrar todo, la ✕ o la escoba de una app, o Evitar que se inicie solo, App Closer abre la página de esa app en los Ajustes del dispositivo y pulsa Forzar detención, Borrar caché o la opción de batería Restringido por ti, y luego vuelve. Nunca actúa por su cuenta.\n\nQUÉ LEE\nMientras lo hace, lee las palabras y los botones de esas páginas de Ajustes para encontrar el botón correcto.\n\nQUÉ NO HACE\nNo lee tus mensajes, contraseñas ni nada de tus otras apps. Nada de lo que lee se guarda, se recopila ni se comparte con nadie.\n\nPuedes desactivarlo cuando quieras en Ajustes › Accesibilidad.</string>
     <string name="btn_agree">Acepto</string>
     <string name="btn_no_thanks">No, gracias</string>
-    <string name="service_stuck_msg">App Closer está activado en Accesibilidad, pero no está funcionando. Puede pasar después de una actualización.\n\n1. Elige \"Abrir Accesibilidad\" abajo.\n2. Elige App Closer y DESACTÍVALO.\n3. ACTÍVALO de nuevo y elige Aceptar.\n4. Pulsa Atrás en el mando para volver aquí.</string>
+    <string name="switch_off_on">App Closer no está funcionando. Elige App Closer, DESACTÍVALO y vuelve a ACTIVARLO.</string>
+    <string name="tv_switch_toast">Baja, elige App Closer, ACTÍVALO y pulsa Atrás.</string>
     <string name="starting_up">App Closer se está iniciando. Inténtalo de nuevo en un momento.</string>
     <string name="tap_switch_on">Toca App Closer y actívalo</string>
     <string name="step_of_3">Paso %1$d de 3</string>
