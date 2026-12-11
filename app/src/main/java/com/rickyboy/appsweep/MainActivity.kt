@@ -2090,13 +2090,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Ricky's bell, tilted slightly so its top leans towards the words beside it. */
+    /** Ricky's bell, tilted slightly the other way (Ricky: top leans away from the words). */
     private fun tiltedBell(): android.graphics.drawable.Drawable {
         val src = android.graphics.BitmapFactory.decodeResource(resources, R.drawable.ic_bell)
         val n = maxOf(src.width, src.height)
         val out = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
         android.graphics.Canvas(out).apply {
-            rotate(22f, n / 2f, n / 2f)
+            rotate(-22f, n / 2f, n / 2f)
             scale(0.9f, 0.9f, n / 2f, n / 2f)
             drawBitmap(src, (n - src.width) / 2f, (n - src.height) / 2f,
                 android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.ANTI_ALIAS_FLAG))
