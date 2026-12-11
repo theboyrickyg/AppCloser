@@ -1,86 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phone: full-width title, then the RAM box (two dials, figures top-left, ✕ top-right) -->
+<!-- Phone (tidy look, Ricky 11 Dec): title, language and ✕ on one row; then one RAM card with
+     "RAM USAGE", used / total, a bar, ? + graph bottom-left and GB AVAILABLE bottom-right. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_horizontal"
     android:orientation="vertical">
 
-    <!-- Title: the metal APP CLOSER title is the star, the full width of the screen.
-         The ✕ (close App Closer) lives in the RAM box's top-right corner. -->
-    <!-- The title sits a little lower, with a light sweeping across it (ShimmerTitleView) -->
-    <com.rickyboy.appsweep.ShimmerTitleView
-        android:id="@+id/appTitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:adjustViewBounds="true"
-        android:contentDescription="@string/app_name"
-        android:scaleType="fitCenter"
-        android:src="@drawable/app_title" />
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <!-- RAM area (no box outline): the combined ram, used / total memory in the top-left corner -->
+        <com.rickyboy.appsweep.ShimmerTitleView
+            android:id="@+id/appTitle"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:adjustViewBounds="false"
+            android:contentDescription="@string/app_name"
+            android:scaleType="fitStart"
+            android:src="@drawable/app_title" />
+
+        <!-- LANGUAGE: Ricky's yellow speech bubble with the EN/ES… badge (LangBadgeDrawable) -->
+        <ImageView
+            android:id="@+id/languageButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="10dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="@string/language"
+            android:focusable="true" />
+
+        <!-- Close App Closer: the dark round ✕ (asks "Are you sure?") -->
+        <ImageView
+            android:id="@+id/closeX"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="10dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="@string/close_app_closer_desc"
+            android:focusable="true"
+            android:padding="4dp"
+            android:src="@drawable/ic_close_round_dark" />
+    </LinearLayout>
+
+    <!-- The RAM card (its rounded background is set in code: MainActivity.tidyCard) -->
     <FrameLayout
         android:id="@+id/ramPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:paddingStart="14dp"
+        android:layout_marginTop="14dp"
+        android:paddingStart="16dp"
         android:paddingTop="12dp"
-        android:paddingEnd="14dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="12dp">
 
-        <!-- The ram gauge is hidden on phones (Ricky, 10 Dec): the APP CLOSER button is the focus.
-             It stays in the layout because the code still drives it (and TV uses it). -->
+        <!-- hidden on phones; the code still drives it -->
         <com.rickyboy.appsweep.RamGaugeView
             android:id="@+id/ramGauge"
             android:layout_width="165dp"
             android:layout_height="wrap_content"
-            android:visibility="gone"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="8dp" />
+            android:visibility="gone" />
 
-        <!-- Top-left: memory used / total, with what's available underneath -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="top|start"
-            android:layout_marginStart="4dp"
-            android:layout_marginTop="2dp"
             android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/ramLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/rajdhani_semibold"
+                android:letterSpacing="0.06"
+                android:text="@string/ram_usage"
+                android:textColor="#FF96AABE"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/ramUsedText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/rajdhani_bold"
-                android:shadowColor="#FF000000"
-                android:shadowRadius="8"
                 android:text="– GB / – GB"
-                android:textColor="@color/neon_cyan"
-                android:textSize="22sp" />
+                android:textColor="@color/text_main"
+                android:textSize="26sp" />
 
-            <TextView
-                android:id="@+id/ramFreeText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/rajdhani_bold"
-                android:letterSpacing="0.06"
-                android:paddingStart="10dp"
-                android:paddingTop="2dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="2dp"
-                android:textColor="@color/accent_green"
-                android:textSize="13sp" />
+            <!-- how full the memory is (MainActivity.updateMemory) -->
+            <ProgressBar
+                android:id="@+id/ramBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="7dp"
+                android:layout_marginTop="6dp"
+                android:max="1000"
+                android:progressDrawable="@drawable/ram_bar" />
 
-            <!-- Under the GB box, left to right: the blue ? (user guide), then Ricky's green graph
-                 button with the blue ↩ badge (previous clean results; replaces the green tab behind
-                 Close All on phones). Both the same size as the ✕. -->
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <ImageView
@@ -91,7 +115,7 @@
                     android:clickable="true"
                     android:contentDescription="@string/user_guide"
                     android:focusable="true"
-                    android:padding="4.5dp"
+                    android:padding="3dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_help_round" />
 
@@ -104,44 +128,34 @@
                     android:clickable="true"
                     android:contentDescription="@string/previous_clean_results"
                     android:focusable="true"
-                    android:padding="3dp"
+                    android:padding="2dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_history_round" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/ramFreeText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/rajdhani_bold"
+                    android:letterSpacing="0.06"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="#FF50E68C"
+                    android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- not shown: the launched apps count is in the list box below -->
             <TextView
                 android:id="@+id/appsCountText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:visibility="gone" />
         </LinearLayout>
-
-        <!-- Close App Closer: a darkened round ✕ (asks "Are you sure?") in the top-right corner -->
-        <ImageView
-            android:id="@+id/closeX"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_gravity="top|end"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="@string/close_app_closer_desc"
-            android:focusable="true"
-            android:padding="4dp"
-            android:src="@drawable/ic_close_round_dark" />
-
-        <!-- LANGUAGE: Ricky's yellow speech-bubble button to the left of the ✕, same size, with the
-             language letters (EN, ES…) on a small badge on its top-right corner (LangBadgeDrawable) -->
-        <ImageView
-            android:id="@+id/languageButton"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_gravity="top|end"
-            android:layout_marginEnd="40dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="@string/language"
-            android:focusable="true" />
-
     </FrameLayout>
 </LinearLayout>

@@ -192,7 +192,17 @@ class MainActivity : AppCompatActivity() {
             it.setOnClickListener { openDownloads() }
         }
         findViewById<TextView>(R.id.autoStartLink)?.apply {
-            text = iconText("[bell]  " + getString(R.string.autostart_link), 18f)
+            // a padded banner at the bottom (tidy look, Ricky 11 Dec): "🔔 Annoyed by auto-starting apps? Fix it ›"
+            val fix = getString(R.string.autostart_fix) + " ›"
+            text = android.text.SpannableStringBuilder(iconText("[bell]  " + getString(R.string.autostart_link) + "  ", 18f)).apply {
+                val at = length
+                append(fix)
+                setSpan(android.text.style.ForegroundColorSpan(Hud.CYAN), at, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            setTextColor(0xFFE6F7FF.toInt())
+            background = tidyCard(12f)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            (layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.topMargin = dp(8)
             setOnClickListener { showAutoStartTips() }
         }
         // TV: ? Help sits on the bottom bar, on the left, with the auto-start link on the right (Ricky)
@@ -313,6 +323,7 @@ class MainActivity : AppCompatActivity() {
             if (!on && !switchYourApps.isChecked) { sw.isChecked = true; toast(getString(R.string.one_switch_on)); return@setOnCheckedChangeListener }
             sweeper.showBuiltIn = on; refresh()
         }
+        paintChips()
 
         applyHudTheme()
         SweepAccessibilityService.readyListeners.add(onCloserReady)
@@ -1945,6 +1956,15 @@ class MainActivity : AppCompatActivity() {
         // the ram, User guide and the switches float on the background with no boxes (Ricky's ask)
         findViewById<View>(R.id.ramPanel)?.background = null
         ramFreeText.background = HudDrawable(d, Hud.GREEN, 0xFF0B2A1C.toInt(), 0xFF081E14.toInt(), cut = 7f, glow = false, accents = false)
+        // phones, tidy look (Ricky, 11 Dec): the RAM figures sit in one rounded card, GB AVAILABLE in a green pill
+        if (findViewById<View>(R.id.ramBar) != null) {
+            findViewById<View>(R.id.ramPanel)?.background = tidyCard(12f)
+            ramFreeText.background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 6 * d
+                setColor(0xFF14402A.toInt())
+                setStroke((1.5f * d).toInt(), 0xFF2ECC71.toInt())
+            }
+        }
         findViewById<View>(R.id.helpButton)?.background =
             HudDrawable(d, look.edge, 0xFF0B1A28.toInt(), 0xFF081320.toInt(), cut = 7f, glow = false, accents = false)
         setSweepLook(Hud.BLUE)
@@ -1972,7 +1992,14 @@ class MainActivity : AppCompatActivity() {
         if (info.totalMem <= 0) return
         val used = info.totalMem - info.availMem
         ramGauge.setPercent(used * 100f / info.totalMem)
-        ramUsedText.text = colored(gb(used), Hud.RED, " / ", 0xFF5C7F99.toInt(), gb(info.totalMem), Hud.GREEN)
+        val bar = findViewById<android.widget.ProgressBar>(R.id.ramBar)
+        if (bar != null) {
+            // phones, tidy look: used in white, total in cyan, and a bar showing how full it is
+            bar.progress = (used * 1000 / info.totalMem).toInt()
+            ramUsedText.text = colored(gb(used), 0, " / " + gb(info.totalMem), Hud.CYAN)
+        } else {
+            ramUsedText.text = colored(gb(used), Hud.RED, " / ", 0xFF5C7F99.toInt(), gb(info.totalMem), Hud.GREEN)
+        }
         ramFreeText.text = getString(R.string.gb_available, gb(info.availMem))
     }
 
@@ -1994,58 +2021,78 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Phones, TV and tablets (Ricky, 10 Dec): the switches get their own row under the Launched Apps
-     * heading, the same size as the heading: "Built-In Apps [toggle] [toggle] My Apps". The words are
-     * separate labels (tapping one flips its toggle). The NEVER CLOSE link is gone (each row's pin works).
+     * Tidy look (Ricky, 11 Dec, phone and TV): "Launched Apps [N]" on the left and two chips on the
+     * right, "Built-In Apps" and "My Apps". Each chip is lit when its list is shown; tapping it flips
+     * the (hidden) switch behind it, so the rule "at least one on" still holds.
      */
     private fun switchesIntoListHeader() {
         val headerRow = listHeader.parent as? LinearLayout ?: return
-        val box = headerRow.parent as? LinearLayout ?: return
         val panel = findViewById<LinearLayout>(R.id.switchPanel) ?: return
-        val builtInLabel = findViewById<TextView>(R.id.builtInLabel) ?: return
         findViewById<View>(R.id.neverLink)?.visibility = View.GONE
-        val myAppsLabel = TextView(this).apply {
-            setOnClickListener { switchYourApps.toggle() }
-        }
-        // TV / tablet: bigger words and toggles, easier to read across the room (Ricky)
+        findViewById<View>(R.id.builtInLabel)?.visibility = View.GONE
         val wide = findViewById<View>(R.id.tvHeaderLeft) != null
-        val headSp = if (wide) 26f else 18f
+        val headSp = if (wide) 26f else 20f
         // the heading shrinks to fit (autosize), so its largest size is what changes
         androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
             listHeader, 10, headSp.toInt(), 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-        builtInLabel.text = getString(R.string.built_in_apps)
-        myAppsLabel.text = getString(R.string.my_apps)
-        switchYourApps.text = ""
-        switchBuiltIn.text = ""
-        for (label in listOf(builtInLabel, myAppsLabel)) {
-            label.typeface = listHeader.typeface
-            label.letterSpacing = 0.06f
-            label.setTextColor(listHeader.currentTextColor)
-            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, headSp)   // the heading's size
-            label.maxLines = 1
-        }
-        val row = LinearLayout(this).apply {
+        val d = resources.displayMetrics.density
+        val chipSp = if (wide) 20f else 14f
+        val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
+            background = tidyCard(10f)
+            setPadding(dp(4), dp(4), dp(4), dp(4))
         }
-        for (v in listOf(builtInLabel, switchBuiltIn, switchYourApps)) panel.removeView(v)
-        fun lp(start: Int) = LinearLayout.LayoutParams(
+        fun chip(textRes: Int, sw: SwitchCompat) = TextView(this).apply {
+            text = getString(textRes)
+            typeface = listHeader.typeface
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, chipSp)
+            maxLines = 1
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(12), dp(5), dp(12), dp(5))
+            isClickable = true
+            isFocusable = true
+            if (wide) foreground = FireFocusDrawable(d, pill = true)
+            setOnClickListener { sw.toggle(); paintChips() }
+        }
+        val a = chip(R.string.built_in_apps, switchBuiltIn)
+        val b = chip(R.string.my_apps, switchYourApps)
+        builtInChip = a; myAppsChip = b
+        bar.addView(a)
+        bar.addView(b, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { marginStart = start; gravity = android.view.Gravity.CENTER_VERTICAL }
-        // toggles drawn 1.5x on TV; the extra margins make room for the scaled size
-        val tog = if (wide) 1.5f else 1f
-        val m = if (wide) dp(16) else 0
-        for (sw in listOf(switchBuiltIn, switchYourApps)) { sw.scaleX = tog; sw.scaleY = tog }
-        row.addView(builtInLabel, lp(0))
-        row.addView(switchBuiltIn, lp(dp(8) + m))
-        row.addView(switchYourApps, lp(dp(4) + 2 * m))
-        row.addView(myAppsLabel, lp(dp(8) + m))
-        switchYourApps.switchPadding = 0
-        switchBuiltIn.switchPadding = 0
-        box.addView(row, box.indexOfChild(headerRow) + 1, LinearLayout.LayoutParams(
+        ).apply { marginStart = dp(4) })
+        headerRow.addView(bar, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(4); bottomMargin = dp(2) })
+        ).apply { marginStart = dp(8) })
         panel.visibility = View.GONE
+        paintChips()
+    }
+
+    private var builtInChip: TextView? = null
+    private var myAppsChip: TextView? = null
+
+    /** Lights each chip whose list is shown (filled, cyan edge, white words); the other is dim. */
+    private fun paintChips() {
+        val d = resources.displayMetrics.density
+        for ((chip, sw) in listOf(builtInChip to switchBuiltIn, myAppsChip to switchYourApps)) {
+            if (chip == null) continue
+            val on = sw.isChecked
+            chip.background = if (on) android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 8 * d
+                setColor(0xFF1E466E.toInt())
+                setStroke((1.5f * d).toInt(), Hud.CYAN)
+            } else null
+            chip.setTextColor(if (on) 0xFFFFFFFF.toInt() else 0xFF8296AA.toInt())
+            chip.isSelected = on
+        }
+    }
+
+    /** The tidy look's card: dark slate, rounded, with a thin blue-grey edge (Ricky, 11 Dec). */
+    private fun tidyCard(radiusDp: Float) = android.graphics.drawable.GradientDrawable().apply {
+        val d = resources.displayMetrics.density
+        cornerRadius = radiusDp * d
+        setColor(0xE60E1A28.toInt())
+        setStroke(maxOf(1, (1f * d).toInt()), 0xFF3C6E8C.toInt())
     }
 
     /** Phones: Ricky's round APP CLOSER badge (bobbing, glowing red button) is Close All & Clean. */
@@ -2055,7 +2102,8 @@ class MainActivity : AppCompatActivity() {
     private var badgePill = 0
 
     private fun useBadgeButton() {
-        val size = dp(140)
+        // phones: bigger, the hero of the screen (tidy look, Ricky 11 Dec); TV keeps 140dp
+        val size = if (findViewById<View>(R.id.tvHeaderLeft) != null) dp(140) else dp(176)
         badgeSize = size
         val b = CloseAllBadgeDrawable(this)
         badge = b

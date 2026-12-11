@@ -102,22 +102,32 @@ class AppAdapter(
                 else ctx.getString(R.string.cd_close, app.label)
         }
 
-        /** Draws a row as a cyan-edged folder with a tab (same look as the old front folder). */
+        /**
+         * Draws a row as a tidy card (Ricky, 11 Dec): dark slate fill, rounded corners and a thin
+         * blue-grey edge. On TV the remote's pink focus outline goes round the card.
+         */
         fun folderize(row: View) {
             val d = row.resources.displayMetrics.density
-            val tab = 9f
-            if (row.background !is FolderDrawable) {
-                row.background = FolderDrawable(d, Hud.CYAN, 0xF20C1A27.toInt(), tab)
-                val a = row.context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
-                // tap ripple on touch screens only; on TV its grey square would hide the folder shape,
-                // and the folder's own edge glows fire orange when the remote selects it (Ricky)
-                if (row.context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN))
+            if (row.getTag(R.id.appIcon) == null) {
+                row.setTag(R.id.appIcon, true)
+                row.background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 12 * d
+                    setColor(0xEB101E2E.toInt())
+                    setStroke(maxOf(1, (1f * d).toInt()), 0xFF37648A.toInt())
+                }
+                val touch = row.context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)
+                if (touch) {
+                    val a = row.context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
                     row.foreground = a.getDrawable(0)
+                    a.recycle()
+                } else {
+                    row.foreground = FireFocusDrawable(d)
+                }
                 for (id in intArrayOf(R.id.appNever, R.id.appCache, R.id.appAction))
                     row.findViewById<View>(id)?.foreground = FireFocusDrawable(d, round = true)
-                a.recycle()
+                (row.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin = (5 * d).toInt(); it.bottomMargin = (5 * d).toInt() }
             }
-            row.setPadding((12 * d).toInt(), ((10 + tab) * d).toInt(), (6 * d).toInt(), (10 * d).toInt())
+            row.setPadding((12 * d).toInt(), (12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt())
         }
 
         /** A preview row for the main screen: looks the same, but nothing in it can be tapped. */
