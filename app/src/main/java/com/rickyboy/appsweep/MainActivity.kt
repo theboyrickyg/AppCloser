@@ -847,11 +847,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun sweepAll() {
         if (busy) return
-        if (!isTv && !readyToClose()) return
+        // locked (free Close All used): any tap on the badge or its countdown opens the paywall first
         if (!Unlock.canClean(this)) {
             showUnlock(cache = false)
             return
         }
+        if (!isTv && !readyToClose()) return
         val targets = currentApps.filter { !it.isProtected }
         if (targets.isEmpty()) {
             toast(getString(R.string.no_apps_to_close))
@@ -894,6 +895,17 @@ class MainActivity : AppCompatActivity() {
         val b = badge ?: return   // phones only; TV keeps its wide button
         val next = if (Unlock.isUnlocked(this)) 0L else Unlock.nextFreeCleanAt(this)
         b.lockedLabel = if (next > 0) getString(R.string.free_again_in, timeLeft(next - System.currentTimeMillis())) else null
+        // the countdown sits UNDER the badge (Ricky): the button grows taller by the pill and the gap
+        // below it shrinks by the same, so the list doesn't move
+        val pill = if (next > 0) (badgeSize * CloseAllBadgeDrawable.PILL_SPACE).toInt() else 0
+        if (pill != badgePill) {
+            val delta = pill - badgePill
+            badgePill = pill
+            sweepButton.layoutParams = sweepButton.layoutParams.apply { height = badgeSize + pill }
+            if (delta != 0) applyBadgeGap()
+            // TV: a round focus ring for the badge alone; a rounded box once the countdown is under it
+            if (isTv) sweepButton.foreground = FireFocusDrawable(resources.displayMetrics.density, round = pill == 0)
+        }
         sweepButton.invalidate()
         if (next > 0) countdownJob = lifecycleScope.launch {
             delay(60_000)
@@ -1509,7 +1521,8 @@ class MainActivity : AppCompatActivity() {
                 "[bell]" to R.drawable.ic_bell, "[history]" to R.drawable.ic_history_round, "[toggle]" to R.drawable.ic_toggle, "[lang]" to R.drawable.ic_lang_round, "[files]" to R.drawable.ic_files_round)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
-                val icon = androidx.core.content.ContextCompat.getDrawable(this, res)!!
+                val icon = if (token == "[bell]") tiltedBell()
+                    else androidx.core.content.ContextCompat.getDrawable(this, res)!!
                 // keep each picture's shape (the mini CLOSE ALL button is wide), a little taller if wide
                 val lock = token == "[lock]"
                 val h = when {
@@ -1929,7 +1942,7 @@ class MainActivity : AppCompatActivity() {
         // round buttons: a round fire outline (the TV remote's focus)
         for (id in intArrayOf(R.id.closeX, R.id.guideButton, R.id.historyButton, R.id.languageButton, R.id.downloadsButton))
             findViewById<View>(id)?.foreground = FireFocusDrawable(d, round = true)
-        if (isTv && badge != null) sweepButton.foreground = FireFocusDrawable(d, round = true)
+        if (isTv && badge != null) sweepButton.foreground = FireFocusDrawable(d, round = badgePill == 0)
         for (id in intArrayOf(R.id.tvAutoButton)) {
             findViewById<View>(id)?.background = Hud.button(this, Hud.CYAN)
         }
@@ -2022,8 +2035,12 @@ class MainActivity : AppCompatActivity() {
     /** Phones: Ricky's round APP CLOSER badge (bobbing, glowing red button) is Close All & Clean. */
     private var badge: CloseAllBadgeDrawable? = null
 
+    private var badgeSize = 0
+    private var badgePill = 0
+
     private fun useBadgeButton() {
         val size = dp(140)
+        badgeSize = size
         val b = CloseAllBadgeDrawable(this)
         badge = b
         sweepButton.apply {
@@ -2057,11 +2074,34 @@ class MainActivity : AppCompatActivity() {
                 // a little more room under the round button (Ricky)
                 val wide = findViewById<View>(R.id.tvHeaderLeft) != null
                 val extra = if (wide) dp(28) else dp(30)   // TV: matching the gap above was far too big (Ricky)
-                if (extra > 0) holder.layoutParams = (holder.layoutParams as android.view.ViewGroup.MarginLayoutParams).apply {
-                    bottomMargin += extra
-                }
+                badgeGap = (holder.layoutParams as android.view.ViewGroup.MarginLayoutParams).bottomMargin + extra
+                applyBadgeGap()
             }
         })
+    }
+
+    /** The gap under the badge; while the countdown pill shows under it, the gap shrinks by the pill. */
+    private var badgeGap = -1
+    private fun applyBadgeGap() {
+        if (badgeGap < 0) return
+        val holder = sweepButton.parent as View
+        holder.layoutParams = (holder.layoutParams as android.view.ViewGroup.MarginLayoutParams).apply {
+            bottomMargin = (badgeGap - badgePill).coerceAtLeast(dp(4))
+        }
+    }
+
+    /** Ricky's bell, tilted slightly so its top leans towards the words beside it. */
+    private fun tiltedBell(): android.graphics.drawable.Drawable {
+        val src = android.graphics.BitmapFactory.decodeResource(resources, R.drawable.ic_bell)
+        val n = maxOf(src.width, src.height)
+        val out = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(out).apply {
+            rotate(22f, n / 2f, n / 2f)
+            scale(0.9f, 0.9f, n / 2f, n / 2f)
+            drawBitmap(src, (n - src.width) / 2f, (n - src.height) / 2f,
+                android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.ANTI_ALIAS_FLAG))
+        }
+        return android.graphics.drawable.BitmapDrawable(resources, out)
     }
 
     /** The Close All button's look: the badge on phones (still while it works), a coloured HUD button on TV. */

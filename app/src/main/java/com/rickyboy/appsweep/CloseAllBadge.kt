@@ -26,20 +26,22 @@ import kotlin.math.sin
 class CloseAllBadgeDrawable(ctx: Context) : Drawable() {
     private val padlock: Bitmap = BitmapFactory.decodeResource(ctx.resources, R.drawable.ic_padlock)
     private val font = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.rajdhani_bold)
-    private val greyed = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0.15f) })
+    // Ricky: same colours, just darker
+    private val darkened = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setScale(0.38f, 0.38f, 0.38f, 1f) })
     private val pillFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(235, 10, 20, 32) }
     private val pillEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = GOLD }
     private val pillText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD; typeface = font; textAlign = Paint.Align.LEFT }
 
     /**
-     * Free users who've used their free Close All: the badge is greyed and still, with a gold
-     * padlock pill over its bottom edge counting down ("Free again in 2d 14h"). Null = normal.
+     * Free users who've used their free Close All: the badge is darkened and still, with a gold
+     * padlock pill UNDER it counting down ("Free again in 2d 14h"), so the badge can still be read.
+     * The view is made taller by [pillSpace] of its width while locked. Null = normal.
      */
     var lockedLabel: String? = null
         set(v) {
             if (v == field) return
             field = v
-            bmp.colorFilter = if (v != null) greyed else null
+            bmp.colorFilter = if (v != null) darkened else null
             setBobbing(v == null)
         }
 
@@ -72,9 +74,10 @@ class CloseAllBadgeDrawable(ctx: Context) : Drawable() {
 
     override fun draw(canvas: Canvas) {
         val b = bounds
-        val s = min(b.width(), b.height()).toFloat()
+        val locked = lockedLabel != null
+        val s = if (locked) min(b.width().toFloat(), b.height() / (1f + PILL_SPACE)) else min(b.width(), b.height()).toFloat()
         val left = b.exactCenterX() - s / 2f
-        val top = b.exactCenterY() - s / 2f
+        val top = if (locked) b.top.toFloat() else b.exactCenterY() - s / 2f
         val dst = RectF(left, top, left + s, top + s)
         canvas.drawBitmap(ring, null, dst, bmp)
 
@@ -110,7 +113,7 @@ class CloseAllBadgeDrawable(ctx: Context) : Drawable() {
         val w = lockW + gap + textW * pillText.textScaleX + 2 * padX
         val h = (fm.descent - fm.ascent) * 1.15f
         val cx = dst.centerX()
-        val bottom = dst.bottom - s * 0.02f
+        val bottom = dst.bottom + s * PILL_SPACE - s * 0.01f
         val pill = RectF(cx - w / 2, bottom - h, cx + w / 2, bottom)
         pillEdge.strokeWidth = s * 0.012f
         canvas.drawRoundRect(pill, h / 2, h / 2, pillFill)
@@ -124,6 +127,8 @@ class CloseAllBadgeDrawable(ctx: Context) : Drawable() {
     companion object {
         /** The gold used for Pro everywhere (MainActivity.PRO_GOLD). */
         val GOLD = Color.rgb(242, 184, 37)
+        /** Extra height under the badge, as a share of its width, for the countdown pill. */
+        const val PILL_SPACE = 0.17f
     }
 
     override fun isStateful() = true
