@@ -893,11 +893,18 @@ class MainActivity : AppCompatActivity() {
     private fun updateFreeCountdown() {
         countdownJob?.cancel()
         val b = badge ?: return   // phones only; TV keeps its wide button
-        val next = if (Unlock.isUnlocked(this)) 0L else Unlock.nextFreeCleanAt(this)
-        b.lockedLabel = if (next > 0) getString(R.string.free_again_in, timeLeft(next - System.currentTimeMillis())) else null
+        // TV (Ricky, 11 Dec): 3 free uses in total, then the button is Pro only, no countdown
+        val tvLocked = Unlock.tvPlan(this) && !Unlock.canClean(this)
+        val next = if (Unlock.isUnlocked(this) || Unlock.tvPlan(this)) 0L else Unlock.nextFreeCleanAt(this)
+        b.lockedLabel = when {
+            tvLocked -> getString(R.string.pro_only_pill)
+            next > 0 -> getString(R.string.free_again_in, timeLeft(next - System.currentTimeMillis()))
+            else -> null
+        }
+        val locked = b.lockedLabel != null
         // the countdown sits UNDER the badge (Ricky): the button grows taller by the pill and the gap
         // below it shrinks by the same, so the list doesn't move
-        val pill = if (next > 0) (badgeSize * CloseAllBadgeDrawable.PILL_SPACE).toInt() else 0
+        val pill = if (locked) (badgeSize * CloseAllBadgeDrawable.PILL_SPACE).toInt() else 0
         if (pill != badgePill) {
             val delta = pill - badgePill
             badgePill = pill
@@ -1547,7 +1554,9 @@ class MainActivity : AppCompatActivity() {
     private fun showHelp() {
         // headings start with ## : shown bold, in the blue of the ? button (Ricky)
         val text = iconText(
-            getString(R.string.help_body, Unlock.FREE_EVERY_DAYS), 18f
+            getString(R.string.help_body,
+                if (Unlock.tvPlan(this)) getString(R.string.help_free_tv, Unlock.TV_FREE_CLEANS)
+                else getString(R.string.help_free_days, Unlock.FREE_EVERY_DAYS)), 18f
         )
         AlertDialog.Builder(this)
             .setIcon(R.drawable.ic_guide_book)
@@ -1787,7 +1796,14 @@ class MainActivity : AppCompatActivity() {
     private fun countFreeClean() {
         if (Unlock.isUnlocked(this)) return
         Unlock.useClean(this)
-        toast(getString(R.string.next_free_clean_on, nextFreeDay()))
+        toast(freeCleanNote())
+    }
+
+    /** After a free Close All, or on the Pro screen: when the next free one is ready (TV: how many are left). */
+    private fun freeCleanNote(): String = when {
+        !Unlock.tvPlan(this) -> getString(R.string.next_free_clean_on, nextFreeDay())
+        Unlock.tvFreeCleansLeft(this) > 0 -> getString(R.string.free_closeall_left, Unlock.tvFreeCleansLeft(this))
+        else -> getString(R.string.free_closeall_used_up, Unlock.TV_FREE_CLEANS)
     }
 
     /** The day and time the next free Close All is ready, e.g. "Sun 13 Dec, 21:32". */
@@ -1871,7 +1887,7 @@ class MainActivity : AppCompatActivity() {
         }
         val closed = Unlock.totalClosed(this)
         val used = reason ?: if (cache) getString(R.string.used_free_cache, Unlock.FREE_CACHE_CLEANS)
-            else getString(R.string.next_free_clean_on, nextFreeDay())
+            else freeCleanNote()
         stats.text = if (closed > 0) {
             run {
                 val n = resources.getQuantityString(R.plurals.apps_n, closed, closed)

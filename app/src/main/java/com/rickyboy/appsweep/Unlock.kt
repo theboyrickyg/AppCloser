@@ -24,6 +24,8 @@ import com.android.billingclient.api.QueryPurchasesParams
 object Unlock {
     /** One free Close All every this many days. Change this one number to change the gap. */
     const val FREE_EVERY_DAYS = 3
+    /** TV (Ricky, 11 Dec): this many free Close All runs in total, then it's Pro only. */
+    const val TV_FREE_CLEANS = 3
     private const val DAY_MS = 24L * 60 * 60 * 1000
     const val FREE_CACHE_CLEANS = 5
     /** The in-app product ID. Create a one-time product with exactly this ID in Play Console. */
@@ -49,7 +51,14 @@ object Unlock {
     }
 
     fun freeCleanReady(ctx: Context): Boolean = nextFreeCleanAt(ctx) == 0L
-    fun canClean(ctx: Context): Boolean = isUnlocked(ctx) || freeCleanReady(ctx)
+    fun canClean(ctx: Context): Boolean = isUnlocked(ctx) ||
+        (if (tvPlan(ctx)) tvFreeCleansLeft(ctx) > 0 else freeCleanReady(ctx))
+
+    /** TVs get [TV_FREE_CLEANS] free Close All runs in total instead of one every few days. */
+    fun tvPlan(ctx: Context): Boolean =
+        ctx.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+    fun tvFreeCleansLeft(ctx: Context): Int =
+        (TV_FREE_CLEANS - prefs(ctx).getInt("tv_cleans_used", 0)).coerceAtLeast(0)
 
     fun cacheCleansUsed(ctx: Context): Int = prefs(ctx).getInt("cache_cleans_used", 0)
     fun freeCacheCleansLeft(ctx: Context): Int = (FREE_CACHE_CLEANS - cacheCleansUsed(ctx)).coerceAtLeast(0)
@@ -64,7 +73,8 @@ object Unlock {
     /** Call when a Close All clean starts. */
     fun useClean(ctx: Context) {
         if (isUnlocked(ctx)) return
-        prefs(ctx).edit().putLong("last_free_clean", System.currentTimeMillis()).apply()
+        if (tvPlan(ctx)) prefs(ctx).edit().putInt("tv_cleans_used", prefs(ctx).getInt("tv_cleans_used", 0) + 1).apply()
+        else prefs(ctx).edit().putLong("last_free_clean", System.currentTimeMillis()).apply()
     }
 
     fun addTotals(ctx: Context, appsClosed: Int, cacheBytes: Long) {
