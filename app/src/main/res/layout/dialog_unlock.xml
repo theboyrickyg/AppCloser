@@ -16,8 +16,8 @@
             android:layout_width="wrap_content"
             android:layout_height="130dp"
             android:adjustViewBounds="true"
-            android:contentDescription="@string/app_closer_ram"
-            android:src="@drawable/all_clean_ram" />
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/pro_badge" />
 
         <TextView
             android:id="@+id/unlockTitle"
