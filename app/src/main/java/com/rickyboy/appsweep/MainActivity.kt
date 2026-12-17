@@ -180,7 +180,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.widget.ImageView>(R.id.languageButton)?.apply {
             // Ricky's new button (17 Dec): the letters of the language in use (EN, DE…) in the big circle
             setImageResource(Language.iconRes(this@MainActivity))
-            setOnClickListener { Language.showPicker(this@MainActivity) }
+            setOnClickListener { Language.showPicker(this@MainActivity) { setImageResource(Language.iconFor(it)) } }
         }
         findViewById<View>(R.id.resultsTab)?.setOnClickListener { showCleanHistory() }
         // phones: the green graph button under the GB box replaces the green tab behind Close All (Ricky).
@@ -388,6 +388,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Android sometimes applies a new language after the screen is rebuilt: check the letters again
+        findViewById<ImageView>(R.id.languageButton)?.setImageResource(Language.iconRes(this))
         updateMemory()
         if (guidedActive) {
             onGuidedReturn()

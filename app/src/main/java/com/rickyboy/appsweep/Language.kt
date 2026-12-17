@@ -43,10 +43,8 @@ object Language {
 
     fun code(ctx: Context): String = ALL[currentIndex(ctx)].second
 
-    /** Ricky's language button (17 Dec) with the letters of the language in use: big letters in
-     *  the blue-ringed circle, the yellow speech bubble as the small badge.
-     *  Made by art-scripts/make_lang_icons.py. */
-    fun iconRes(ctx: Context): Int = when (code(ctx)) {
+    /** Picture for a language's two letters (EN, ES…). */
+    fun iconFor(code: String): Int = when (code) {
         "ES" -> R.drawable.ic_lang_es
         "DE" -> R.drawable.ic_lang_de
         "FR" -> R.drawable.ic_lang_fr
@@ -55,13 +53,19 @@ object Language {
         else -> R.drawable.ic_lang_en
     }
 
-    fun showPicker(activity: Activity) {
+    /** Ricky's language button (17 Dec) with the letters of the language in use: big letters in
+     *  the blue-ringed circle, the yellow speech bubble as the small badge.
+     *  Made by art-scripts/make_lang_icons.py. */
+    fun iconRes(ctx: Context): Int = iconFor(code(ctx))
+
+    fun showPicker(activity: Activity, onPicked: (code: String) -> Unit = {}) {
         val now = currentIndex(activity)
         AlertDialog.Builder(activity)
             .setTitle(R.string.language)
             .setSingleChoiceItems(ALL.map<Triple<String, String, String>, CharSequence> { it.third }.toTypedArray(), now) { d, which ->
                 d.dismiss()
                 if (which != now) {
+                    onPicked(ALL[which].second)   // the button shows the new letters straight away
                     // Android restarts the screen in the new language (and remembers it)
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(ALL[which].first))
                 }
