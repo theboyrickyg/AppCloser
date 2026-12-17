@@ -32,8 +32,12 @@ object Language {
 
     /** The language the app is showing now: the one picked, else the phone's if it's one of the 5, else English. */
     fun currentIndex(ctx: Context): Int {
+        // The language picked with the button comes first (Ricky, 17 Dec: the button stayed on EN
+        // because the screen's own settings could still say English). Otherwise the device's.
+        val picked = AppCompatDelegate.getApplicationLocales()
+        val raw = if (!picked.isEmpty) picked[0]?.language else null
         // Indonesian: older Androids report the old code "in" instead of "id"
-        val lang = ctx.resources.configuration.locales[0].language.let { if (it == "in") "id" else it }
+        val lang = (raw ?: ctx.resources.configuration.locales[0].language).let { if (it == "in") "id" else it }
         return ALL.indexOfFirst { it.first.substringBefore('-') == lang }.coerceAtLeast(0)
     }
 
