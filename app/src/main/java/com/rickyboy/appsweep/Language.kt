@@ -15,7 +15,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.LocaleListCompat
 
 /**
- * App Closer's 5 languages (Ricky). The yellow speech-bubble button under the ✕ picks one; the
+ * App Closer's languages (Ricky). The yellow speech-bubble button under the ✕ picks one; the
  * badge on its top-right corner shows the two letters of the language in use.
  * Words live in tools/i18n/catalog.py, which writes res/values-xx/strings.xml.
  */
@@ -27,11 +27,13 @@ object Language {
         Triple("de", "DE", "Deutsch"),
         Triple("fr", "FR", "Français"),
         Triple("pt-BR", "PT", "Português (Brasil)"),
+        Triple("id", "ID", "Bahasa Indonesia"),   // Ricky, 17 Dec (words in tools/i18n/catalog_id.py)
     )
 
     /** The language the app is showing now: the one picked, else the phone's if it's one of the 5, else English. */
     fun currentIndex(ctx: Context): Int {
-        val lang = ctx.resources.configuration.locales[0].language
+        // Indonesian: older Androids report the old code "in" instead of "id"
+        val lang = ctx.resources.configuration.locales[0].language.let { if (it == "in") "id" else it }
         return ALL.indexOfFirst { it.first.substringBefore('-') == lang }.coerceAtLeast(0)
     }
 
@@ -45,6 +47,7 @@ object Language {
         "DE" -> R.drawable.ic_lang_de
         "FR" -> R.drawable.ic_lang_fr
         "PT" -> R.drawable.ic_lang_pt
+        "ID" -> R.drawable.ic_lang_id
         else -> R.drawable.ic_lang_en
     }
 

@@ -1,5 +1,5 @@
-# App Closer's words in 5 languages. Edit here, then run:  python3 tools/i18n/make_strings.py
-# Each entry: key, English, Spanish, German, French, Portuguese (Brazil).
+# App Closer's words in 6 languages (Indonesian lives in catalog_id.py). Edit here, then run:  python3 tools/i18n/make_strings.py
+# Each entry: key, English, Spanish, German, French, Portuguese (Brazil). Indonesian: catalog_id.py (same keys).
 # %1$s / %1$d are filled in by the app. [x] [pin] [cache] [lock] etc. are the app's little icons.
 # "##" starts a blue heading in the guide. {Pro} is drawn in gold. Keep these markers in every language.
 NB = "\u00A0"
@@ -437,3 +437,12 @@ T("old_version_button",
   "Alte Version deinstallieren",
   "Désinstaller l'ancienne copie",
   "Desinstalar cópia antiga")
+
+# ---------- Indonesian (17 Dec 2026): its words live in catalog_id.py ----------
+from catalog_id import ID, ID_PLURALS
+for _k in S:
+    assert _k in ID, f"catalog_id.py is missing {_k}"
+    S[_k]['id'] = ID[_k].replace('[lock] {', '[lock]' + NB + '{')
+for _k in P:
+    assert _k in ID_PLURALS, f"catalog_id.py is missing plural {_k}"
+    P[_k]['id'] = (ID_PLURALS[_k], ID_PLURALS[_k])

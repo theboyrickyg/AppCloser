@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from catalog import S
 RES = 'app/src/main/res'
 FB = RES + '/font/rajdhani_bold.ttf'
-DIRS = dict(es='drawable-es-nodpi', de='drawable-de-nodpi', fr='drawable-fr-nodpi', pt='drawable-pt-rBR-nodpi')
+DIRS = dict(es='drawable-es-nodpi', de='drawable-de-nodpi', fr='drawable-fr-nodpi', pt='drawable-pt-rBR-nodpi', id='drawable-in-nodpi')
 SS = 4
 def fit(text, size, room):
     while size > 8:

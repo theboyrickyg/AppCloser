@@ -3,7 +3,7 @@ import os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from catalog import S, P
 RES = os.path.join(os.path.dirname(__file__), '..', '..', 'app', 'src', 'main', 'res')
-DIRS = dict(en='values', es='values-es', de='values-de', fr='values-fr', pt='values-pt-rBR')
+DIRS = dict(en='values', es='values-es', de='values-de', fr='values-fr', pt='values-pt-rBR', id='values-in')
 def esc(s):
     s = s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
     s = s.replace('\\', '\\\\').replace("'", "\\'").replace('"', '\\"').replace('\n', '\\n')
