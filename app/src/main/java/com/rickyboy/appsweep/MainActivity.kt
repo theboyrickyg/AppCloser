@@ -638,7 +638,8 @@ class MainActivity : AppCompatActivity() {
         scanJob = lifecycleScope.launch {
             val apps = withContext(Dispatchers.IO) { sweeper.launchedApps() }
             showList(apps)
-            showNeverClose()
+            // (the Pinned Apps pop-up isn't rebuilt here: its pins update in place, and an
+            // unpinned app stays in it, darkened, until it closes)
             if (autoSweepPending && !busy) {
                 autoSweepPending = false
                 sweepAll()
@@ -805,6 +806,7 @@ class MainActivity : AppCompatActivity() {
             letterSpacing = 0.06f
             setTextColor(getColor(R.color.text_main))
             text = colored(getString(R.string.pinned_apps) + " ", 0, "[ ${apps.size} ]", Hud.CYAN)
+            pinnedTitle = this
         })
         box.addView(TextView(this).apply {
             text = if (apps.isEmpty()) {
@@ -828,27 +830,38 @@ class MainActivity : AppCompatActivity() {
                 setImageDrawable(app.icon)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams((36 * d).toInt(), (36 * d).toInt()))
-            row.addView(ImageView(this).apply {
-                setImageResource(R.drawable.ic_pin)
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LinearLayout.LayoutParams((20 * d).toInt(), (20 * d).toInt()).apply { marginStart = (8 * d).toInt() })
             row.addView(TextView(this).apply {
                 text = app.label
                 textSize = 16f
                 setTextColor(getColor(R.color.text_main))
                 setPadding((12 * d).toInt(), 0, (8 * d).toInt(), 0)
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(Button(this).apply {
-                text = getString(R.string.btn_unpin)
-                isAllCaps = false
-                textSize = 14f
-                stateListAnimator = null
-                setTextColor(getColor(R.color.text_main))
-                background = Hud.button(this@MainActivity, Hud.CYAN)
-                contentDescription = getString(R.string.unpin_desc, app.label)
-                // Ricky: ask first, "Are you sure? Yes / No"
-                setOnClickListener { confirmUnpin(app) }
-            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (46 * d).toInt()))
+            // Ricky (17 Dec): no Unpin button, just the pin. Yellow = pinned, darkened = unpinned.
+            // Tapping a yellow pin asks "Are you sure?"; a darkened one pins the app again.
+            // The app stays in this list until the pop-up closes, so a mistake is one tap to undo.
+            row.addView(ImageView(this).apply {
+                setImageResource(R.drawable.ic_pin)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(dp(10), dp(10), dp(10), dp(10))
+                isClickable = true
+                isFocusable = true
+                var pinned = true
+                paintPin(this, pinned, app.label)
+                setOnClickListener {
+                    if (pinned) confirmUnpin(app) {
+                        pinned = false
+                        paintPin(this, false, app.label)
+                        countTitle()
+                    } else {
+                        pinned = true
+                        sweeper.setNeverClose(app.packageName, true)
+                        toast(getString(R.string.will_never_close, app.label))
+                        showList(currentApps.map { if (it.packageName == app.packageName) it.copy(isProtected = true) else it })
+                        paintPin(this, true, app.label)
+                        countTitle()
+                    }
+                }
+            }, LinearLayout.LayoutParams(dp(48), dp(48)))
             rows.addView(row, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = (6 * d).toInt() })
@@ -878,12 +891,36 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    /** "Are you sure? Yes / No" before an app comes off the Pinned Apps list (Ricky). */
-    private fun confirmUnpin(app: RunningApp) {
+    private var pinnedTitle: TextView? = null
+
+    /** The Pinned Apps pop-up's title count, after a pin is tapped. */
+    private fun countTitle() {
+        pinnedTitle?.text = colored(getString(R.string.pinned_apps) + " ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
+    }
+
+    /** The pin in the Pinned Apps pop-up: yellow when pinned, darkened when not. */
+    private fun paintPin(v: ImageView, pinned: Boolean, label: String) {
+        if (pinned) {
+            v.clearColorFilter()
+            v.imageAlpha = 255
+        } else {
+            v.colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0f) })
+            v.imageAlpha = 90
+        }
+        v.contentDescription = if (pinned) getString(R.string.unpin_desc, label) else getString(R.string.cd_pin, label)
+    }
+
+    /** "Are you sure? Yes / No" before an app is unpinned (Ricky). The pop-up stays open. */
+    private fun confirmUnpin(app: RunningApp, onUnpinned: () -> Unit) {
         AlertDialog.Builder(this)
             .setTitle(R.string.are_you_sure)
             .setMessage(getString(R.string.unpin_sure, app.label))
-            .setPositiveButton(R.string.btn_yes) { _, _ -> setNeverClose(app, false) }
+            .setPositiveButton(R.string.btn_yes) { _, _ ->
+                sweeper.setNeverClose(app.packageName, false)
+                toast(getString(R.string.removed_never, app.label))
+                showList(currentApps.map { if (it.packageName == app.packageName) it.copy(isProtected = false) else it })
+                onUnpinned()
+            }
             .setNegativeButton(R.string.btn_no, null)
             .show()
     }
