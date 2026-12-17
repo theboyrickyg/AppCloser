@@ -61,7 +61,7 @@ class SweepAccessibilityService : AccessibilityService() {
         fun isOn() = instance != null
 
         /** How often to look at the screen while waiting for a Settings button (was 70 ms). */
-        private const val POLL_MS = 30L
+        private const val POLL_MS = 20L
 
         /** Called (on the main thread) when the service switches on, so the screen can update. */
         val readyListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
@@ -438,10 +438,8 @@ class SweepAccessibilityService : AccessibilityService() {
                 // Speed: only wait for the grey-out when there was no confirm box (Ricky: 40 apps took 2 min)
                 closed = ok != null ||
                     waitFor(700) { find(texts.forceStop)?.takeIf { b -> !isEnabled(b) } } != null
-                if (ok != null && clearCache) {
-                    // let the confirm box close before looking for Storage / Clear cache
-                    waitFor(800) { if (findConfirm(stopBounds) == null) true else null }
-                }
+                // (no separate wait for the confirm box to close: clearCacheHere keeps looking for
+                // Storage, which only shows once the box has gone. Speed, Ricky 17 Dec)
             }
         }
         if (clearCache) clearCacheHere(label)
@@ -457,7 +455,12 @@ class SweepAccessibilityService : AccessibilityService() {
             }
             return
         }
-        val storage = find(texts.storage)
+        // the Force stop box may still be closing: Storage appears as soon as it's gone
+        val storage = waitFor(1200) { find(texts.storage) ?: find(texts.clearCache) }
+        if (storage != null && texts.clearCache.any { label(storage).equals(it, ignoreCase = true) }) {
+            if (isEnabled(storage) && click(storage)) confirmIfAsked()
+            return
+        }
         if (storage == null) {
             note("$label: couldn't find Clear cache or Storage.\nScreen showed: ${screenTexts()}")
             return
@@ -474,7 +477,9 @@ class SweepAccessibilityService : AccessibilityService() {
      * the button out. Stop waiting as soon as either happens, instead of always waiting a second.
      */
     private suspend fun confirmIfAsked() {
-        val seen = waitFor(1000) {
+        // Speed (Ricky, 17 Dec: 10 apps took 13 s): Samsung clears at once with no box, so only
+        // look briefly for a confirm box (other phones) instead of waiting for the button to grey out
+        val seen = waitFor(350) {
             findConfirm() ?: find(texts.clearCache)?.takeIf { b -> !isEnabled(b) }
         }
         if (seen != null && isEnabled(seen) && texts.clearCache.none { label(seen).equals(it, ignoreCase = true) }) {
