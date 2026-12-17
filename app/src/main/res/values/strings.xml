@@ -209,6 +209,9 @@
     <string name="play_not_responding">Google Play isn\'t responding. Check your connection and try again.</string>
     <string name="buy_needs_play">Buying works once App Closer is installed from the Play Store.</string>
     <string name="couldnt_open_play">Couldn\'t open Google Play (%1$s).</string>
+    <string name="old_version_title">Remove the old App Closer first</string>
+    <string name="old_version_msg">An older test copy of App Closer is still installed. Android shows both as \"App Closer\" in Accessibility, so the switch can end up turned on for the old one and setup goes round in circles.\n\nUninstall the old copy (press Uninstall on the next screen), then come back and do Initial Setup again.</string>
+    <string name="old_version_button">Uninstall old copy</string>
     <plurals name="delete_n_files">
         <item quantity="one">Delete %d file?</item>
         <item quantity="other">Delete %d files?</item>
@@ -229,7 +232,4 @@
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
     </plurals>
-    <string name="old_version_title">Remove the old App Closer first</string>
-    <string name="old_version_msg">An older test copy of App Closer is still installed. Android shows both as \"App Closer\" in Accessibility, so the switch can end up turned on for the old one and setup goes round in circles.\n\nUninstall the old copy (press Uninstall on the next screen), then come back and do Initial Setup again.</string>
-    <string name="old_version_button">Uninstall old copy</string>
 </resources>

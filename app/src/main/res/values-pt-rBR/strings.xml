@@ -208,6 +208,9 @@
     <string name="play_not_responding">O Google Play não está respondendo. Confira sua conexão e tente de novo.</string>
     <string name="buy_needs_play">A compra funciona quando o App Closer é instalado pela Play Store.</string>
     <string name="couldnt_open_play">Não foi possível abrir o Google Play (%1$s).</string>
+    <string name="old_version_title">Remova primeiro o App Closer antigo</string>
+    <string name="old_version_msg">Uma cópia de teste antiga do App Closer ainda está instalada. O Android mostra as duas como \"App Closer\" em Acessibilidade, então a chave pode ser ligada na antiga e a configuração fica rodando em círculos.\n\nDesinstale a cópia antiga (toque em Desinstalar na próxima tela), depois volte e faça a configuração inicial de novo.</string>
+    <string name="old_version_button">Desinstalar cópia antiga</string>
     <plurals name="delete_n_files">
         <item quantity="one">Apagar %d arquivo?</item>
         <item quantity="other">Apagar %d arquivos?</item>
@@ -228,7 +231,4 @@
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
     </plurals>
-    <string name="old_version_title">Remova primeiro o App Closer antigo</string>
-    <string name="old_version_msg">Uma cópia de teste antiga do App Closer ainda está instalada. O Android mostra as duas como \"App Closer\" em Acessibilidade, então a chave pode ser ligada na antiga e a configuração fica rodando em círculos.\n\nDesinstale a cópia antiga (toque em Desinstalar na próxima tela), depois volte e faça a configuração inicial de novo.</string>
-    <string name="old_version_button">Desinstalar cópia antiga</string>
 </resources>

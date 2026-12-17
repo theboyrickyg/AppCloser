@@ -11,13 +11,24 @@ def PL(k, en, es, de, fr, pt): P[k] = dict(en=en, es=es, de=de, fr=fr, pt=pt)
 # ---------- names that appear in Settings and the app ----------
 T("app_name", "App Closer", "App Closer", "App Closer", "App Closer", "App Closer")
 T("quick_sweep", "Quick Close", "Cierre rápido", "Schnell schließen", "Fermeture rapide", "Fechar rápido")
-T("quick_sweep_long", "Close all launched apps", "Cerrar todas las apps abiertas", "Alle gestarteten Apps schließen", "Fermer toutes les applis lancées", "Fechar todos os apps abertos")
-T("sweep_button", "CLOSE ALL", "CERRAR TODO", "ALLE SCHLIESSEN", "TOUT FERMER", "FECHAR TUDO")
-T("accessibility_summary", "Closes launched apps for you when you press Close All",
-  "Cierra las apps abiertas por ti cuando pulsas Cerrar todo",
-  "Schließt gestartete Apps für dich, wenn du auf Alle schließen tippst",
-  "Ferme les applis lancées pour vous quand vous appuyez sur Tout fermer",
-  "Fecha os apps abertos para você quando você toca em Fechar tudo")
+T("quick_sweep_long",
+  "Close your launched apps",
+  "Cerrar tus apps abiertas",
+  "Deine gestarteten Apps schließen",
+  "Fermer vos applis lancées",
+  "Fechar seus apps abertos")
+T("sweep_button",
+  "APP CLOSER",
+  "APP CLOSER",
+  "APP CLOSER",
+  "APP CLOSER",
+  "APP CLOSER")
+T("accessibility_summary",
+  "Closes your launched apps for you when you press the App Closer button",
+  "Cierra tus apps abiertas por ti cuando pulsas el botón App Closer",
+  "Schließt deine gestarteten Apps für dich, wenn du auf die App Closer-Taste tippst",
+  "Ferme vos applis lancées pour vous quand vous appuyez sur le bouton App Closer",
+  "Fecha seus apps abertos para você quando você toca no botão App Closer")
 T("accessibility_description",
   "Android doesn't let apps close other apps directly. With this switch on, App Closer opens each app's Settings page and presses Force stop (or Clear cache, if you ask) for you, exactly as you would yourself. It only looks at the screen while it's closing apps, and doesn't read, collect or send anything else.",
   "Android no permite que una app cierre otras directamente. Con este interruptor activado, App Closer abre la página de Ajustes de cada app y pulsa Forzar detención (o Borrar caché, si lo pides) por ti, igual que lo harías tú. Solo mira la pantalla mientras cierra apps y no lee, recopila ni envía nada más.",
@@ -26,7 +37,12 @@ T("accessibility_description",
   "O Android não deixa um app fechar outros diretamente. Com esta chave ativada, o App Closer abre a página de Configurações de cada app e toca em Forçar parada (ou Limpar cache, se você pedir) por você, exatamente como você faria. Ele só olha a tela enquanto fecha apps e não lê, coleta nem envia mais nada.")
 
 # ---------- main screen ----------
-T("close_all_clean", "CLOSE ALL & CLEAN", "CERRAR TODO Y LIMPIAR", "ALLE SCHLIESSEN & SÄUBERN", "TOUT FERMER ET NETTOYER", "FECHAR TUDO E LIMPAR")
+T("close_all_clean",
+  "APP CLOSER",
+  "APP CLOSER",
+  "APP CLOSER",
+  "APP CLOSER",
+  "APP CLOSER")
 T("clear_cache_caps", "CLEAR CACHE", "BORRAR CACHÉ", "CACHE LEEREN", "VIDER LE CACHE", "LIMPAR CACHE")
 T("previous_clean_results", "PREVIOUS CLEAN RESULTS", "RESULTADOS ANTERIORES", "FRÜHERE ERGEBNISSE", "RÉSULTATS PRÉCÉDENTS", "RESULTADOS ANTERIORES")
 T("make_closing_automatic", "Make closing automatic", "Cerrar automáticamente", "Schließen automatisieren", "Fermer automatiquement", "Fechar automaticamente")
@@ -81,31 +97,11 @@ T("open_app", "Open app", "Abrir app", "App öffnen", "Ouvrir l'appli", "Abrir a
 # ---------- Accessibility disclosure (Play's prominent disclosure) ----------
 T("a11y_title", "App Closer uses Accessibility", "App Closer usa Accesibilidad", "App Closer nutzt Bedienungshilfen", "App Closer utilise l'Accessibilité", "O App Closer usa Acessibilidade")
 T("a11y_body",
-  "Android doesn't let one app close another directly, so App Closer uses Android's Accessibility service to do it for you.\n\n"
-  "WHAT IT DOES\nOnly when you tap Close All, an app's \u2715 or broom, or Stop it auto-starting, App Closer opens that app's page in your device's Settings and presses Force stop, Clear cache, or the battery Restricted option for you, then goes back. It never acts on its own.\n\n"
-  "WHAT IT READS\nWhile it's doing that, it reads the words and buttons on those Settings pages, so it can find the right button.\n\n"
-  "WHAT IT DOESN'T DO\nIt doesn't read your messages, passwords or anything in your other apps. Nothing it reads is saved, collected or shared with anyone.\n\n"
-  "You can switch it off at any time in Settings \u203a Accessibility.",
-  "Android no permite que una app cierre otra directamente, así que App Closer usa el servicio de Accesibilidad de Android para hacerlo por ti.\n\n"
-  "QUÉ HACE\nSolo cuando tocas Cerrar todo, la \u2715 o la escoba de una app, o Evitar que se inicie solo, App Closer abre la página de esa app en los Ajustes del dispositivo y pulsa Forzar detención, Borrar caché o la opción de batería Restringido por ti, y luego vuelve. Nunca actúa por su cuenta.\n\n"
-  "QUÉ LEE\nMientras lo hace, lee las palabras y los botones de esas páginas de Ajustes para encontrar el botón correcto.\n\n"
-  "QUÉ NO HACE\nNo lee tus mensajes, contraseñas ni nada de tus otras apps. Nada de lo que lee se guarda, se recopila ni se comparte con nadie.\n\n"
-  "Puedes desactivarlo cuando quieras en Ajustes \u203a Accesibilidad.",
-  "Android erlaubt einer App nicht, eine andere direkt zu schließen. Deshalb nutzt App Closer den Bedienungshilfen-Dienst von Android, um das für dich zu tun.\n\n"
-  "WAS ES TUT\nNur wenn du auf Alle schließen, das \u2715 oder den Besen einer App oder Autostart stoppen tippst, öffnet App Closer die Seite dieser App in den Einstellungen deines Geräts, tippt für dich auf Stoppen erzwingen, Cache leeren oder die Akku-Option Eingeschränkt und geht dann zurück. Es handelt nie von selbst.\n\n"
-  "WAS ES LIEST\nDabei liest es die Wörter und Schaltflächen auf diesen Einstellungsseiten, um die richtige Schaltfläche zu finden.\n\n"
-  "WAS ES NICHT TUT\nEs liest weder deine Nachrichten noch Passwörter oder irgendetwas in deinen anderen Apps. Nichts davon wird gespeichert, gesammelt oder mit jemandem geteilt.\n\n"
-  "Du kannst es jederzeit unter Einstellungen \u203a Bedienungshilfen ausschalten.",
-  "Android ne permet pas à une appli d'en fermer une autre directement. App Closer utilise donc le service d'Accessibilité d'Android pour le faire à votre place.\n\n"
-  "CE QU'IL FAIT\nUniquement quand vous appuyez sur Tout fermer, sur le \u2715 ou le balai d'une appli, ou sur Empêcher le démarrage auto, App Closer ouvre la page de cette appli dans les Paramètres de l'appareil, appuie pour vous sur Forcer l'arrêt, Vider le cache ou l'option de batterie Restreinte, puis revient. Il n'agit jamais de lui-même.\n\n"
-  "CE QU'IL LIT\nPendant ce temps, il lit les mots et les boutons de ces pages des Paramètres pour trouver le bon bouton.\n\n"
-  "CE QU'IL NE FAIT PAS\nIl ne lit pas vos messages, vos mots de passe ni rien dans vos autres applis. Rien de ce qu'il lit n'est enregistré, collecté ni partagé avec qui que ce soit.\n\n"
-  "Vous pouvez le désactiver à tout moment dans Paramètres \u203a Accessibilité.",
-  "O Android não deixa um app fechar outro diretamente, então o App Closer usa o serviço de Acessibilidade do Android para fazer isso por você.\n\n"
-  "O QUE ELE FAZ\nSó quando você toca em Fechar tudo, no \u2715 ou na vassoura de um app, ou em Impedir início automático, o App Closer abre a página desse app nas Configurações do dispositivo, toca em Forçar parada, Limpar cache ou na opção de bateria Restrito por você e depois volta. Ele nunca age sozinho.\n\n"
-  "O QUE ELE LÊ\nEnquanto faz isso, ele lê as palavras e os botões dessas páginas de Configurações para encontrar o botão certo.\n\n"
-  "O QUE ELE NÃO FAZ\nEle não lê suas mensagens, senhas nem nada nos seus outros apps. Nada do que ele lê é salvo, coletado ou compartilhado com ninguém.\n\n"
-  "Você pode desativá-lo quando quiser em Configurações \u203a Acessibilidade.")
+  "Android doesn't let one app close another directly, so App Closer uses Android's Accessibility service to do it for you.\n\nWHAT IT DOES\nOnly when you tap the App Closer button, an app's ✕ or broom, or Stop it auto-starting, App Closer opens that app's page in your device's Settings and presses Force stop, Clear cache, or the battery Restricted option for you, then goes back. It never acts on its own.\n\nWHAT IT READS\nWhile it's doing that, it reads the words and buttons on those Settings pages, so it can find the right button.\n\nWHAT IT DOESN'T DO\nIt doesn't read your messages, passwords or anything in your other apps. Nothing it reads is saved, collected or shared with anyone.\n\nYou can switch it off at any time in Settings › Accessibility.",
+  "Android no permite que una app cierre otra directamente, así que App Closer usa el servicio de Accesibilidad de Android para hacerlo por ti.\n\nQUÉ HACE\nSolo cuando tocas el botón App Closer, la ✕ o la escoba de una app, o Evitar que se inicie solo, App Closer abre la página de esa app en los Ajustes del dispositivo y pulsa Forzar detención, Borrar caché o la opción de batería Restringido por ti, y luego vuelve. Nunca actúa por su cuenta.\n\nQUÉ LEE\nMientras lo hace, lee las palabras y los botones de esas páginas de Ajustes para encontrar el botón correcto.\n\nQUÉ NO HACE\nNo lee tus mensajes, contraseñas ni nada de tus otras apps. Nada de lo que lee se guarda, se recopila ni se comparte con nadie.\n\nPuedes desactivarlo cuando quieras en Ajustes › Accesibilidad.",
+  "Android erlaubt einer App nicht, eine andere direkt zu schließen. Deshalb nutzt App Closer den Bedienungshilfen-Dienst von Android, um das für dich zu tun.\n\nWAS ES TUT\nNur wenn du auf die App Closer-Taste, das ✕ oder den Besen einer App oder Autostart stoppen tippst, öffnet App Closer die Seite dieser App in den Einstellungen deines Geräts, tippt für dich auf Stoppen erzwingen, Cache leeren oder die Akku-Option Eingeschränkt und geht dann zurück. Es handelt nie von selbst.\n\nWAS ES LIEST\nDabei liest es die Wörter und Schaltflächen auf diesen Einstellungsseiten, um die richtige Schaltfläche zu finden.\n\nWAS ES NICHT TUT\nEs liest weder deine Nachrichten noch Passwörter oder irgendetwas in deinen anderen Apps. Nichts davon wird gespeichert, gesammelt oder mit jemandem geteilt.\n\nDu kannst es jederzeit unter Einstellungen › Bedienungshilfen ausschalten.",
+  "Android ne permet pas à une appli d'en fermer une autre directement. App Closer utilise donc le service d'Accessibilité d'Android pour le faire à votre place.\n\nCE QU'IL FAIT\nUniquement quand vous appuyez sur le bouton App Closer, sur le ✕ ou le balai d'une appli, ou sur Empêcher le démarrage auto, App Closer ouvre la page de cette appli dans les Paramètres de l'appareil, appuie pour vous sur Forcer l'arrêt, Vider le cache ou l'option de batterie Restreinte, puis revient. Il n'agit jamais de lui-même.\n\nCE QU'IL LIT\nPendant ce temps, il lit les mots et les boutons de ces pages des Paramètres pour trouver le bon bouton.\n\nCE QU'IL NE FAIT PAS\nIl ne lit pas vos messages, vos mots de passe ni rien dans vos autres applis. Rien de ce qu'il lit n'est enregistré, collecté ni partagé avec qui que ce soit.\n\nVous pouvez le désactiver à tout moment dans Paramètres › Accessibilité.",
+  "O Android não deixa um app fechar outro diretamente, então o App Closer usa o serviço de Acessibilidade do Android para fazer isso por você.\n\nO QUE ELE FAZ\nSó quando você toca no botão App Closer, no ✕ ou na vassoura de um app, ou em Impedir início automático, o App Closer abre a página desse app nas Configurações do dispositivo, toca em Forçar parada, Limpar cache ou na opção de bateria Restrito por você e depois volta. Ele nunca age sozinho.\n\nO QUE ELE LÊ\nEnquanto faz isso, ele lê as palavras e os botões dessas páginas de Configurações para encontrar o botão certo.\n\nO QUE ELE NÃO FAZ\nEle não lê suas mensagens, senhas nem nada nos seus outros apps. Nada do que ele lê é salvo, coletado ou compartilhado com ninguém.\n\nVocê pode desativá-lo quando quiser em Configurações › Acessibilidade.")
 T("btn_agree", "Agree", "Acepto", "Zustimmen", "J'accepte", "Concordo")
 T("btn_no_thanks", "No thanks", "No, gracias", "Nein danke", "Non merci", "Não, obrigado")
 T("switch_off_on", "App Closer isn't running. Select App Closer, switch it OFF, then ON again.", "App Closer no está funcionando. Elige App Closer, DESACTÍVALO y vuelve a ACTIVARLO.", "App Closer läuft nicht. Wähle App Closer, schalte es AUS und wieder EIN.", "App Closer ne fonctionne pas. Choisissez App Closer, DÉSACTIVEZ-le puis RÉACTIVEZ-le.", "O App Closer não está funcionando. Escolha App Closer, DESLIGUE e LIGUE de novo.")
@@ -129,7 +125,12 @@ T("setup3", "Last step! Tap App Closer (it isn't greyed out any more), switch it
   "Dernière étape\u00A0! Appuyez sur App Closer (il n'est plus grisé), activez-le et appuyez sur Autoriser.\n\nApp Closer reviendra tout seul une fois terminé.",
   "Último passo! Toque em App Closer (ele não está mais em cinza), ative e toque em Permitir.\n\nO App Closer volta sozinho quando terminar.")
 T("all_set_title", "All set \u2713", "Todo listo \u2713", "Alles bereit \u2713", "Tout est prêt \u2713", "Tudo pronto \u2713")
-T("all_set_msg", "App Closer can now close apps for you. Press CLOSE ALL whenever you like.", "App Closer ya puede cerrar apps por ti. Pulsa CERRAR TODO cuando quieras.", "App Closer kann jetzt Apps für dich schließen. Tippe jederzeit auf ALLE SCHLIESSEN.", "App Closer peut maintenant fermer les applis pour vous. Appuyez sur TOUT FERMER quand vous voulez.", "O App Closer já pode fechar apps por você. Toque em FECHAR TUDO quando quiser.")
+T("all_set_msg",
+  "App Closer can now close apps for you. Press the App Closer button whenever you like.",
+  "App Closer ya puede cerrar apps por ti. Pulsa el botón App Closer cuando quieras.",
+  "App Closer kann jetzt Apps für dich schließen. Tippe jederzeit auf die App Closer-Taste.",
+  "App Closer peut maintenant fermer les applis pour vous. Appuyez sur le bouton App Closer quand vous voulez.",
+  "O App Closer já pode fechar apps por você. Toque no botão App Closer quando quiser.")
 T("not_on_title", "Not switched on yet", "Aún no está activado", "Noch nicht eingeschaltet", "Pas encore activé", "Ainda não está ativado")
 T("not_on_greyed", "If App Closer is still greyed out, do step 2 again: it allows restricted settings.", "Si App Closer sigue en gris, repite el paso 2: permite los ajustes restringidos.", "Wenn App Closer noch ausgegraut ist, mach Schritt 2 nochmal: Er erlaubt eingeschränkte Einstellungen.", "Si App Closer est encore grisé, refaites l'étape 2\u00A0: elle autorise les paramètres restreints.", "Se o App Closer ainda estiver em cinza, faça o passo 2 de novo: ele permite configurações restritas.")
 T("go_to_step2", "Go to step 2", "Ir al paso 2", "Zu Schritt 2", "Aller à l'étape 2", "Ir para o passo 2")
@@ -141,8 +142,18 @@ T("tap_accessibility", "Tap Accessibility, then App Closer", "Toca Accesibilidad
 T("popup_hint_pro", "[x] clears cache and closes \u00b7 [pin] pins it (Never close)", "[x] borra la caché y cierra \u00b7 [pin] la fija (No cerrar)", "[x] leert den Cache und schließt \u00b7 [pin] pinnt sie an (Nie schließen)", "[x] vide le cache et ferme \u00b7 [pin] l'épingle (Ne jamais fermer)", "[x] limpa o cache e fecha \u00b7 [pin] fixa (Nunca fechar)")
 T("popup_hint_free", "[cache] clears cache, then [x] closes \u00b7 [pin] pins it (Never close)", "[cache] borra la caché, luego [x] cierra \u00b7 [pin] la fija (No cerrar)", "[cache] leert den Cache, dann [x] schließt \u00b7 [pin] pinnt sie an (Nie schließen)", "[cache] vide le cache, puis [x] ferme \u00b7 [pin] l'épingle (Ne jamais fermer)", "[cache] limpa o cache, depois [x] fecha \u00b7 [pin] fixa (Nunca fechar)")
 T("never_close_list", "Never close list", "Lista No cerrar", "Nie-schließen-Liste", "Liste Ne jamais fermer", "Lista Nunca fechar")
-T("never_close_empty", "Apps on this list are never closed by Close All. To add one, tap the pin next to it in the launched apps list.", "Cerrar todo nunca cierra las apps de esta lista. Para añadir una, toca la chincheta junto a ella en la lista de apps abiertas.", "Apps auf dieser Liste werden von Alle schließen nie geschlossen. Tippe zum Hinzufügen auf die Pinnnadel neben der App in der Liste.", "Tout fermer ne ferme jamais les applis de cette liste. Pour en ajouter une, appuyez sur l'épingle à côté d'elle dans la liste des applis lancées.", "O Fechar tudo nunca fecha os apps desta lista. Para adicionar um, toque no alfinete ao lado dele na lista de apps abertos.")
-T("never_close_skips", "Close All skips these apps.", "Cerrar todo se salta estas apps.", "Alle schließen überspringt diese Apps.", "Tout fermer ignore ces applis.", "O Fechar tudo pula estes apps.")
+T("never_close_empty",
+  "App Closer never closes the apps on this list. To add one, tap the pin next to it in the launched apps list.",
+  "App Closer nunca cierra las apps de esta lista. Para añadir una, toca la chincheta junto a ella en la lista de apps abiertas.",
+  "App Closer schließt die Apps auf dieser Liste nie. Tippe zum Hinzufügen auf die Pinnnadel neben der App in der Liste.",
+  "App Closer ne ferme jamais les applis de cette liste. Pour en ajouter une, appuyez sur l'épingle à côté d'elle dans la liste des applis lancées.",
+  "O App Closer nunca fecha os apps desta lista. Para adicionar um, toque no alfinete ao lado dele na lista de apps abertos.")
+T("never_close_skips",
+  "App Closer skips these apps.",
+  "App Closer se salta estas apps.",
+  "App Closer überspringt diese Apps.",
+  "App Closer ignore ces applis.",
+  "O App Closer pula estes apps.")
 T("remove_from_never_desc", "Remove %1$s from Never close", "Quitar %1$s de No cerrar", "%1$s von Nie schließen entfernen", "Retirer %1$s de Ne jamais fermer", "Remover %1$s de Nunca fechar")
 T("remove_from_never", "Remove from Never close", "Quitar de No cerrar", "Von Nie schließen entfernen", "Retirer de Ne jamais fermer", "Remover de Nunca fechar")
 T("never_close_it", "Never close it", "No cerrarla nunca", "Nie schließen", "Ne jamais la fermer", "Nunca fechar")
@@ -152,11 +163,21 @@ T("stop_autostart_not_allowed", "Stop it auto-starting (not allowed for this app
 T("phone_doesnt_allow", "Your device doesn't allow this for %1$s", "Tu dispositivo no lo permite para %1$s", "Dein Gerät erlaubt das für %1$s nicht", "Votre appareil ne le permet pas pour %1$s", "Seu dispositivo não permite isso para %1$s")
 T("app_builtin_title", "%1$s \u00b7 built-in app", "%1$s \u00b7 app del sistema", "%1$s \u00b7 System-App", "%1$s \u00b7 appli intégrée", "%1$s \u00b7 app do sistema")
 T("on_never_close", "%1$s is on your Never close list", "%1$s está en tu lista No cerrar", "%1$s steht auf deiner Nie-schließen-Liste", "%1$s est dans votre liste Ne jamais fermer", "%1$s está na sua lista Nunca fechar")
-T("will_never_close", "%1$s will never be closed by Close All", "Cerrar todo nunca cerrará %1$s", "%1$s wird von Alle schließen nie geschlossen", "Tout fermer ne fermera jamais %1$s", "O Fechar tudo nunca vai fechar %1$s")
+T("will_never_close",
+  "App Closer will never close %1$s",
+  "App Closer nunca cerrará %1$s",
+  "App Closer schließt %1$s nie",
+  "App Closer ne fermera jamais %1$s",
+  "O App Closer nunca vai fechar %1$s")
 T("removed_never", "%1$s removed from Never close", "%1$s quitada de No cerrar", "%1$s von Nie schließen entfernt", "%1$s retirée de Ne jamais fermer", "%1$s removido de Nunca fechar")
 
 # ---------- rows ----------
-T("row_never", "Never close \u00b7 Close All skips it", "No cerrar \u00b7 Cerrar todo la salta", "Nie schließen \u00b7 wird übersprungen", "Ne jamais fermer \u00b7 Tout fermer l'ignore", "Nunca fechar \u00b7 o Fechar tudo pula")
+T("row_never",
+  "Never close · App Closer skips it",
+  "No cerrar · App Closer la salta",
+  "Nie schließen · App Closer überspringt sie",
+  "Ne jamais fermer · App Closer l'ignore",
+  "Nunca fechar · o App Closer pula")
 T("row_builtin", "Built-in app", "App del sistema", "System-App", "Appli intégrée", "App do sistema")
 T("row_launched", "Launched", "Abierta", "Gestartet", "Lancée", "Aberto")
 T("cd_pinned", "%1$s is pinned to Never close. Tap to unpin.", "%1$s está fijada en No cerrar. Toca para soltarla.", "%1$s ist bei Nie schließen angepinnt. Tippe zum Lösen.", "%1$s est épinglée dans Ne jamais fermer. Appuyez pour la détacher.", "%1$s está fixado em Nunca fechar. Toque para soltar.")
@@ -305,13 +326,28 @@ T("couldnt_finish_msg", "Your device's battery page for %1$s looks different fro
 # ---------- Pro ----------
 T("pro_unlocked_thanks", "App Closer Pro unlocked \u2713 Thank you!", "App Closer Pro desbloqueado \u2713 ¡Gracias!", "App Closer Pro freigeschaltet \u2713 Danke!", "App Closer Pro débloqué \u2713 Merci\u00A0!", "App Closer Pro desbloqueado \u2713 Obrigado!")
 T("used_free_cache", "You've used your %1$d free cache cleans.", "Has usado tus %1$d limpiezas de caché gratis.", "Du hast deine %1$d kostenlosen Cache-Leerungen verbraucht.", "Vous avez utilisé vos %1$d vidages de cache gratuits.", "Você usou suas %1$d limpezas de cache grátis.")
-T("next_free_clean_on", "Your next free Close All is ready on %1$s.", "Tu próxima limpieza gratis con Cerrar todo estará lista el %1$s.", "Deine nächste kostenlose Reinigung mit Alle schließen ist am %1$s bereit.", "Votre prochain Tout fermer gratuit sera prêt le %1$s.", "Seu próximo Fechar tudo grátis fica pronto em %1$s.")
+T("next_free_clean_on",
+  "Your next free clean is ready on %1$s.",
+  "Tu próxima limpieza gratis estará lista el %1$s.",
+  "Deine nächste kostenlose Reinigung ist am %1$s bereit.",
+  "Votre prochain nettoyage gratuit sera prêt le %1$s.",
+  "Sua próxima limpeza grátis fica pronta em %1$s.")
 T("help_switches_phone", "##SWITCHES\n[toggle] Built-In Apps: apps that were already on your device, like Chrome.\n[toggle] My Apps: apps you added to your device yourself.\nOne switch always stays on, so the list is never empty by mistake.", "##INTERRUPTORES\n[toggle] Apps del Sistema: apps que ya venían en el dispositivo, como Chrome.\n[toggle] Mis Apps: apps que pusiste tú en el dispositivo.\nUn interruptor siempre queda encendido, para que la lista nunca quede vacía por error.", "##SCHALTER\n[toggle] System-Apps: Apps, die schon auf dem Gerät waren, wie Chrome.\n[toggle] Meine Apps: Apps, die du selbst aufs Gerät geladen hast.\nEin Schalter bleibt immer an, damit die Liste nie aus Versehen leer ist.", "##INTERRUPTEURS\n[toggle] Applis Intégrées\u00A0: les applis déjà sur l'appareil, comme Chrome.\n[toggle] Mes Applis\u00A0: les applis que vous avez ajoutées vous-même.\nUn interrupteur reste toujours allumé, pour que la liste ne soit jamais vide par erreur.", "##CHAVES\n[toggle] Apps do Sistema: apps que já vieram no dispositivo, como o Chrome.\n[toggle] Meus Apps: apps que você mesmo colocou no dispositivo.\nUma chave sempre fica ligada, para a lista nunca ficar vazia sem querer.")
 T("help_switches_tv", "##BUILT-IN APPS AND MY APPS\nTap a button next to Launched Apps to show or hide that kind of app. A lit button is on.\nBuilt-In Apps: apps that were already on your device, like Chrome.\nMy Apps: apps you added to your device yourself.\nOne button always stays on, so the list is never empty by mistake.", "##APPS DEL SISTEMA Y MIS APPS\nToca un botón junto a Apps Abiertas para mostrar u ocultar ese tipo de apps. Un botón iluminado está activado.\nApps del Sistema: apps que ya venían en el dispositivo, como Chrome.\nMis Apps: apps que pusiste tú en el dispositivo.\nUn botón siempre queda activado, para que la lista nunca quede vacía por error.", "##SYSTEM-APPS UND MEINE APPS\nTippe auf einen Knopf neben Gestartete Apps, um diese Art Apps zu zeigen oder auszublenden. Ein leuchtender Knopf ist an.\nSystem-Apps: Apps, die schon auf dem Gerät waren, wie Chrome.\nMeine Apps: Apps, die du selbst aufs Gerät geladen hast.\nEin Knopf bleibt immer an, damit die Liste nie aus Versehen leer ist.", "##APPLIS INTÉGRÉES ET MES APPLIS\nTouchez un bouton à côté de Applis Lancées pour afficher ou masquer ce type d'applis. Un bouton allumé est activé.\nApplis Intégrées\u00A0: les applis déjà sur l'appareil, comme Chrome.\nMes Applis\u00A0: les applis que vous avez ajoutées vous-même.\nUn bouton reste toujours allumé, pour que la liste ne soit jamais vide par erreur.", "##APPS DO SISTEMA E MEUS APPS\nToque num botão ao lado de Apps Abertos para mostrar ou esconder esse tipo de app. Um botão aceso está ligado.\nApps do Sistema: apps que já vieram no dispositivo, como o Chrome.\nMeus Apps: apps que você mesmo colocou no dispositivo.\nUm botão sempre fica ligado, para a lista nunca ficar vazia sem querer.")
 T("help_free_days", "Free: you get one [closeall] every %1$d days.", "Gratis: tienes un [closeall] cada %1$d días.", "Gratis: Du bekommst alle %1$d Tage ein [closeall].", "Gratuit\u00A0: vous avez un [closeall] tous les %1$d jours.", "Grátis: você ganha um [closeall] a cada %1$d dias.")
 T("help_free_tv", "Free: you get %1$d free [closeall] in total. After that, [closeall] needs {Pro}.", "Gratis: tienes %1$d [closeall] gratis en total. Después, [closeall] necesita {Pro}.", "Gratis: Du bekommst insgesamt %1$d kostenlose [closeall]. Danach braucht [closeall] {Pro}.", "Gratuit\u00A0: vous avez %1$d [closeall] gratuits au total. Ensuite, [closeall] demande {Pro}.", "Grátis: você ganha %1$d [closeall] grátis no total. Depois disso, [closeall] precisa do {Pro}.")
-T("free_closeall_left", "Free Close All runs left: %1$d", "Limpiezas gratis con Cerrar todo restantes: %1$d", "Verbleibende kostenlose Alle schließen: %1$d", "Tout fermer gratuits restants\u00A0: %1$d", "Fechar tudo grátis restantes: %1$d")
-T("free_closeall_used_up", "You've used your %1$d free Close All runs. Get Pro to keep using it.", "Has usado tus %1$d limpiezas gratis con Cerrar todo. Consigue Pro para seguir usándolo.", "Du hast deine %1$d kostenlosen Alle schließen verbraucht. Hol dir Pro, um es weiter zu nutzen.", "Vous avez utilisé vos %1$d Tout fermer gratuits. Passez à Pro pour continuer.", "Você usou seus %1$d Fechar tudo grátis. Assine o Pro para continuar usando.")
+T("free_closeall_left",
+  "Free cleans left: %1$d",
+  "Limpiezas gratis restantes: %1$d",
+  "Verbleibende kostenlose Reinigungen: %1$d",
+  "Nettoyages gratuits restants : %1$d",
+  "Limpezas grátis restantes: %1$d")
+T("free_closeall_used_up",
+  "You've used your %1$d free cleans. Get Pro to keep using App Closer.",
+  "Has usado tus %1$d limpiezas gratis. Consigue Pro para seguir usando App Closer.",
+  "Du hast deine %1$d kostenlosen Reinigungen verbraucht. Hol dir Pro, um App Closer weiter zu nutzen.",
+  "Vous avez utilisé vos %1$d nettoyages gratuits. Passez à Pro pour continuer à utiliser App Closer.",
+  "Você usou suas %1$d limpezas grátis. Assine o Pro para continuar usando o App Closer.")
 T("pro_only_pill", "Pro only", "Solo Pro", "Nur Pro", "Pro uniquement", "Só Pro")
 T("free_again_in", "Free again in %1$s", "Gratis otra vez en %1$s", "Wieder gratis in %1$s", "Gratuit dans %1$s", "Grátis de novo em %1$s")
 T("time_dh", "%1$dd %2$dh", "%1$dd %2$dh", "%1$dT %2$dStd", "%1$dj %2$dh", "%1$dd %2$dh")
@@ -333,11 +369,12 @@ T("get_pro_for", "GET PRO FOR %1$s \u00b7 ONE-OFF", "CONSIGUE PRO POR %1$s \u00b
 T("get_pro_oneoff", "GET PRO \u00b7 ONE-OFF", "CONSIGUE PRO \u00b7 PAGO ÚNICO", "PRO HOLEN \u00b7 EINMALIG", "PASSER À PRO \u00b7 PAIEMENT UNIQUE", "OBTER PRO \u00b7 PAGAMENTO ÚNICO")
 T("checking_play", "Checking Google Play\u2026", "Comprobando Google Play\u2026", "Google Play wird geprüft\u2026", "Vérification de Google Play\u2026", "Verificando o Google Play\u2026")
 T("no_purchase", "No purchase found on this Google account", "No hay ninguna compra en esta cuenta de Google", "Kein Kauf in diesem Google-Konto gefunden", "Aucun achat trouvé sur ce compte Google", "Nenhuma compra encontrada nesta conta do Google")
-T("unlock_features", "\u2713  Unlimited Close All & Clean\n\u2713  One-tap Stop it auto-starting\n\u2713  Quick Close from the pull-down panel and the icon\n\U0001F40F  Characters and themes (coming soon)\n\u2713  Home-screen widget (coming soon)\n\u2713  Battery extras (coming soon)\n\u2713  No ads\n\u2713  Works on phones, tablets and Google TV\n\u2713  One payment. No subscription",
-  "\u2713  Cerrar todo y limpiar ilimitado\n\u2713  Evitar que se inicie solo con un toque\n\u2713  Cierre rápido desde el panel y el icono\n\U0001F40F  Personajes y temas (muy pronto)\n\u2713  Widget para la pantalla de inicio (muy pronto)\n\u2713  Extras de batería (muy pronto)\n\u2713  Sin anuncios\n\u2713  Funciona en móviles, tablets y Google TV\n\u2713  Un solo pago. Sin suscripción",
-  "\u2713  Unbegrenzt Alle schließen & säubern\n\u2713  Autostart stoppen mit einem Tipp\n\u2713  Schnell schließen über Schnellmenü und Symbol\n\U0001F40F  Figuren und Designs (bald)\n\u2713  Startbildschirm-Widget (bald)\n\u2713  Akku-Extras (bald)\n\u2713  Keine Werbung\n\u2713  Läuft auf Handys, Tablets und Google TV\n\u2713  Einmal zahlen. Kein Abo",
-  "\u2713  Tout fermer et nettoyer en illimité\n\u2713  Empêcher le démarrage auto en un appui\n\u2713  Fermeture rapide depuis le volet et l'icône\n\U0001F40F  Personnages et thèmes (bientôt)\n\u2713  Widget d'écran d'accueil (bientôt)\n\u2713  Extras batterie (bientôt)\n\u2713  Sans pub\n\u2713  Fonctionne sur téléphones, tablettes et Google TV\n\u2713  Un seul paiement. Sans abonnement",
-  "\u2713  Fechar tudo e limpar ilimitado\n\u2713  Impedir início automático com um toque\n\u2713  Fechar rápido pelo painel e pelo ícone\n\U0001F40F  Personagens e temas (em breve)\n\u2713  Widget para a tela inicial (em breve)\n\u2713  Extras de bateria (em breve)\n\u2713  Sem anúncios\n\u2713  Funciona em celulares, tablets e Google TV\n\u2713  Um só pagamento. Sem assinatura")
+T("unlock_features",
+  "✓  Unlimited cleans\n✓  One-tap Stop it auto-starting\n✓  Quick Close from the pull-down panel and the icon\n🐏  Characters and themes (coming soon)\n✓  Home-screen widget (coming soon)\n✓  Battery extras (coming soon)\n✓  No ads\n✓  Works on phones, tablets and Google TV\n✓  One payment. No subscription",
+  "✓  Limpiezas ilimitadas\n✓  Evitar que se inicie solo con un toque\n✓  Cierre rápido desde el panel y el icono\n🐏  Personajes y temas (muy pronto)\n✓  Widget para la pantalla de inicio (muy pronto)\n✓  Extras de batería (muy pronto)\n✓  Sin anuncios\n✓  Funciona en móviles, tablets y Google TV\n✓  Un solo pago. Sin suscripción",
+  "✓  Unbegrenzte Reinigungen\n✓  Autostart stoppen mit einem Tipp\n✓  Schnell schließen über Schnellmenü und Symbol\n🐏  Figuren und Designs (bald)\n✓  Startbildschirm-Widget (bald)\n✓  Akku-Extras (bald)\n✓  Keine Werbung\n✓  Läuft auf Handys, Tablets und Google TV\n✓  Einmal zahlen. Kein Abo",
+  "✓  Nettoyages illimités\n✓  Empêcher le démarrage auto en un appui\n✓  Fermeture rapide depuis le volet et l'icône\n🐏  Personnages et thèmes (bientôt)\n✓  Widget d'écran d'accueil (bientôt)\n✓  Extras batterie (bientôt)\n✓  Sans pub\n✓  Fonctionne sur téléphones, tablettes et Google TV\n✓  Un seul paiement. Sans abonnement",
+  "✓  Limpezas ilimitadas\n✓  Impedir início automático com um toque\n✓  Fechar rápido pelo painel e pelo ícone\n🐏  Personagens e temas (em breve)\n✓  Widget para a tela inicial (em breve)\n✓  Extras de bateria (em breve)\n✓  Sem anúncios\n✓  Funciona em celulares, tablets e Google TV\n✓  Um só pagamento. Sem assinatura")
 T("free_forever", "Free forever: the RAM panel and closing apps one at a time with \u2715.", "Gratis para siempre: el panel de RAM y cerrar apps de una en una con \u2715.", "Für immer gratis: die RAM-Anzeige und Apps einzeln mit \u2715 schließen.", "Gratuit pour toujours\u00A0: le panneau RAM et la fermeture des applis une à une avec \u2715.", "Grátis para sempre: o painel de RAM e fechar apps um por vez com \u2715.")
 T("restore_purchase", "Already bought it? Restore", "¿Ya lo compraste? Restaurar", "Schon gekauft? Wiederherstellen", "Déjà acheté\u00A0? Restaurer", "Já comprou? Restaurar")
 T("app_closer_ram", "App Closer ram", "Carnero de App Closer", "App-Closer-Widder", "Bélier d'App Closer", "Carneiro do App Closer")
@@ -369,3 +406,23 @@ PL("apps_closed_n", ("%d app closed", "%d apps closed"),
    ("%d appli fermée", "%d applis fermées"),
    ("%d app fechado", "%d apps fechados"))
 PL("apps_n", ("%d app", "%d apps"), ("%d app", "%d apps"), ("%d App", "%d Apps"), ("%d appli", "%d applis"), ("%d app", "%d apps"))
+
+# ---------- old test copy (setup) ----------
+T("old_version_title",
+  "Remove the old App Closer first",
+  "Quita primero el App Closer antiguo",
+  "Zuerst das alte App Closer entfernen",
+  "Supprimez d'abord l'ancien App Closer",
+  "Remova primeiro o App Closer antigo")
+T("old_version_msg",
+  "An older test copy of App Closer is still installed. Android shows both as \"App Closer\" in Accessibility, so the switch can end up turned on for the old one and setup goes round in circles.\n\nUninstall the old copy (press Uninstall on the next screen), then come back and do Initial Setup again.",
+  "Todavía hay instalada una copia de prueba antigua de App Closer. Android muestra las dos como \"App Closer\" en Accesibilidad, así que el interruptor puede activarse para la antigua y la configuración se queda dando vueltas.\n\nDesinstala la copia antigua (pulsa Desinstalar en la siguiente pantalla), luego vuelve y haz de nuevo la configuración inicial.",
+  "Eine ältere Testversion von App Closer ist noch installiert. Android zeigt beide unter Bedienungshilfen als \"App Closer\" an, daher wird der Schalter evtl. für die alte eingeschaltet und die Einrichtung dreht sich im Kreis.\n\nDeinstalliere die alte Version (auf dem nächsten Bildschirm auf Deinstallieren tippen), komm dann zurück und führe die Ersteinrichtung erneut durch.",
+  "Une ancienne copie de test d'App Closer est encore installée. Android affiche les deux sous le nom \"App Closer\" dans Accessibilité, donc l'interrupteur peut être activé pour l'ancienne et la configuration tourne en rond.\n\nDésinstallez l'ancienne copie (appuyez sur Désinstaller sur l'écran suivant), puis revenez et refaites la configuration initiale.",
+  "Uma cópia de teste antiga do App Closer ainda está instalada. O Android mostra as duas como \"App Closer\" em Acessibilidade, então a chave pode ser ligada na antiga e a configuração fica rodando em círculos.\n\nDesinstale a cópia antiga (toque em Desinstalar na próxima tela), depois volte e faça a configuração inicial de novo.")
+T("old_version_button",
+  "Uninstall old copy",
+  "Desinstalar copia antigua",
+  "Alte Version deinstallieren",
+  "Désinstaller l'ancienne copie",
+  "Desinstalar cópia antiga")
