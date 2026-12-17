@@ -2175,6 +2175,31 @@ class MainActivity : AppCompatActivity() {
         ).apply { marginStart = dp(8) })
         panel.visibility = View.GONE
         paintChips()
+        // TV / tablet (Ricky, 17 Dec): the search bar under the heading, with Pinned Apps [ n ] beside it
+        val box = headerRow.parent as? LinearLayout ?: return
+        val searchRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        box.addView(searchRow, box.indexOfChild(headerRow) + 1, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(10); bottomMargin = dp(4) })
+        addSearchBar(searchRow, 0, tv = true)
+        findViewById<TextView>(R.id.neverLink)?.let { link ->
+            (link.parent as? android.view.ViewGroup)?.removeView(link)
+            link.visibility = View.VISIBLE
+            link.typeface = listHeader.typeface
+            link.letterSpacing = 0.06f
+            link.setTextColor(listHeader.currentTextColor)
+            link.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 22f)
+            link.maxLines = 1
+            link.gravity = Gravity.CENTER
+            link.background = tidyCard(10f)
+            link.setPadding(dp(22), dp(10), dp(22), dp(10))
+            searchRow.addView(link, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = dp(14) })
+        }
     }
 
     /**
@@ -2254,7 +2279,7 @@ class MainActivity : AppCompatActivity() {
      * Phones (Ricky, 17 Dec): a quick search bar under the Built-In Apps / My Apps row. The app
      * folders move down to make room. Commas (with or without a space) search for several apps.
      */
-    private fun addSearchBar(box: LinearLayout, at: Int) {
+    private fun addSearchBar(box: LinearLayout, at: Int, tv: Boolean = false) {
         val d = resources.displayMetrics.density
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -2270,7 +2295,7 @@ class MainActivity : AppCompatActivity() {
             setImageResource(android.R.drawable.ic_menu_search)
             imageTintList = android.content.res.ColorStateList.valueOf(Hud.CYAN)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(22), dp(22)))
+        }, LinearLayout.LayoutParams(dp(if (tv) 28 else 22), dp(if (tv) 28 else 22)))
         val clear = ImageView(this).apply {
             setImageResource(R.drawable.ic_close_round)
             contentDescription = getString(R.string.search_clear)
@@ -2282,8 +2307,13 @@ class MainActivity : AppCompatActivity() {
             setHintTextColor(getColor(R.color.text_dim))
             setTextColor(getColor(R.color.text_main))
             typeface = listHeader.typeface
-            textSize = 16f
+            textSize = if (tv) 22f else 16f
             background = null
+            // TV remote: the bar's edge turns the focus pink while the search bar is selected
+            if (tv) setOnFocusChangeListener { _, has ->
+                (bar.background as? android.graphics.drawable.GradientDrawable)
+                    ?.setStroke(((if (has) 3f else 1.5f) * d).toInt(), if (has) Hud.FOCUS else Hud.CYAN)
+            }
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             setSingleLine(true)
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
@@ -2302,13 +2332,23 @@ class MainActivity : AppCompatActivity() {
         clear.setOnClickListener { edit.setText(""); hideKeyboard(edit) }
         bar.addView(edit, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         bar.addView(clear, LinearLayout.LayoutParams(dp(36), dp(36)))
-        box.addView(bar, at, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(44)).apply {
-            topMargin = dp(6); bottomMargin = dp(2)
-        })
+        if (tv) {
+            box.addView(bar, at, LinearLayout.LayoutParams(0, dp(58), 1f))
+            clear.isFocusable = true
+            clear.foreground = FireFocusDrawable(d, round = true)
+        } else {
+            box.addView(bar, at, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(44)).apply {
+                topMargin = dp(6); bottomMargin = dp(2)
+            })
+        }
         searchBox = edit
-        // don't pop the keyboard up when the screen opens: the bar only takes focus when tapped
-        findViewById<View>(R.id.mainScroll).apply { isFocusableInTouchMode = true; requestFocus() }
+        searchOnTv = tv
+        // phones: don't pop the keyboard up when the screen opens: the bar only takes focus when tapped
+        // (TV starts on the big button, so nothing is needed there)
+        if (!tv) findViewById<View>(R.id.mainScroll).apply { isFocusableInTouchMode = true; requestFocus() }
     }
+
+    private var searchOnTv = false
 
     /**
      * While the keyboard is up for the search bar, the title, memory figures and big button step
@@ -2321,12 +2361,13 @@ class MainActivity : AppCompatActivity() {
         val header = findViewById<View>(R.id.appTitle)?.parent as? View
         val button = sweepButton.parent as? View
         for (v in listOf(header, button)) v?.visibility = if (on) View.GONE else View.VISIBLE
-        if (!keyboard && box.hasFocus()) { box.clearFocus(); findViewById<View>(R.id.mainScroll).requestFocus() }
+        if (!keyboard && box.hasFocus() && !searchOnTv) { box.clearFocus(); findViewById<View>(R.id.mainScroll).requestFocus() }
     }
 
     private fun hideKeyboard(v: View) {
         (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
             .hideSoftInputFromWindow(v.windowToken, 0)
+        if (searchOnTv) return   // TV: the remote stays on the search bar, ready to move down to the apps
         v.clearFocus()
         findViewById<View>(R.id.mainScroll).requestFocus()
     }
