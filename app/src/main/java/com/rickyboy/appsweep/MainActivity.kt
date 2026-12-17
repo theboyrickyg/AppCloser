@@ -13,6 +13,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -128,7 +129,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        keepClearOfSystemBars()
+        keepClearOfSystemBars { searchMode(it) }
         // longer languages (German, French…) shrink to fit on one line instead of wrapping or cutting off
         for (id in intArrayOf(R.id.sweepButton, R.id.resultsTab, R.id.cacheButton,
                 R.id.listHeader, R.id.autoStartLink)) {
@@ -177,7 +178,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.helpButton)?.setOnClickListener { showHelp() }   // TV header
         findViewById<View>(R.id.guideButton)?.setOnClickListener { showHelp() }
         findViewById<android.widget.ImageView>(R.id.languageButton)?.apply {
-            setImageDrawable(LangBadgeDrawable(this@MainActivity, Language.code(this@MainActivity)))
+            // Ricky's new button (17 Dec): the letters of the language in use (EN, DE…) in the big circle
+            setImageResource(Language.iconRes(this@MainActivity))
             setOnClickListener { Language.showPicker(this@MainActivity) }
         }
         findViewById<View>(R.id.resultsTab)?.setOnClickListener { showCleanHistory() }
@@ -661,22 +663,27 @@ class MainActivity : AppCompatActivity() {
         appsCountText.text = colored(getString(R.string.launched_apps) + ": ", 0, "${apps.size}", Hud.CYAN)
         listHeader.text = if (apps.isEmpty()) colored(getString(R.string.launched_apps) + " ", 0, "[ 0 ]", Hud.CYAN)
             else colored(getString(R.string.launched_apps) + " ", 0, "[ ${apps.size} ]", Hud.CYAN)
-        findViewById<TextView>(R.id.neverLink).text =
-            colored(getString(R.string.never_close_caps) + " ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
+        findViewById<TextView>(R.id.neverLink).text = if (searchBox != null)
+            colored(getString(R.string.pinned_apps) + " ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
+            else colored(getString(R.string.never_close_caps) + " ", 0, "[ ${sweeper.neverCloseList().size} ]", Hud.CYAN)
+        // the search bar (phones): only the apps whose names match one of the words (comma = several)
+        val shown = if (searchTerms.isEmpty()) apps
+            else apps.filter { a -> searchTerms.any { a.label.contains(it, ignoreCase = true) } }
         val hint = when {
             !sweeper.showYourApps && !sweeper.showBuiltIn ->
                 getString(R.string.empty_switches_off)
             apps.isEmpty() -> getString(R.string.empty_none)
+            shown.isEmpty() -> getString(R.string.search_no_match)
             closable == 0 -> getString(R.string.empty_all_protected)
             else -> null
         }
         listHint.text = hint ?: ""
         listHint.visibility = if (hint == null) View.GONE else View.VISIBLE
         // only redraw the list when it changed, so the scroll bar doesn't flash on every refresh (Ricky)
-        val key = apps.map { "${it.packageName}|${it.isProtected}" }
+        val key = shown.map { "${it.packageName}|${it.isProtected}" }
         if (key != listKey) {
             listKey = key
-            mainAdapter.items = apps
+            mainAdapter.items = shown
             if (closable == 0) tvBackToTop()   // nothing left to close: back to the top on TV
         }
         // keep the pop-up live while it's open
@@ -797,13 +804,13 @@ class MainActivity : AppCompatActivity() {
             textSize = 19f
             letterSpacing = 0.06f
             setTextColor(getColor(R.color.text_main))
-            text = colored(getString(R.string.never_close_caps) + " ", 0, "[ ${apps.size} ]", Hud.CYAN)
+            text = colored(getString(R.string.pinned_apps) + " ", 0, "[ ${apps.size} ]", Hud.CYAN)
         })
         box.addView(TextView(this).apply {
             text = if (apps.isEmpty()) {
-                getString(R.string.never_close_empty)
+                iconText(getString(R.string.pinned_apps_empty), 16f)
             } else {
-                getString(R.string.never_close_skips)
+                getString(R.string.pinned_apps_skips)
             }
             textSize = 13f
             setTextColor(getColor(R.color.text_dim))
@@ -832,14 +839,15 @@ class MainActivity : AppCompatActivity() {
                 setPadding((12 * d).toInt(), 0, (8 * d).toInt(), 0)
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(Button(this).apply {
-                text = getString(R.string.btn_remove)
+                text = getString(R.string.btn_unpin)
                 isAllCaps = false
                 textSize = 14f
                 stateListAnimator = null
                 setTextColor(getColor(R.color.text_main))
                 background = Hud.button(this@MainActivity, Hud.CYAN)
-                contentDescription = getString(R.string.remove_from_never_desc, app.label)
-                setOnClickListener { setNeverClose(app, false) }
+                contentDescription = getString(R.string.unpin_desc, app.label)
+                // Ricky: ask first, "Are you sure? Yes / No"
+                setOnClickListener { confirmUnpin(app) }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (46 * d).toInt()))
             rows.addView(row, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -868,6 +876,16 @@ class MainActivity : AppCompatActivity() {
         dialog.setOnDismissListener { if (neverDialog === dialog) neverDialog = null }
         neverDialog = dialog
         dialog.show()
+    }
+
+    /** "Are you sure? Yes / No" before an app comes off the Pinned Apps list (Ricky). */
+    private fun confirmUnpin(app: RunningApp) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.are_you_sure)
+            .setMessage(getString(R.string.unpin_sure, app.label))
+            .setPositiveButton(R.string.btn_yes) { _, _ -> setNeverClose(app, false) }
+            .setNegativeButton(R.string.btn_no, null)
+            .show()
     }
 
     // ---------- CLOSE ALL ----------
@@ -1555,7 +1573,7 @@ class MainActivity : AppCompatActivity() {
                 "[cache]" to R.drawable.ic_cache_round,
                 "[help]" to R.drawable.ic_help_round, "[exit]" to R.drawable.ic_close_round_dark,
                 "[closeall]" to (if (badge != null) R.drawable.close_all_badge_mini else R.drawable.close_all_mini), "[results]" to R.drawable.results_mini, "[lock]" to R.drawable.ic_padlock,
-                "[bell]" to R.drawable.ic_bell, "[history]" to R.drawable.ic_history_round, "[toggle]" to R.drawable.ic_toggle, "[lang]" to R.drawable.ic_lang_round, "[files]" to R.drawable.ic_files_round)) {
+                "[bell]" to R.drawable.ic_bell, "[history]" to R.drawable.ic_history_round, "[toggle]" to R.drawable.ic_toggle, "[lang]" to Language.iconRes(this), "[files]" to R.drawable.ic_files_round)) {
             var at = sb.indexOf(token)
             while (at >= 0) {
                 val icon = if (token == "[bell]") tiltedBell()
@@ -2131,7 +2149,21 @@ class MainActivity : AppCompatActivity() {
         val box = headerRow.parent as? LinearLayout ?: return
         val panel = findViewById<LinearLayout>(R.id.switchPanel) ?: return
         val builtInLabel = findViewById<TextView>(R.id.builtInLabel) ?: return
-        findViewById<View>(R.id.neverLink)?.visibility = View.GONE
+        val wideScreen = findViewById<View>(R.id.tvHeaderLeft) != null
+        // phones: "Pinned Apps [ n ]" on the right of the Launched Apps heading opens the pinned list (Ricky)
+        findViewById<TextView>(R.id.neverLink)?.let { link ->
+            if (wideScreen) { link.visibility = View.GONE; return@let }
+            link.visibility = View.VISIBLE
+            link.typeface = listHeader.typeface
+            link.letterSpacing = 0.06f
+            link.setTextColor(listHeader.currentTextColor)
+            link.maxLines = 1
+            link.setPadding(dp(8), dp(4), 0, dp(4))
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                link, 10, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+            link.layoutParams = (link.layoutParams as LinearLayout.LayoutParams).apply { width = 0; weight = 0.85f }
+            link.gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
+        }
         val myAppsLabel = TextView(this).apply {
             setOnClickListener { switchYourApps.toggle() }
         }
@@ -2174,6 +2206,92 @@ class MainActivity : AppCompatActivity() {
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(4); bottomMargin = dp(2) })
         panel.visibility = View.GONE
+        if (!wideScreen) addSearchBar(box, box.indexOfChild(row) + 1)
+    }
+
+    private var searchBox: EditText? = null
+    /** The words typed in the search bar, split at commas ("chrome, maps" finds both). */
+    private var searchTerms: List<String> = emptyList()
+
+    /**
+     * Phones (Ricky, 17 Dec): a quick search bar under the Built-In Apps / My Apps row. The app
+     * folders move down to make room. Commas (with or without a space) search for several apps.
+     */
+    private fun addSearchBar(box: LinearLayout, at: Int) {
+        val d = resources.displayMetrics.density
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 22 * d
+                setColor(0xFF0E1C2B.toInt())
+                setStroke((1.5f * d).toInt(), Hud.CYAN)
+            }
+            setPadding(dp(14), 0, dp(6), 0)
+        }
+        bar.addView(ImageView(this).apply {
+            setImageResource(android.R.drawable.ic_menu_search)
+            imageTintList = android.content.res.ColorStateList.valueOf(Hud.CYAN)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(22), dp(22)))
+        val clear = ImageView(this).apply {
+            setImageResource(R.drawable.ic_close_round)
+            contentDescription = getString(R.string.search_clear)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            visibility = View.GONE
+        }
+        val edit = EditText(this).apply {
+            hint = getString(R.string.search_apps_hint)
+            setHintTextColor(getColor(R.color.text_dim))
+            setTextColor(getColor(R.color.text_main))
+            typeface = listHeader.typeface
+            textSize = 16f
+            background = null
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            setSingleLine(true)
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+            setPadding(dp(10), 0, dp(4), 0)
+            setOnEditorActionListener { v, _, _ -> hideKeyboard(v); true }
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) {
+                    searchTerms = (s ?: "").split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                    clear.visibility = if (s.isNullOrEmpty()) View.GONE else View.VISIBLE
+                    showList(currentApps)
+                }
+            })
+        }
+        clear.setOnClickListener { edit.setText(""); hideKeyboard(edit) }
+        bar.addView(edit, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        bar.addView(clear, LinearLayout.LayoutParams(dp(36), dp(36)))
+        box.addView(bar, at, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(44)).apply {
+            topMargin = dp(6); bottomMargin = dp(2)
+        })
+        searchBox = edit
+        // don't pop the keyboard up when the screen opens: the bar only takes focus when tapped
+        findViewById<View>(R.id.mainScroll).apply { isFocusableInTouchMode = true; requestFocus() }
+    }
+
+    /**
+     * While the keyboard is up for the search bar, the title, memory figures and big button step
+     * aside so the matching apps show between the search bar and the keyboard. They come back
+     * as soon as the keyboard goes away.
+     */
+    private fun searchMode(keyboard: Boolean) {
+        val box = searchBox ?: return
+        val on = keyboard && box.hasFocus()
+        val header = findViewById<View>(R.id.appTitle)?.parent as? View
+        val button = sweepButton.parent as? View
+        for (v in listOf(header, button)) v?.visibility = if (on) View.GONE else View.VISIBLE
+        if (!keyboard && box.hasFocus()) { box.clearFocus(); findViewById<View>(R.id.mainScroll).requestFocus() }
+    }
+
+    private fun hideKeyboard(v: View) {
+        (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+            .hideSoftInputFromWindow(v.windowToken, 0)
+        v.clearFocus()
+        findViewById<View>(R.id.mainScroll).requestFocus()
     }
 
     private var builtInChip: TextView? = null

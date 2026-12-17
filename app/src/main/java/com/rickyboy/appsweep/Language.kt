@@ -37,6 +37,17 @@ object Language {
 
     fun code(ctx: Context): String = ALL[currentIndex(ctx)].second
 
+    /** Ricky's language button (17 Dec) with the letters of the language in use: big letters in
+     *  the blue-ringed circle, the yellow speech bubble as the small badge.
+     *  Made by art-scripts/make_lang_icons.py. */
+    fun iconRes(ctx: Context): Int = when (code(ctx)) {
+        "ES" -> R.drawable.ic_lang_es
+        "DE" -> R.drawable.ic_lang_de
+        "FR" -> R.drawable.ic_lang_fr
+        "PT" -> R.drawable.ic_lang_pt
+        else -> R.drawable.ic_lang_en
+    }
+
     fun showPicker(activity: Activity) {
         val now = currentIndex(activity)
         AlertDialog.Builder(activity)

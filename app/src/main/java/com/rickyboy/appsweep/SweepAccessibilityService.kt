@@ -60,6 +60,9 @@ class SweepAccessibilityService : AccessibilityService() {
 
         fun isOn() = instance != null
 
+        /** How often to look at the screen while waiting for a Settings button (was 70 ms). */
+        private const val POLL_MS = 30L
+
         /** Called (on the main thread) when the service switches on, so the screen can update. */
         val readyListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
@@ -216,7 +219,7 @@ class SweepAccessibilityService : AccessibilityService() {
             }
             publish(true, 98, "")
             withContext(Dispatchers.Main) { closeSettingsPage() }
-            delay(1500)   // let Android reclaim memory before the "after" reading
+            delay(600)   // let Android reclaim memory (the app re-reads "after" once things settle)
             val result = SweepResult(
                 closed = closed,
                 ramFreed = (sweeper.availableRam() - ramBefore).coerceAtLeast(0),
@@ -406,12 +409,12 @@ class SweepAccessibilityService : AccessibilityService() {
                     )
             )
         }
-        delay(250)
+        delay(60)   // speed (Ricky, 17 Dec: twice as fast): start looking almost at once
 
         // Wait for this app's page (its name on screen) and the Force stop button
         val stopButton = waitFor(4000) {
             val node = find(texts.forceStop)
-            if (node != null && (onScreen(label) || it > 1500)) node else null
+            if (node != null && (onScreen(label) || it > 900)) node else null
         }
         if (stopButton == null) {
             note("$label: couldn't find the Force stop button.\nScreen showed: ${screenTexts()}")
@@ -477,7 +480,6 @@ class SweepAccessibilityService : AccessibilityService() {
         if (seen != null && isEnabled(seen) && texts.clearCache.none { label(seen).equals(it, ignoreCase = true) }) {
             click(seen)
         }
-        delay(100)
     }
 
     // ---------- Finding and pressing buttons ----------
@@ -650,7 +652,7 @@ class SweepAccessibilityService : AccessibilityService() {
             }
             if (v != null) return v
             if (elapsed > timeoutMs) return null
-            delay(70)
+            delay(POLL_MS)
         }
     }
 
@@ -662,7 +664,7 @@ class SweepAccessibilityService : AccessibilityService() {
             val pkg = try { rootInActiveWindow?.packageName?.toString() } catch (_: Exception) { null }
             if (pkg == null || pkg !in SETTINGS_PACKAGES) return
             performGlobalAction(GLOBAL_ACTION_BACK)
-            delay(400)
+            delay(250)
         }
     }
 
